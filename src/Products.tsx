@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { MetalCard } from "./MetalCard";
 import { useState } from "react";
 import {
@@ -352,12 +353,10 @@ export function Products({
               )}
             </>
           )}
-          <button
-            className="secondary"
-            onClick={() => ask(summary ? "Credit card" : view)}
-          >
-            Discuss with Eleanor ↗
-          </button>
+          <Contacts
+            ask={ask}
+            subject={() => (summary ? "Credit card" : view)}
+          />
         </>
       )}
     </section>

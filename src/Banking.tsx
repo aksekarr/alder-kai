@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { defaultSchedule, ledger, money, outlook, type Phase } from "./model";
 import { stored } from "./storage";
 
@@ -166,9 +167,7 @@ export function Banking({
         </button>
       )}
 
-      <button className="secondary" onClick={() => ask("Personal banking")}>
-        Discuss with Eleanor ↗
-      </button>
+      <Contacts ask={ask} subject={() => "Personal banking"} />
     </section>
   );
 }

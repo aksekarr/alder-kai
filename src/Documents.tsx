@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { useLayoutEffect, useRef, useState } from "react";
 import { cashBooks, ledger, money, statement, type Phase } from "./model";
 import { instruments } from "./investments";
@@ -13,7 +14,7 @@ type Paper = {
   body?: string[];
   csv?: string;
 };
-function papers(phase: Phase): Paper[] {
+export function papers(phase: Phase): Paper[] {
   const statements = [true, false].flatMap((dec) =>
     cashBooks.map((book): Paper => {
       const data = statement(book, phase, dec);
@@ -89,7 +90,7 @@ function papers(phase: Phase): Paper[] {
     },
   ];
 }
-const subject = (p: Paper) => p.title + " · " + p.ref;
+export const subject = (p: Paper) => p.title + " · " + p.ref;
 export function DocumentNote({
   topic,
   phase,
@@ -171,9 +172,7 @@ export function Documents({ phase, hidden, back, ask, initial = "" }: Props) {
               Download statement · CSV ↓
             </a>
           )}
-          <button className="secondary" onClick={() => ask(subject(paper))}>
-            Discuss with Eleanor ↗
-          </button>
+          <Contacts ask={ask} subject={() => subject(paper)} />
         </>
       ) : (
         <>

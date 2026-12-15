@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   annualRate,
@@ -214,9 +215,7 @@ export function Lending({ phase, hidden, open, ask }: Props) {
               ) : null,
             )
             .reverse()}
-          <button className="link" onClick={() => ask("Lending facility")}>
-            Discuss with Eleanor ↗
-          </button>
+          <Contacts ask={ask} subject={() => "Lending facility"} />
         </>
       ) : step === "done" ? (
         <>
@@ -430,12 +429,7 @@ export function International({
               ) : null,
             )
             .reverse()}
-          <button
-            className="link"
-            onClick={() => ask("International payments")}
-          >
-            Discuss with Eleanor ↗
-          </button>
+          <Contacts ask={ask} subject={() => "International payments"} />
         </>
       ) : (
         <>
@@ -557,14 +551,12 @@ export function International({
                     : "Simulate delivery"}
                 </button>
               )}
-              <button
-                className="link"
-                onClick={() =>
-                  ask("Overseas payment · " + recipient + " · AK-B" + (id + 1))
+              <Contacts
+                ask={ask}
+                subject={() =>
+                  "Overseas payment · " + recipient + " · AK-B" + (id + 1)
                 }
-              >
-                Discuss with Eleanor ↗
-              </button>
+              />
             </>
           ) : (
             <>

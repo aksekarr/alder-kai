@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { useState, useRef, useLayoutEffect } from "react";
 import {
   canMove,
@@ -149,9 +150,7 @@ export function Currencies({ phase, hidden, open, ask }: Props) {
               ))}
             </>
           )}
-          <button className="link" onClick={() => ask("Currency accounts")}>
-            Discuss with Eleanor ↗
-          </button>
+          <Contacts ask={ask} subject={() => "Currency accounts"} />
         </>
       ) : (
         <>

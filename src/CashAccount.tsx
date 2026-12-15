@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { Upcoming } from "./Payments";
 import { useState } from "react";
 import {
@@ -262,12 +263,7 @@ export function CashAccount({
                         Balance after
                         <span className="money">{gbp(r.balance)}</span>
                       </div>
-                      <button
-                        className="accent"
-                        onClick={() => ask(activitySubject(r))}
-                      >
-                        Discuss with Eleanor ↗
-                      </button>
+                      <Contacts ask={ask} subject={() => activitySubject(r)} />
                     </div>
                   )}
                 </div>
@@ -280,9 +276,7 @@ export function CashAccount({
               )}
             </>
           )}
-          <button className="secondary" onClick={() => ask(book)}>
-            Discuss {book.toLowerCase()} ↗
-          </button>
+          <Contacts ask={ask} subject={() => book} />
         </>
       )}
     </div>

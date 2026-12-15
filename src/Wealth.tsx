@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { Lombard } from "./Lombard";
 import { Portfolio, Positions, type PortfolioTab } from "./Portfolio";
 import { CashAccount } from "./CashAccount";
@@ -500,14 +501,12 @@ export function Wealth(props: Props) {
         )
       )}
       {!atlas && !cashBook && view !== "Lombard lending" && (
-        <button
-          className="secondary"
-          onClick={() =>
-            ask(view === "ahead" ? scenarioSubject(phase, early) : topic)
+        <Contacts
+          ask={ask}
+          subject={() =>
+            view === "ahead" ? scenarioSubject(phase, early) : topic
           }
-        >
-          Discuss with Eleanor ↗
-        </button>
+        />
       )}
     </section>
   );

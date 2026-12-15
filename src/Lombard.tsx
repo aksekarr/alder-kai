@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { useState } from "react";
 import { collateral, lendingValue, pledged } from "./investments";
 import { money, lombardLimit, lombardDebt, marginPosition } from "./model";
@@ -8,7 +9,7 @@ const call = "Margin call · 8 Oct · Closed";
 const warning = "Margin warning · 7 Oct · Closed";
 const stamp =
   "Securities at 14 Dec close · Credit checked 15 Dec 2026, 09:00 GMT";
-const notices = [
+export const notices = [
   {
     topic: call,
     title: "Margin call",
@@ -153,9 +154,7 @@ export function Lombard({
                 Your collateral covers {gbp(headroom)} more than you owe. Your
                 agreed facility limit leaves {gbp(available)} available to draw.
               </p>
-              <button className="secondary" onClick={() => ask(subject)}>
-                Discuss with Eleanor ↗
-              </button>
+              <Contacts ask={ask} subject={() => subject} />
             </>
           ) : tab === "Collateral" ? (
             <>
@@ -196,9 +195,7 @@ export function Lombard({
                 These units are already included in your portfolio. No
                 collateral is counted twice.
               </small>
-              <button className="secondary" onClick={() => ask(subject)}>
-                Discuss with Eleanor ↗
-              </button>
+              <Contacts ask={ask} subject={() => subject} />
             </>
           ) : (
             <>
@@ -217,9 +214,7 @@ export function Lombard({
                     </span>
                   </summary>
                   <LombardNote topic={n.topic} />
-                  <button className="link" onClick={() => ask(n.topic)}>
-                    Discuss this notice with Eleanor ↗
-                  </button>
+                  <Contacts ask={ask} subject={() => n.topic} />
                 </details>
               ))}
             </>

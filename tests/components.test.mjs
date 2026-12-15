@@ -4,9 +4,9 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { buildSync } from "esbuild";
 import { createRequire } from "node:module";
-function component(name) {
+function component(name, file = name + ".tsx") {
   const code = buildSync({
-    entryPoints: ["src/" + name + ".tsx"],
+    entryPoints: ["src/" + file],
     bundle: true,
     packages: "external",
     jsx: "automatic",
@@ -32,7 +32,7 @@ test("Wealth renders transfer, portfolio and holding details", () => {
     /Move money|Upcoming payments|Statements/,
   );
   assert.match(render("Investment portfolio"), /Global equities/);
-  assert.match(render("Global equities"), /Discuss with Eleanor/);
+  assert.match(render("Global equities"), /Speak to Eleanor/);
   assert.match(render("move", 1), /Simulate receipt/);
   assert.match(render("move", 2), /4,550,000/);
   assert.doesNotMatch(render("move", 1, true), /£[0-9]/);
@@ -97,7 +97,7 @@ test("Purpose details show the pending amount once and respect privacy", () => {
     );
   assert.match(render(false), /975,000/);
   assert.equal(render(false).split("£50,000").length, 2);
-  assert.match(render(false), /Discuss with Eleanor/);
+  assert.match(render(false), /Speak to Eleanor/);
   assert.doesNotMatch(render(true), /£[0-9]/);
 });
 test("Map keeps all four purposes available with and without amounts", () => {
@@ -473,4 +473,41 @@ test("Proposal references open the specific supporting document", () => {
     assert.ok(html.includes("<h1>" + title + "</h1>"));
     assert.match(html, /Proposal/);
   }
+});
+test("Seni explains pending and received portfolio cash using the active demo phase", () => {
+  const briefing = component("briefing", "seni.ts");
+  const reply = (phase) =>
+    briefing("Transfer to portfolio cash", phase).answer(
+      "Where is my £50,000?",
+    );
+  assert.match(reply(0), /hasn’t started/);
+  assert.match(reply(1), /in transit.*once/);
+  assert.match(reply(2), /arrived.*No investments/);
+});
+test("Seni distinguishes a closed call, current buffer and available credit", () => {
+  const { answer, suggestions } = component("briefing", "seni.ts")(
+    "Margin call · 8 Oct · Closed",
+    0,
+  );
+  assert.match(answer(suggestions[0]), /Closed notice.*£35,000/);
+  assert.match(answer(suggestions[1]), /£450,000.*£250,000/);
+  assert.match(
+    answer("Should I borrow more against my collateral?"),
+    /Eleanor/,
+  );
+});
+test("Direct banker access, AI access and hidden chats", () => {
+  const Banking = component("Banking");
+  const buttons = renderToStaticMarkup(
+    React.createElement(Banking, { phase: 0, hidden: false }),
+  );
+  assert.match(buttons, /Speak to Eleanor.*Speak to Seni/);
+  const chat = renderToStaticMarkup(
+    React.createElement(component("SeniChat"), {
+      topic: "Current account",
+      phase: 1,
+      hidden: true,
+    }),
+  );
+  assert.doesNotMatch(chat, /Ask Seni|£|Current account|Continue with Eleanor/);
 });

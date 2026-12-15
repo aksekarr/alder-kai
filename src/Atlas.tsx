@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { useLayoutEffect, useRef, useState } from "react";
 import { family, money, visibleTo, type Phase } from "./model";
 import { colors, paintWorlds } from "./art/worlds";
@@ -184,14 +185,10 @@ export function Atlas({ phase, paused, hidden, theme, ask }: Props) {
             {shared ? "Revoke access" : "Restore access"} · Demo
           </button>
         )}
-        <button
-          className="secondary"
-          onClick={() =>
-            ask("Access · " + branch.title + " · " + branch.viewer)
-          }
-        >
-          Discuss with Eleanor ↗
-        </button>
+        <Contacts
+          ask={ask}
+          subject={() => "Access · " + branch.title + " · " + branch.viewer}
+        />
       </div>
     </div>
   );

@@ -2056,3 +2056,153 @@ nav button:last-child {
 #office:has(.office-actions) h1 {
   font-size: clamp(24px, 7.4vw, 32px);
 }
+
+/* Private Office contacts */
+.office-pair,
+.contacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.office-pair #banker,
+.office-pair > button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
+}
+.office-pair button + button {
+  border-left: 1px solid #ffffff25;
+  padding-left: 9%;
+}
+.office-pair strong {
+  font-size: clamp(14px, 4vw, 16px);
+}
+.office-pair small {
+  font-size: 12px;
+  display: block;
+}
+.office-pair #portrait,
+.seni-face {
+  width: clamp(34px, 11vw, 46px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.seni-face {
+  mask-image: radial-gradient(circle, black 48%, transparent 71%);
+  background: radial-gradient(ellipse, var(--t), transparent 72%);
+}
+.contacts {
+  margin: 16px 0 10px;
+}
+.contacts button {
+  border: 1px solid #fff3;
+  border-radius: 28px;
+  font-size: clamp(12px, 3.55vw, 15px);
+  color: var(--a);
+  padding: 6px;
+  min-height: 46px;
+}
+.contacts button:hover,
+.contacts button:focus-visible,
+.prompts button:hover {
+  background: var(--t);
+}
+.seni[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 496px);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  background: radial-gradient(
+    ellipse at center top,
+    color-mix(in srgb, var(--t) 60%, #040611),
+    #040611 65%
+  );
+  color: inherit;
+  padding: max(12px, env(safe-area-inset-top)) 24px
+    max(20px, env(safe-area-inset-bottom));
+  overflow: auto;
+}
+.seni::backdrop {
+  background: #040611ee;
+}
+body:has(.seni[open]) {
+  overflow: hidden;
+}
+.seni .line button {
+  color: var(--a);
+}
+.seni-log {
+  flex: 1;
+  min-height: 120px;
+  overflow: auto;
+  scrollbar-width: none;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.seni-intro,
+.seni > small {
+  text-align: center;
+}
+.seni-intro canvas {
+  width: min(180px, 22dvh);
+  display: block;
+  margin: auto;
+}
+.seni-intro h1 {
+  font: 34px News;
+  margin: 0 0 3px;
+}
+.seni p {
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0 14px;
+}
+.prompts button {
+  color: var(--a);
+  font-size: 14px;
+  text-align: left;
+  border: 1px solid #ffffff29;
+  border-radius: 22px;
+  padding: 10px 14px;
+}
+.seni form {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ffffff36;
+  border-radius: 30px;
+  padding: 5px 6px 5px 18px;
+  background: #ffffff06;
+}
+.seni input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: 16px Albert;
+  padding: 6px 0;
+}
+.seni form button {
+  width: 40px;
+  border-radius: 50%;
+  font-size: 22px;
+  background: var(--a);
+  color: #040611;
+}
+.seni .link {
+  margin: 0 auto;
+}
+.seni > small {
+  font-size: 12px;
+}

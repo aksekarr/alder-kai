@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { useState, useRef, useLayoutEffect } from "react";
 import { drawTransfer } from "./art/transfer";
 import {
@@ -682,12 +683,7 @@ export function Payments({
               <button className="primary" onClick={() => open("overview")}>
                 Done
               </button>
-              <button
-                className="link"
-                onClick={() => ask(activitySubject(receipt))}
-              >
-                Discuss with Eleanor ↗
-              </button>
+              <Contacts ask={ask} subject={() => activitySubject(receipt)} />
             </>
           )}
           <p role="status">{notice}</p>

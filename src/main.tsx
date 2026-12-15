@@ -1,4 +1,6 @@
-import { meetingNote, originalBooking } from "./OfficeWork";
+import { SeniContext, Portrait } from "./Contacts";
+import { SeniChat } from "./SeniChat";
+import { actions, meetingNote, originalBooking } from "./OfficeWork";
 import { Documents } from "./Documents";
 import { Payments } from "./Payments";
 import { Lending, International } from "./Facilities";
@@ -41,6 +43,8 @@ function App() {
   const [phase, change] = useStored<Phase>("phase", 0);
   const [hidden, hide] = useStored("hide", false);
   const [theme, setTheme] = useStored<number>("theme", 1);
+  const [seni, start] = useState("");
+  const [handoff, setHandoff] = useState("");
   const [topic, setTopic] = useState("");
   const [paused, pause] = useStored(
     "pause",
@@ -135,185 +139,222 @@ function App() {
     return () => engine.dispose();
   }, []);
   useLayoutEffect(() => {
-    art.current?.update(paused, page);
-  }, [paused, page, view, topic, hidden]);
+    art.current?.update(paused || !!seni, page);
+  }, [paused, page, view, topic, hidden, seni]);
   return (
-    <main
-      ref={root}
-      className={
-        (paused ? "still " : "") +
-        (welcome
-          ? "arrival"
-          : page
-            ? "inner" +
-              (documents || (finance && view !== "overview") ? " detail" : "")
-            : "")
-      }
-    >
-      <header>
-        <button
-          aria-label={paused ? "Play motion" : "Pause motion"}
-          onClick={() => pause(!paused)}
-        >
-          <Icon d={paused ? "M8 5L19 12L8 19Z" : "M9 6V18M15 6V18"} />
-        </button>
-        <button
-          className="brand-return"
-          aria-label="Return to Alder Kai welcome"
-          onClick={() => {
-            go("Home");
-            setWelcome(true);
-          }}
-        >
-          <Wordmark small />
-        </button>
-        <button
-          aria-label={hidden ? "Show balances" : "Hide balances"}
-          onClick={() => hide(!hidden)}
-        >
-          <Icon
-            d={
-              "M1 12Q12 -3 23 12Q12 27 1 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0" +
-              (hidden ? "M2 2L22 22" : "")
+    <SeniContext.Provider value={{ start, paused, theme }}>
+      <main
+        ref={root}
+        className={
+          (paused ? "still " : "") +
+          (welcome
+            ? "arrival"
+            : page
+              ? "inner" +
+                (documents || (finance && view !== "overview") ? " detail" : "")
+              : "")
+        }
+      >
+        <header>
+          <button
+            aria-label={paused ? "Play motion" : "Pause motion"}
+            onClick={() => pause(!paused)}
+          >
+            <Icon d={paused ? "M8 5L19 12L8 19Z" : "M9 6V18M15 6V18"} />
+          </button>
+          <button
+            className="brand-return"
+            aria-label="Return to Alder Kai welcome"
+            onClick={() => {
+              go("Home");
+              setWelcome(true);
+            }}
+          >
+            <Wordmark small />
+          </button>
+          <button
+            aria-label={hidden ? "Show balances" : "Hide balances"}
+            onClick={() => hide(!hidden)}
+          >
+            <Icon
+              d={
+                "M1 12Q12 -3 23 12Q12 27 1 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0" +
+                (hidden ? "M2 2L22 22" : "")
+              }
+            />
+          </button>
+        </header>
+        <div id="intro">
+          <div id="hello">
+            {
+              [greeting, "Available cash", "Total wealth", "Private Office"][
+                page
+              ]
             }
-          />
-        </button>
-      </header>
-      <div id="intro">
-        <div id="hello">
-          {[greeting, "Available cash", "Total wealth", "Private Office"][page]}
+          </div>
+          <button
+            id="amount"
+            hidden={office}
+            onClick={() =>
+              banking ? open("Current account") : go(page ? "Home" : "Wealth")
+            }
+          >
+            {money(banking ? ledger(phase).cash : ledger(phase).total, hidden)}
+          </button>
+          <button id="label" hidden={page !== 0} onClick={() => go("Wealth")}>
+            Total wealth ›
+          </button>
+          <small id="stamp" hidden={office}>
+            {banking
+              ? "Sterling · Current account · Live"
+              : phase === 1
+                ? "Includes " +
+                  money(50000, hidden) +
+                  " in transit · Investments at 14 Dec close"
+                : "Cash live · Investments valued 14 Dec"}
+          </small>
         </div>
-        <button
-          id="amount"
-          hidden={office}
-          onClick={() =>
-            banking ? open("Current account") : go(page ? "Home" : "Wealth")
-          }
-        >
-          {money(banking ? ledger(phase).cash : ledger(phase).total, hidden)}
-        </button>
-        <button id="label" hidden={page !== 0} onClick={() => go("Wealth")}>
-          Total wealth ›
-        </button>
-        <small id="stamp" hidden={office}>
-          {banking
-            ? "Sterling · Current account · Live"
-            : phase === 1
-              ? "Includes " +
-                money(50000, hidden) +
-                " in transit · Investments at 14 Dec close"
-              : "Cash live · Investments valued 14 Dec"}
-        </small>
-      </div>
-      <div id="art">
-        <div id="choices" role="group" aria-label="Opening theme">
-          {themes.map((name, i) => (
+        <div id="art">
+          <div id="choices" role="group" aria-label="Opening theme">
+            {themes.map((name, i) => (
+              <button
+                key={name}
+                aria-pressed={theme === i}
+                className={theme === i ? "on" : ""}
+                onClick={() => art.current?.select(i)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        {welcome && (
+          <Welcome greeting={greeting} enter={() => setWelcome(false)} />
+        )}
+        <article hidden={finance || documents}>
+          <div className="office-pair">
+            <button aria-label="Speak to Eleanor" id="banker" onClick={contact}>
+              <canvas id="portrait" ref={portrait} width="90" height="90" />
+              <span>
+                <strong>Eleanor Shaw</strong>
+                <small>Private banker</small>
+              </span>
+            </button>
             <button
-              key={name}
-              aria-pressed={theme === i}
-              className={theme === i ? "on" : ""}
-              onClick={() => art.current?.select(i)}
+              aria-label="Speak to Seni"
+              onClick={() =>
+                start(office && topic && topic !== actions ? topic : general)
+              }
             >
-              {name}
+              <Portrait />
+              <span>
+                <strong>Seni</strong>
+                <small>AI assistant</small>
+              </span>
+            </button>
+          </div>
+          <button
+            id="quote"
+            hidden={page !== 0}
+            onClick={() => {
+              go("Private Office");
+              setTopic(meeting);
+            }}
+          >
+            {hidden
+              ? "A private note from Eleanor"
+              : meetingNote(phase, stored("booking", originalBooking()))}
+          </button>
+        </article>
+        {banking && view === "Lending facility" ? (
+          <Lending {...{ phase, hidden, open, ask }} />
+        ) : banking && view === "International" ? (
+          <International
+            {...{ phase, hidden, open, ask, theme, paused, internationalFrom }}
+          />
+        ) : banking && view === "Currency accounts" ? (
+          <Currencies {...{ phase, hidden, open, ask }} />
+        ) : banking && paymentView ? (
+          <Payments
+            key={view}
+            {...{ phase, hidden, theme, paused, open, ask }}
+            initial={paymentView}
+          />
+        ) : banking &&
+          [
+            "Flexi Saver",
+            "Credit card",
+            "Debit card",
+            "Credit account",
+          ].includes(view) ? (
+          <Products
+            key={view}
+            {...{ view, phase, hidden, ask, open, theme, paused }}
+          />
+        ) : banking && view === "overview" ? (
+          <Banking {...{ phase, hidden, open, ask }} />
+        ) : (
+          finance && (
+            <Wealth
+              key={tab}
+              {...{
+                phase,
+                change,
+                hidden,
+                view,
+                open,
+                paused,
+                theme,
+                ask,
+                banking,
+              }}
+            />
+          )
+        )}
+        {documents ? (
+          <Documents
+            {...{ phase, hidden, ask }}
+            initial={paperId}
+            back={() => setView("overview")}
+          />
+        ) : (
+          office && (
+            <Office
+              key={topic}
+              handoff={handoff}
+              consumed={() => setHandoff("")}
+              documents={(id) => open(id ? "documents:" + id : "documents")}
+              {...{ phase, hidden, topic, setTopic }}
+            />
+          )
+        )}
+        <nav>
+          {tabs.map((tab, i) => (
+            <button
+              key={tab}
+              className={page === i ? "on" : ""}
+              aria-current={page === i ? "page" : undefined}
+              onClick={() => go(tab)}
+            >
+              {tab}
             </button>
           ))}
-        </div>
-      </div>
-      {welcome && (
-        <Welcome greeting={greeting} enter={() => setWelcome(false)} />
-      )}
-      <article hidden={finance || documents}>
-        <button id="banker" onClick={contact}>
-          <canvas id="portrait" ref={portrait} width="90" height="90" />
-          <span>
-            <strong>Eleanor Shaw</strong>
-            <small>Private banker</small>
-          </span>
-          <Icon d="M6 19L3 21l1-5A10 9 0 1 1 8 20Z" />
-        </button>
-        <button
-          id="quote"
-          hidden={page !== 0}
-          onClick={() => {
-            go("Private Office");
-            setTopic(meeting);
+        </nav>
+      </main>
+      {seni && (
+        <SeniChat
+          topic={seni}
+          phase={phase}
+          hidden={hidden}
+          close={() => start("")}
+          forward={(text) => {
+            start("");
+            setHandoff(text);
+            ask(seni);
           }}
-        >
-          {hidden
-            ? "A private note from Eleanor"
-            : meetingNote(phase, stored("booking", originalBooking()))}
-        </button>
-      </article>
-      {banking && view === "Lending facility" ? (
-        <Lending {...{ phase, hidden, open, ask }} />
-      ) : banking && view === "International" ? (
-        <International
-          {...{ phase, hidden, open, ask, theme, paused, internationalFrom }}
         />
-      ) : banking && view === "Currency accounts" ? (
-        <Currencies {...{ phase, hidden, open, ask }} />
-      ) : banking && paymentView ? (
-        <Payments
-          key={view}
-          {...{ phase, hidden, theme, paused, open, ask }}
-          initial={paymentView}
-        />
-      ) : banking &&
-        ["Flexi Saver", "Credit card", "Debit card", "Credit account"].includes(
-          view,
-        ) ? (
-        <Products
-          key={view}
-          {...{ view, phase, hidden, ask, open, theme, paused }}
-        />
-      ) : banking && view === "overview" ? (
-        <Banking {...{ phase, hidden, open, ask }} />
-      ) : (
-        finance && (
-          <Wealth
-            key={tab}
-            {...{
-              phase,
-              change,
-              hidden,
-              view,
-              open,
-              paused,
-              theme,
-              ask,
-              banking,
-            }}
-          />
-        )
       )}
-      {documents ? (
-        <Documents
-          {...{ phase, hidden, ask }}
-          initial={paperId}
-          back={() => setView("overview")}
-        />
-      ) : (
-        office && (
-          <Office
-            key={topic}
-            documents={(id) => open(id ? "documents:" + id : "documents")}
-            {...{ phase, hidden, topic, setTopic }}
-          />
-        )
-      )}
-      <nav>
-        {tabs.map((tab, i) => (
-          <button
-            key={tab}
-            className={page === i ? "on" : ""}
-            aria-current={page === i ? "page" : undefined}
-            onClick={() => go(tab)}
-          >
-            {tab}
-          </button>
-        ))}
-      </nav>
-    </main>
+    </SeniContext.Provider>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

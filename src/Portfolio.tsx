@@ -1,3 +1,4 @@
+import { Contacts } from "./Contacts";
 import { useState } from "react";
 import { cashActivity, money, activitySubject, type Phase } from "./model";
 import { collateral, instruments, series, windows } from "./investments";
@@ -69,9 +70,7 @@ export function Positions({
                       See maturity in cash forecast ›
                     </button>
                   )}
-                  <button className="link" onClick={() => ask(i.name)}>
-                    Discuss {i.name} ↗
-                  </button>
+                  <Contacts ask={ask} subject={() => i.name} />
                 </div>
               )}
             </div>

@@ -14,13 +14,15 @@ import { DocumentNote } from "./Documents";
 import { LombardNote } from "./Lombard";
 import { activityContext } from "./model";
 import { ScenarioNote } from "./Ahead";
-import { useState, useRef } from "react";
+import { useLayoutEffect, useState, useRef } from "react";
 import { money, ledger, type Phase, type Message } from "./model";
 import { useStored, stored, save } from "./storage";
 
 export const meeting = "Tomorrow’s meeting",
   general = "General enquiries";
 type Props = {
+  handoff?: string;
+  consumed?: () => void;
   phase: Phase;
   hidden: boolean;
   topic: string;
@@ -85,7 +87,15 @@ function Brief({ phase, booking }: { phase: Phase; booking: Booking }) {
     </div>
   );
 }
-export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
+export function Office({
+  handoff,
+  consumed,
+  phase,
+  hidden,
+  topic,
+  setTopic,
+  documents,
+}: Props) {
   const [messages, update] = useStored<Message[]>("messages", []);
   const [subjects, register] = useStored<string[]>("subjects", []);
   const [agenda, setAgenda] = useStored<string[]>("agenda", []);
@@ -128,6 +138,13 @@ export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
     if (ok && topic === legacy) save("draft", "");
     statusTo(ok ? (value ? "Draft saved" : "") : "Storage unavailable");
   }
+  useLayoutEffect(() => {
+    if (!handoff || hidden) return;
+    if (!draft.endsWith(handoff))
+      edit([draft, handoff].filter(Boolean).join("\n\n"));
+    consumed?.();
+    area.current?.scrollIntoView({ block: "center" });
+  }, [handoff, hidden]);
   function send() {
     if (!draft.trim() || hidden) return;
     const next = [...messages, { topic, body: draft.trim() }];
@@ -325,7 +342,7 @@ export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
           <div id="compose">
             <textarea
               ref={area}
-              rows={3}
+              rows={draft.length > 120 ? 7 : 3}
               id="reply"
               placeholder="Write to Eleanor…"
               aria-label="Write to Eleanor"
