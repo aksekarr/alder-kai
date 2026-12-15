@@ -23,3 +23,7 @@ Use Node 22.13 or newer. The local workspace has dependencies installed. For a f
 ## Walkthrough
 
 Select the three sculptures on Home. Open Wealth and Move money. Confirm the demo transfer, then simulate receipt. Total wealth remains £6,248,391. Reset the transfer from the receipt. Open Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
+
+## Product direction
+
+Read [Alder-Kai-Design.md](Alder-Kai-Design.md) for the approved visual decisions, research synthesis, next build and year-in-review concept.
