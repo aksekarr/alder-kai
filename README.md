@@ -1,0 +1,25 @@
+# Alder Kai
+
+A mobile private banking concept with synthetic data. Open Alder-Kai.html directly in a browser for the offline demo. The project has no backend. Messages, theme, demo transfer state and preferences use browser-local storage. Use fictional information only.
+
+## Development on Apple silicon
+
+Use Node 22.13 or newer. The local workspace has dependencies installed. For a fresh checkout or extracted ZIP, run `npm ci` once and then `npm run dev`. Open the address Vite prints. The lockfile was generated on macOS arm64. If moving to another architecture, run `npm install` to resolve platform-specific optional binaries.
+
+- `npm test` checks reconciliation, masking and transfer animation behaviour.
+- `npm run build` checks TypeScript, writes the static site to dist and produces Alder-Kai.html for offline review.
+- `npm run preview` serves the production build locally.
+- For GitHub Pages the deployable folder is dist. Relative URLs support a repository subpath. No deployment is configured.
+
+## Source
+
+- src/main.tsx contains navigation, theme and privacy controls.
+- src/Wealth.tsx and src/model.ts handle holdings, borrowing and the simulated transfer.
+- src/Office.tsx handles the contextual conversation with Eleanor.
+- src/art/particles.js preserves the original WebGL sculptures, sampling src/art/study.png.
+- src/art/transfer.js draws the two branches, travelling light and sparks.
+- src/style.css and src/fonts contain the visual system and font licences.
+
+## Walkthrough
+
+Select the three sculptures on Home. Open Wealth and Move money. Confirm the demo transfer, then simulate receipt. Total wealth remains £6,248,391. Reset the transfer from the receipt. Open Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
