@@ -2016,3 +2016,43 @@ nav button:last-child {
 #wealth:has(.banking) .big {
   font-size: clamp(30px, 9.2vw, 36px);
 }
+.booking {
+  margin: 14px 0 18px;
+  padding: 14px 0;
+  border-block: 1px solid #fff2;
+  clear: both;
+}
+.booking .line {
+  gap: 8px;
+  margin: 4px 0;
+}
+.booking .line button,
+.proposal .line button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.booking .primary {
+  margin-bottom: 12px;
+}
+.office-actions .row,
+.proposal .row {
+  gap: 12px;
+}
+.office-actions h2 {
+  font-size: 23px;
+  margin-top: 22px;
+  color: var(--a);
+}
+.proposal .reading {
+  font: 21px/1.38 News;
+}
+.proposal .row {
+  border-top: 1px solid #fff2;
+}
+.proposal .transfer-note {
+  margin: 20px 0;
+}
+#office:has(.proposal) h1,
+#office:has(.office-actions) h1 {
+  font-size: clamp(24px, 7.4vw, 32px);
+}

@@ -402,3 +402,75 @@ test("Account, portfolio and conversation headers reserve space for the chosen s
     assert.equal(html.match(/class="art-slot"/g)?.length, 1);
   }
 });
+test("Private Office tracks decision owners, dates and a rescheduled meeting", () => {
+  const Office = component("Office");
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const data = {};
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (k) => data[k] ?? null },
+  });
+  try {
+    const render = (topic = "", hidden = false) =>
+      renderToStaticMarkup(
+        React.createElement(Office, { topic, phase: 0, hidden }),
+      );
+    assert.match(render(), /3 awaiting your response/);
+    assert.match(render("Actions & proposals"), /Confirm meeting/);
+    assert.match(render("Capital call review"), /AK-ES-1215/);
+    assert.match(render("Portfolio income report"), /AK-PV-1214/);
+    data["ak.main.booking"] = JSON.stringify({
+      time: "13:00",
+      format: "In person",
+      status: "Confirmed",
+    });
+    data["ak.main.officeDecisions"] = JSON.stringify({
+      "AK-01": "Approved",
+      "AK-02": "Changes requested",
+    });
+    assert.match(render(), /16 December · 13:00/);
+    assert.match(render("Tomorrow’s meeting"), /Mayfair office/);
+    assert.match(render("Tomorrow’s meeting"), /Reschedule/);
+    const actions = render("Actions & proposals");
+    assert.match(actions, /No decisions outstanding/);
+    assert.match(actions, /Prepare cash comparison/);
+    assert.match(actions, /Eleanor · Due 17 Dec/);
+    assert.match(actions, /Revision due 22 Dec/);
+    assert.doesNotMatch(render("Capital call review"), /Review approval/);
+    data["ak.main.officeDecisions"] = JSON.stringify({ "AK-02": "Declined" });
+    assert.match(render("Actions & proposals"), /Closed/);
+    data["ak.main.booking"] = JSON.stringify({
+      time: "13:00",
+      format: "In person",
+      status: "Cancelled",
+    });
+    assert.match(render(), /Book a meeting/);
+    assert.doesNotMatch(render(), /13:00/);
+    for (const topic of [
+      "",
+      "Actions & proposals",
+      "Tomorrow’s meeting",
+      "Capital call review",
+    ])
+      assert.doesNotMatch(
+        render(topic, true),
+        /booking|16 Dec|AK-01|Capital call|awaiting your response/,
+      );
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "localStorage", prior);
+    else delete globalThis.localStorage;
+  }
+});
+test("Proposal references open the specific supporting document", () => {
+  const Documents = component("Documents");
+  for (const [initial, title] of [
+    ["AK-ES-1215", "Your December review"],
+    ["AK-PV-1214", "Portfolio valuation"],
+  ]) {
+    const html = renderToStaticMarkup(
+      React.createElement(Documents, { phase: 0, initial, hidden: false }),
+    );
+    assert.ok(html.includes("<h1>" + title + "</h1>"));
+    assert.match(html, /Proposal/);
+  }
+});

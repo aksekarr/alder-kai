@@ -53,7 +53,7 @@ function papers(phase: Phase): Paper[] {
         "Dear Alexander,",
         "For tomorrow’s meeting, I’ve set out the timing of the January gilt maturity and the February capital call. We can also look at how the timing changes if the call arrives in January.",
         "I’ve included the latest portfolio valuation in your Document Centre. It reflects the close on 14 December, so any cash received today will appear separately in your portfolio cash statement.",
-        "See you tomorrow at 10:30.",
+        "I look forward to speaking with you.",
         "Eleanor Shaw",
       ],
     },
@@ -109,12 +109,13 @@ export function DocumentNote({
 type Props = {
   phase: Phase;
   hidden: boolean;
+  initial?: string;
   back: () => void;
   ask: (topic: string) => void;
 };
-export function Documents({ phase, hidden, back, ask }: Props) {
+export function Documents({ phase, hidden, back, ask, initial = "" }: Props) {
   const [filter, choose] = useState("All");
-  const [active, select] = useState("");
+  const [active, select] = useState(initial);
   const section = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (section.current) section.current.scrollTop = 0;
@@ -124,8 +125,12 @@ export function Documents({ phase, hidden, back, ask }: Props) {
   return (
     <section id="documents" ref={section}>
       <div className="art-slot" aria-hidden="true" />
-      <button className="back" onClick={() => (paper ? select("") : back())}>
-        ‹ &nbsp;{paper ? "Document Centre" : "Private Office"}
+      <button
+        className="back"
+        onClick={() => (paper && !initial ? select("") : back())}
+      >
+        ‹ &nbsp;
+        {initial ? "Proposal" : paper ? "Document Centre" : "Private Office"}
       </button>
       {paper ? (
         <>

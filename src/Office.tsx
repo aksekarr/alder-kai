@@ -1,9 +1,21 @@
+import {
+  Actions,
+  actions,
+  proposals,
+  pending,
+  BookingPanel,
+  originalBooking,
+  meetingNote,
+  ProposalPanel,
+  type Decisions,
+  type Booking,
+} from "./OfficeWork";
 import { DocumentNote } from "./Documents";
 import { LombardNote } from "./Lombard";
 import { activityContext } from "./model";
 import { ScenarioNote } from "./Ahead";
 import { useState, useRef } from "react";
-import { money, quotes, ledger, type Phase, type Message } from "./model";
+import { money, ledger, type Phase, type Message } from "./model";
 import { useStored, stored, save } from "./storage";
 
 export const meeting = "Tomorrow’s meeting",
@@ -13,16 +25,16 @@ type Props = {
   hidden: boolean;
   topic: string;
   setTopic: (topic: string) => void;
-  documents: () => void;
+  documents: (id?: string) => void;
 };
-function Brief({ phase }: { phase: Phase }) {
+function Brief({ phase, booking }: { phase: Phase; booking: Booking }) {
   const { cash, transit, holdings } = ledger(phase);
   const [move, setMove] = useState(false);
   const difference = phase === 0 && move && cash >= 50000 ? 50000 : 0;
   return (
     <div className="brief">
       <small>15 December · {["16:10", "16:18", "16:25"][phase]}</small>
-      <p>{quotes[phase]}</p>
+      <p>{meetingNote(phase, booking)}</p>
       {phase === 0 ? (
         <>
           <div
@@ -77,7 +89,18 @@ export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
   const [messages, update] = useStored<Message[]>("messages", []);
   const [subjects, register] = useStored<string[]>("subjects", []);
   const [agenda, setAgenda] = useStored<string[]>("agenda", []);
-  const [confirmed, confirm] = useStored("meetingConfirmed", false);
+  const [booking, saveBooking] = useState(() =>
+    stored("booking", originalBooking()),
+  );
+  const [decisions, record] = useState(() =>
+    stored<Decisions>("officeDecisions", {}),
+  );
+  const proposal = proposals.find((p) => p.title === topic);
+  const cancelled = booking.status === "Cancelled";
+  const count =
+    pending(decisions).length + Number(booking.status === "Proposed");
+  const [failure, fail] = useState("");
+
   const legacy = stored("topic", "") || general;
   const key = "draft." + topic;
   const [draft, write] = useState(() =>
@@ -125,7 +148,18 @@ export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
     );
   const activity = activityContext(topic, phase);
   const isBrief = topic === meeting;
-  const date = "16 December · 10:30";
+  const date = cancelled ? "Book a meeting" : "16 December · " + booking.time;
+  if (topic === actions)
+    return (
+      <section id="office">
+        <div className="art-slot" aria-hidden="true" />
+        <button className="back" onClick={() => setTopic("")}>
+          ‹ &nbsp;Private Office
+        </button>
+        <h1>{actions}</h1>
+        <Actions {...{ decisions, booking, meeting }} open={setTopic} />
+      </section>
+    );
   return (
     <section id="office">
       {topic && <div className="art-slot" aria-hidden="true" />}
@@ -133,18 +167,34 @@ export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
         <>
           <button className="invitation" onClick={() => setTopic(meeting)}>
             <span className="kicker">
-              {confirmed ? "Confirmed in demo" : "Proposed meeting"}
+              {cancelled
+                ? "Meeting cancelled"
+                : booking.status + " · " + booking.format}
             </span>
             <span className="date">
               {date} <span>›</span>
             </span>
-            <span>{quotes[phase]}</span>
+            <span>{meetingNote(phase, booking)}</span>
             <small>
               View brief
               {agenda.length ? " · " + agenda.length + " added to agenda" : ""}
             </small>
           </button>
-          <button className="row document-open" onClick={documents}>
+          <button
+            className="row document-open"
+            onClick={() => setTopic(actions)}
+          >
+            <span>
+              {actions}
+              <small>
+                {count
+                  ? count + " awaiting your response"
+                  : "No decisions outstanding"}
+              </small>
+            </span>
+            <b>›</b>
+          </button>
+          <button className="row document-open" onClick={() => documents()}>
             <span>
               Document Centre<small>Statements, reports, tax and letters</small>
             </span>
@@ -173,7 +223,7 @@ export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
                       : last
                         ? "You · " + last.body
                         : agenda.includes(name)
-                          ? "On tomorrow’s agenda"
+                          ? "On the meeting agenda"
                           : "Write to Eleanor"}
                   </small>
                 </span>
@@ -184,10 +234,29 @@ export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
         </>
       ) : (
         <>
-          <button className="back" onClick={() => setTopic("")}>
-            ‹ &nbsp; Private Office
+          <button
+            className="back"
+            onClick={() => setTopic(proposal ? actions : "")}
+          >
+            ‹ &nbsp; {proposal ? actions : "Private Office"}
           </button>
-          <h1>{topic}</h1>
+          <h1>{cancelled && isBrief ? "Meeting brief" : topic}</h1>
+          {proposal && (
+            <ProposalPanel
+              proposal={proposal}
+              decision={decisions[proposal.id]}
+              documents={documents}
+              decide={(d) => {
+                const next = { ...decisions, [proposal.id]: d };
+                if (!save("officeDecisions", next))
+                  return fail("Couldn’t save your decision. Try again.");
+                fail("");
+                record(next);
+                remember();
+              }}
+            />
+          )}
+          {failure && <p role="alert">{failure}</p>}
           <ScenarioNote topic={topic} />
           <LombardNote topic={topic} />
           <DocumentNote {...{ topic, phase }} />
@@ -206,17 +275,16 @@ export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
           )}
           {isBrief ? (
             <>
-              <div className="line appointment">
-                <span>{date}</span>
-                <button
-                  className="accent"
-                  aria-pressed={confirmed}
-                  onClick={() => confirm(!confirmed)}
-                >
-                  {confirmed ? "Confirmed ✓" : "Confirm in demo"}
-                </button>
-              </div>
-              <Brief phase={phase} />
+              <BookingPanel
+                booking={booking}
+                saveBooking={(b) => {
+                  if (!save("booking", b))
+                    return fail("Couldn’t save this booking. Try again.");
+                  fail("");
+                  saveBooking(b);
+                }}
+              />
+              <Brief phase={phase} booking={booking} />
               {agenda.length > 0 && (
                 <>
                   <h2>Also on the agenda</h2>
@@ -243,8 +311,8 @@ export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
               }}
             >
               {agenda.includes(topic)
-                ? "✓ On tomorrow’s agenda · Remove"
-                : "+ Add to tomorrow’s agenda"}
+                ? "✓ On the meeting agenda · Remove"
+                : "+ Add to the meeting agenda"}
             </button>
           )}
           <div id="thread" aria-live="polite">

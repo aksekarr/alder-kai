@@ -1,3 +1,4 @@
+import { meetingNote, originalBooking } from "./OfficeWork";
 import { Documents } from "./Documents";
 import { Payments } from "./Payments";
 import { Lending, International } from "./Facilities";
@@ -6,8 +7,8 @@ import { Products } from "./Products";
 import { Banking, paymentRoutes } from "./Banking";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { useStored } from "./storage";
-import { ledger, money, quotes, type Phase } from "./model";
+import { stored, useStored } from "./storage";
+import { ledger, money, type Phase } from "./model";
 import { mountArt } from "./art/particles";
 import { Wealth } from "./Wealth";
 import { Office, meeting, general } from "./Office";
@@ -32,7 +33,8 @@ function App() {
     office = tab === "Private Office",
     finance = banking || tab === "Wealth";
   const [view, setView] = useState("overview");
-  const documents = office && view === "documents";
+  const documents = office && view.startsWith("documents");
+  const paperId = view.split(":")[1] || "";
   const paymentView = Object.hasOwn(paymentRoutes, view)
     ? paymentRoutes[view as keyof typeof paymentRoutes]
     : undefined;
@@ -237,7 +239,9 @@ function App() {
             setTopic(meeting);
           }}
         >
-          {hidden ? "A private note from Eleanor" : quotes[phase]}
+          {hidden
+            ? "A private note from Eleanor"
+            : meetingNote(phase, stored("booking", originalBooking()))}
         </button>
       </article>
       {banking && view === "Lending facility" ? (
@@ -285,13 +289,14 @@ function App() {
       {documents ? (
         <Documents
           {...{ phase, hidden, ask }}
-          back={() => go("Private Office")}
+          initial={paperId}
+          back={() => setView("overview")}
         />
       ) : (
         office && (
           <Office
             key={topic}
-            documents={() => open("documents")}
+            documents={(id) => open(id ? "documents:" + id : "documents")}
             {...{ phase, hidden, topic, setTopic }}
           />
         )

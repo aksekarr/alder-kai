@@ -66,3 +66,7 @@ Notices contains the fictional October warning and resolved call. Each opens its
 Private Office → Document Centre contains four statements, a close-of-day portfolio valuation, an illustrative tax certificate and Eleanor’s letter. Open a document to print or save it through the browser print dialogue. Statements also offer CSV exports. Discussions use the document reference and period.
 
 The same WebGL canvas moves from the overview to the upper right of detail screens. It inherits the selected sculpture and pause state, and scrolls with the heading.
+
+## Private Office
+
+Choose a time and format for the 16 December review, reschedule it or cancel while retaining the agenda. Actions & proposals groups work by owner. Open a proposal to read its supporting document, discuss it with Eleanor, or review a decision. Approval assigns report preparation to Eleanor. A revision request and a decline have their own confirmation steps. Decisions and appointments are local demo records only. They never send instructions or invitations.
