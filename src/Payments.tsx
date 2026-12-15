@@ -1,181 +1,60 @@
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
+import { drawTransfer } from "./art/transfer";
 import {
   outlook,
   money,
   paymentDay,
   defaultSchedule,
+  instalments,
+  movements,
+  canMove,
+  cashActivity,
+  activitySubject,
   type Schedule,
   type Phase,
+  type Payee,
+  type Movement,
 } from "./model";
-import { useStored } from "./storage";
+import { stored, save } from "./storage";
 const gbp = (v: number) => money(v, false);
-export function Payments({
-  phase,
-  forecast,
-}: {
-  phase: Phase;
-  forecast: () => void;
-}) {
-  const [schedule, update] = useStored<Schedule>("schedule", defaultSchedule);
-  const [step, show] = useState("list");
-  const [name, pick] = useState("Linden Architects");
-  const [amount, enter] = useState("");
-  const [date, setDate] = useState("2026-12-21");
-  const [reference, write] = useState("");
-  const [notice, say] = useState("");
+const defaults: Payee[] = [
+  "Linden Architects",
+  "Westmere School",
+  "Marley & Finch",
+  "Northbank Insurance",
+].map((name, i) => ({ name, ending: String(3148 + i * 1293) }));
+const dateLabel = (day: number) =>
+  new Date(Date.UTC(2026, 11, 15 + day)).toLocaleDateString("en-GB", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
+type Base = { phase: Phase; open: (view: string) => void };
+export function Upcoming({ phase, open }: Base) {
   const [cancel, request] = useState("");
-  const payees = [
-    "Linden Architects",
-    "Westmere School",
-    "Marley & Finch",
-    "Northbank Insurance",
-  ];
-  const value = Number(amount),
-    day = paymentDay(date);
-  const plan = outlook(phase, false, schedule);
-  const proposed = { name, day, amount: -value, reference: reference.trim() };
-  const next = [...schedule, proposed];
-  const projected = step === "review" ? outlook(phase, false, next) : null;
-  function review() {
-    if (!/^\d+$/.test(amount) || value < 1 || value > plan.opening)
-      return say(
-        "Enter whole pounds between £1 and " + gbp(plan.opening) + ".",
-      );
-    if (!Number.isInteger(day) || day < 1 || day > 90)
-      return say("Choose 16 December 2026 to 15 March 2027.");
-    if (
-      schedule.some(
-        (p) => p.name === name && p.day === day && p.amount === -value,
-      )
-    )
-      return say("That payment is already scheduled.");
-    say("");
-    show("review");
+  const [notice, say] = useState("");
+  const schedule = stored("schedule", defaultSchedule);
+  const rows = outlook(phase, false, schedule).events.filter(
+    (e) => e.status === "Scheduled",
+  );
+  function remove(index: number, series?: string) {
+    const next = schedule.filter((p, i) =>
+      series ? p.series !== series : i !== index,
+    );
+    if (!save("schedule", next)) return say("Couldn’t save changes.");
+    request("");
+    say(series ? "Standing order cancelled." : "Payment cancelled.");
   }
-  if (step === "form")
-    return (
-      <form
-        className="pay"
-        onSubmit={(e) => {
-          e.preventDefault();
-          review();
-        }}
-      >
-        <h2>Schedule a payment</h2>
-        <small>Demo only · No money will be sent</small>
-        <label>
-          Saved payee
-          <select value={name} onChange={(e) => pick(e.target.value)}>
-            {payees.map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Amount in whole pounds
-          <input
-            inputMode="numeric"
-            value={amount}
-            placeholder="£0"
-            onChange={(e) => enter(e.target.value.replace(/[£,]/g, "").trim())}
-          />
-        </label>
-        <label>
-          Payment date
-          <input
-            type="date"
-            value={date}
-            min="2026-12-16"
-            max="2027-03-15"
-            onChange={(e) => setDate(e.target.value)}
-          />
-        </label>
-        <label>
-          Reference (optional)
-          <input
-            maxLength={30}
-            value={reference}
-            onChange={(e) => write(e.target.value)}
-          />
-        </label>
-        <small role="alert">{notice}</small>
-        <button className="primary">Review payment</button>
-        <button
-          className="link"
-          type="button"
-          onClick={() => {
-            say("");
-            show("list");
-          }}
-        >
-          Cancel
-        </button>
-      </form>
-    );
-  if (projected)
-    return (
-      <div className="pay">
-        <h2>Review payment</h2>
-        <small>From current account · •• 1234</small>
-        <div className="statement">
-          <div className="line">
-            {name}
-            <span className="money">{gbp(value)}</span>
-          </div>
-          <div className="line">
-            {new Date(date).toLocaleDateString("en-GB", {
-              dateStyle: "long",
-              timeZone: "UTC",
-            })}
-          </div>
-          {reference}
-        </div>
-        <p>
-          With the capital call on 4 February, your lowest projected balance
-          would be {gbp(projected.low.balance)} on {projected.low.date}.
-        </p>
-        {projected.low.balance < 0 && (
-          <p className="transfer-note">
-            This plan leaves a funding gap. You can change the amount or date
-            before continuing.
-          </p>
-        )}
-        <small>Simulation only · No payment will be sent</small>
-        <button
-          className="primary"
-          onClick={() => {
-            update(next);
-            show("list");
-            say("Scheduled in the demo. Today’s balance is unchanged.");
-            enter("");
-            write("");
-          }}
-        >
-          Schedule in demo
-        </button>
-        <button className="link" onClick={() => show("form")}>
-          Edit payment
-        </button>
-      </div>
-    );
   return (
     <>
       <h2>Upcoming payments</h2>
       <small>Current account · Next 90 days · Demo</small>
-      <button
-        className="secondary"
-        onClick={() => {
-          show("form");
-          request("");
-          say("");
-        }}
-      >
+      <button className="secondary" onClick={() => open("Schedule")}>
         Schedule a payment
       </button>
       <p role="status">{notice}</p>
-      {plan.events
-        .filter((e) => e.status === "Scheduled")
-        .map((e) => (
+      {rows.map((e) => {
+        const p = schedule[Number(e.key)];
+        return (
           <div key={e.key}>
             <button
               className="row"
@@ -185,7 +64,8 @@ export function Payments({
               <span>
                 {e.name}
                 <small>
-                  {e.date} {e.day <= 16 ? 2026 : 2027} {e.reference}
+                  {dateLabel(e.day)} {p.frequency && " · " + p.frequency}{" "}
+                  {e.reference}
                 </small>
               </span>
               <span className="money">
@@ -194,28 +74,608 @@ export function Payments({
             </button>
             {cancel === e.key && (
               <div className="receipt">
-                Remove this payment from the demo and forecast?
+                Remove{" "}
+                {p.series
+                  ? "this instalment or the entire standing order"
+                  : "this payment"}{" "}
+                from the forecast?
                 <div className="line">
                   <button onClick={() => request("")}>Keep</button>
                   <button
                     className="accent"
-                    onClick={() => {
-                      update(schedule.filter((_, i) => String(i) !== e.key));
-                      request("");
-                      say("Payment cancelled in the demo.");
-                    }}
+                    onClick={() => remove(Number(e.key))}
                   >
-                    Cancel payment
+                    {p.series ? "Skip this date" : "Cancel payment"}
                   </button>
                 </div>
+                {p.series && (
+                  <button
+                    className="link"
+                    onClick={() => remove(Number(e.key), p.series)}
+                  >
+                    Cancel standing order
+                  </button>
+                )}
               </div>
             )}
           </div>
-        ))}
-      {!schedule.length && <p>No payments scheduled.</p>}
-      <button className="link" onClick={forecast}>
+        );
+      })}
+      {!rows.length && <p>No payments scheduled.</p>}
+      <button className="link" onClick={() => open("ahead")}>
         See the 90-day forecast ›
       </button>
     </>
+  );
+}
+
+function PaymentLight({ theme, paused }: { theme: number; paused: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const origin = useRef({ start: null as number | null, held: 0 });
+  useLayoutEffect(
+    () =>
+      drawTransfer(canvas.current, 2, theme, paused, performance.now(), origin),
+    [theme, paused],
+  );
+  return <canvas id="stream" ref={canvas} aria-hidden="true" />;
+}
+type Step =
+  | "home"
+  | "payees"
+  | "add"
+  | "form"
+  | "review"
+  | "history"
+  | "receipt"
+  | "between"
+  | "scheduled";
+type Props = Base & {
+  hidden: boolean;
+  theme: number;
+  paused: boolean;
+  ask: (s: string) => void;
+  initial: "schedule" | "home";
+};
+export function Payments({
+  phase,
+  open,
+  hidden,
+  theme,
+  paused,
+  ask,
+  initial,
+}: Props) {
+  const [step, show] = useState<Step>(initial === "schedule" ? "form" : "home");
+  const [timing, when] = useState(initial === "schedule" ? "Once" : "Now");
+  const [date, setDate] = useState("2026-12-21");
+  const [count, times] = useState(3);
+  const [amount, enter] = useState("");
+  const [reference, write] = useState("");
+  const [notice, say] = useState("");
+  const [id, select] = useState("");
+  const [fresh, animate] = useState(false);
+  const [newName, rename] = useState("");
+  const [remove, confirmRemove] = useState("");
+  const payees = stored("payees", defaults);
+  const [ending, pick] = useState(payees[0]?.ending ?? "");
+  const recipient = payees.find((p) => p.ending === ending);
+  const schedule = stored("schedule", defaultSchedule);
+  const history = movements();
+  const plan = outlook(phase, false, schedule);
+  const posted = cashActivity("Current account", phase).posted.filter(
+    (r) => r.amount < 0,
+  );
+  const receipt = posted.find((r) => r.id === id);
+  const value = Number(amount),
+    now = timing === "Now",
+    repeat = !now && timing !== "Once";
+  const days = now
+    ? [0]
+    : instalments(paymentDay(date), timing, repeat ? count : 1);
+  const proposed: Schedule = days.map((day) => ({
+    day,
+    name: recipient?.name ?? "",
+    ending,
+    amount: -value,
+    reference: reference.trim(),
+    frequency: repeat ? timing : undefined,
+  }));
+  const projected =
+    step === "review"
+      ? outlook(
+          phase,
+          false,
+          now ? schedule : [...schedule, ...proposed],
+          now ? value : 0,
+        )
+      : null;
+  const section = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (section.current) section.current.scrollTop = 0;
+  }, [step]);
+  function go(next: Step) {
+    say("");
+    confirmRemove("");
+    show(next);
+  }
+  function begin(p?: Payee) {
+    pick(p?.ending ?? payees[0]?.ending ?? "");
+    enter("");
+    write("");
+    when("Now");
+    go(p || payees.length ? "form" : "add");
+  }
+  function add() {
+    const name = newName.trim();
+    if (!name || !/^\p{L}/u.test(name))
+      return say("Start the fictional name with a letter.");
+    if (payees.some((p) => p.name.toLowerCase() === name.toLowerCase()))
+      return say("That payee is already saved.");
+    let number = 7000;
+    while (
+      payees.some((p) => p.ending === String(number)) ||
+      history.some(
+        (m) => m.kind === "Pay" && m.payee.ending === String(number),
+      ) ||
+      schedule.some((m) => m.ending === String(number))
+    )
+      number++;
+    const p = { name, ending: String(number) };
+    if (!save("payees", [...payees, p]))
+      return say("Couldn’t save this payee.");
+    rename("");
+    pick(p.ending);
+    go("form");
+    say("Demo payee saved.");
+  }
+  function review() {
+    if (!recipient) return say("Choose a payee first.");
+    if (!/^\d+$/.test(amount) || value < 1 || value > plan.opening)
+      return say("Enter whole pounds from £1 to " + gbp(plan.opening) + ".");
+    if (!now && days.some((d) => !Number.isInteger(d) || d < 1 || d > 90))
+      return say(
+        "All payments must fall between 16 Dec 2026 and 15 Mar 2027. Choose an earlier start or fewer payments.",
+      );
+    if (
+      !now &&
+      schedule.some(
+        (s) =>
+          s.name === recipient.name &&
+          days.includes(s.day) &&
+          s.amount === -value,
+      )
+    )
+      return say(
+        "A payment with the same amount and payee is already scheduled on one of these dates.",
+      );
+    go("review");
+  }
+  function confirm() {
+    if (!recipient) return;
+    if (now) {
+      const move: Movement = {
+        kind: "Pay",
+        payee: recipient,
+        amount: value,
+        reference: reference.trim(),
+      };
+      if (
+        !canMove(phase, history, move) ||
+        !save("movements", [...history, move])
+      )
+        return say("Payment could not be saved.");
+      select("AK-B" + (history.length + 1));
+      animate(true);
+      go("receipt");
+    } else {
+      const series = repeat ? String(Date.now()) : undefined;
+      if (
+        !save("schedule", [
+          ...schedule,
+          ...proposed.map((p) => ({ ...p, series })),
+        ])
+      )
+        return say("Schedule could not be saved.");
+      go("scheduled");
+    }
+  }
+  const row = (title: string, sub: string, click: () => void) => (
+    <button className="row" onClick={click}>
+      <span>
+        {title}
+        <small>{sub}</small>
+      </span>
+      <b>›</b>
+    </button>
+  );
+  const back =
+    step === "review"
+      ? "form"
+      : step === "receipt" && !fresh
+        ? "history"
+        : "home";
+  const titles = {
+    home: "Pay & transfer",
+    form: "Pay someone",
+    payees: "Manage payees",
+    add: "Add a payee",
+    review: "Review payment",
+    scheduled: repeat ? "Standing order set up" : "Payment scheduled",
+    receipt:
+      receipt?.status === "In transit"
+        ? "Transfer in transit"
+        : fresh
+          ? "Payment sent"
+          : "Payment receipt",
+    history: "Payment history",
+    between: "Between my accounts",
+  };
+  return (
+    <section className="product payments" ref={section}>
+      <button
+        className="back"
+        onClick={() =>
+          step === "home" || hidden ? open("overview") : go(back)
+        }
+      >
+        ‹ &nbsp; {step === "home" || hidden ? "Banking" : titles[back]}
+      </button>
+      {hidden ? (
+        <p>Show balances to view payments and payees.</p>
+      ) : (
+        <>
+          <h1>{titles[step]}</h1>
+          {step === "home" && (
+            <>
+              <div className="big">{gbp(plan.opening)}</div>
+              <small>Available · Current account · •• 1234</small>
+              <button className="primary" onClick={() => begin()}>
+                Pay someone
+              </button>
+              {row(
+                "Between my accounts",
+                "Savings, credit card and portfolio",
+                () => go("between"),
+              )}
+              {row("Manage payees", payees.length + " saved", () =>
+                go("payees"),
+              )}
+              {row(
+                "Upcoming payments",
+                "Scheduled payments and standing orders",
+                () => open("Upcoming"),
+              )}
+              {row("Payment history", "Receipts and transfers", () =>
+                go("history"),
+              )}
+            </>
+          )}
+          {step === "between" && (
+            <>
+              {row("Flexi Saver", "Deposit or withdraw", () =>
+                open("Flexi Saver"),
+              )}
+              {row("Credit card", "Make a repayment", () =>
+                open("Credit account"),
+              )}
+              {row(
+                "Portfolio cash",
+                [
+                  "Move £50,000 from current account",
+                  "Track transfer",
+                  "Transfer receipt",
+                ][phase],
+                () => open("move"),
+              )}
+            </>
+          )}
+          {step === "payees" && (
+            <>
+              {payees.map((p) => (
+                <div key={p.ending}>
+                  <button
+                    className="row"
+                    onClick={() =>
+                      confirmRemove(remove === p.ending ? "" : p.ending)
+                    }
+                    aria-expanded={remove === p.ending}
+                  >
+                    <span>
+                      {p.name}
+                      <small>Demo account · •• {p.ending}</small>
+                    </span>
+                    <b>{remove === p.ending ? "⌃" : "⌄"}</b>
+                  </button>
+                  {remove === p.ending && (
+                    <div className="receipt">
+                      <small>
+                        Removing a payee keeps existing payments and standing
+                        orders.
+                      </small>
+                      <div className="line">
+                        <button onClick={() => begin(p)}>Pay now</button>
+                        <button
+                          className="accent"
+                          onClick={() => {
+                            if (
+                              !save(
+                                "payees",
+                                payees.filter((other) => other !== p),
+                              )
+                            )
+                              return say("Couldn’t remove payee.");
+                            confirmRemove("");
+                            say("Payee removed.");
+                          }}
+                        >
+                          Remove payee
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+              <button
+                className="secondary"
+                onClick={() => {
+                  enter("");
+                  write("");
+                  when("Now");
+                  go("add");
+                }}
+              >
+                Add a payee
+              </button>
+            </>
+          )}
+          {step === "add" && (
+            <form
+              className="pay"
+              onSubmit={(e) => {
+                e.preventDefault();
+                add();
+              }}
+            >
+              <p>
+                Use a fictional name. Alder Kai will assign a demo account
+                number.
+              </p>
+              <label>
+                Payee name
+                <input
+                  maxLength={36}
+                  value={newName}
+                  onChange={(e) => rename(e.target.value)}
+                  placeholder="e.g. Rowan Studio"
+                />
+              </label>
+              <button className="primary">Save payee</button>
+            </form>
+          )}
+          {step === "form" && (
+            <form
+              className="pay"
+              onSubmit={(e) => {
+                e.preventDefault();
+                review();
+              }}
+            >
+              <small>
+                From current account · {gbp(plan.opening)} available
+              </small>
+              {payees.length > 0 && (
+                <label>
+                  Saved payee
+                  <select value={ending} onChange={(e) => pick(e.target.value)}>
+                    {payees.map((p) => (
+                      <option key={p.ending} value={p.ending}>
+                        {p.name} · •• {p.ending}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <button
+                className="accent"
+                type="button"
+                onClick={() => go("add")}
+              >
+                + Add a payee
+              </button>
+              <label>
+                Amount in whole pounds
+                <input
+                  inputMode="numeric"
+                  value={amount}
+                  placeholder="£0"
+                  onChange={(e) =>
+                    enter(e.target.value.replace(/[£,]/g, "").trim())
+                  }
+                />
+              </label>
+              <label>
+                Reference (optional)
+                <input
+                  maxLength={30}
+                  value={reference}
+                  onChange={(e) => write(e.target.value)}
+                />
+              </label>
+              <label>
+                When
+                <select
+                  value={timing}
+                  onChange={(e) => {
+                    when(e.target.value);
+                    times(3);
+                  }}
+                >
+                  <option value="Now">Now · 15 Dec 2026</option>
+                  <option value="Once">On a future date</option>
+                  <option value="Weekly">Weekly standing order</option>
+                  <option value="Monthly">Monthly standing order</option>
+                </select>
+              </label>
+              {!now && (
+                <label>
+                  {repeat ? "First payment" : "Payment date"}
+                  <input
+                    type="date"
+                    value={date}
+                    min="2026-12-16"
+                    max="2027-03-15"
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </label>
+              )}
+              {repeat && (
+                <label>
+                  Number of payments
+                  <select
+                    value={count}
+                    onChange={(e) => times(Number(e.target.value))}
+                  >
+                    {Array.from(
+                      { length: timing === "Weekly" ? 11 : 2 },
+                      (_, i) => (
+                        <option key={i}>{i + 2}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+              )}
+              <small>Demo only · No money will be sent</small>
+              <button className="primary">Review payment</button>
+            </form>
+          )}
+          {(projected || step === "scheduled") && (
+            <>
+              <div className="big">{gbp(value)}</div>
+              <small>
+                {repeat ? timing + " · " + count + " payments" : "One payment"}{" "}
+                · Current account
+              </small>
+              <div className="statement">
+                <div className="line">
+                  {recipient?.name}
+                  <span>•• {ending}</span>
+                </div>
+                {reference && <p>{reference}</p>}
+                {days.map((day) => (
+                  <div key={day} className="line">
+                    {dateLabel(day)}
+                    <span className="money">{gbp(-value)}</span>
+                  </div>
+                ))}
+                {repeat && (
+                  <div className="line">
+                    Total<span className="money">{gbp(value * count)}</span>
+                  </div>
+                )}
+              </div>
+              {projected ? (
+                <>
+                  <p>
+                    {now
+                      ? "You’ll have " + gbp(projected.opening) + " left today."
+                      : "Today’s balance stays the same."}{" "}
+                    With the capital call on 4 February, your lowest projected
+                    balance is {gbp(projected.low.balance)} on{" "}
+                    {projected.low.date}.
+                  </p>
+                  {projected.low.balance < 0 && (
+                    <p className="transfer-note">
+                      Your forecast shows a funding gap. You can adjust the
+                      amount or timing.
+                    </p>
+                  )}
+                  <small>Simulation only · No money will be sent</small>
+                  <button className="primary" onClick={confirm}>
+                    {now ? "Send in demo" : "Schedule in demo"}
+                  </button>
+                  <button className="link" onClick={() => go("form")}>
+                    Edit payment
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p>
+                    Included in your 90-day forecast. Today’s balance is
+                    unchanged.
+                  </p>
+                  <button className="primary" onClick={() => open("Upcoming")}>
+                    View upcoming payments
+                  </button>
+                  <button className="link" onClick={() => open("ahead")}>
+                    See the 90-day forecast ›
+                  </button>
+                </>
+              )}
+            </>
+          )}
+          {step === "history" && (
+            <>
+              <small>From current account · November and December 2026</small>
+              {posted.map((r) => (
+                <button
+                  key={r.id}
+                  className="row"
+                  onClick={() => {
+                    select(r.id);
+                    animate(false);
+                    go("receipt");
+                  }}
+                >
+                  <span>
+                    {r.name}
+                    <small>
+                      {r.date} · {r.status}
+                    </small>
+                  </span>
+                  <span className="money">
+                    {gbp(r.amount)} <b>›</b>
+                  </span>
+                </button>
+              ))}
+            </>
+          )}
+          {step === "receipt" && receipt && (
+            <>
+              <div className="big">{gbp(-receipt.amount)}</div>
+              <small>
+                To {receipt.name} · {receipt.date} 2026
+              </small>
+              {fresh && <PaymentLight {...{ theme, paused }} />}
+              <div className="statement">
+                <div className="line">
+                  From<span>Current · •• 1234</span>
+                </div>
+                <div className="line">
+                  Reference<span>{receipt.reference}</span>
+                </div>
+                <div className="line">
+                  Receipt<span>{receipt.id}</span>
+                </div>
+                <div className="line">
+                  Balance after payment
+                  <span className="money">{gbp(receipt.balance)}</span>
+                </div>
+              </div>
+              <small>{receipt.status} · Simulation only</small>
+              <button className="primary" onClick={() => open("overview")}>
+                Done
+              </button>
+              <button
+                className="link"
+                onClick={() => ask(activitySubject(receipt))}
+              >
+                Discuss with Eleanor ↗
+              </button>
+            </>
+          )}
+          <p role="status">{notice}</p>
+        </>
+      )}
+    </section>
   );
 }

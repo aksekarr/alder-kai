@@ -179,7 +179,7 @@ test("Banking owns everyday actions and masks personal details", () => {
     renderToStaticMarkup(React.createElement(Banking, { phase, hidden }));
   for (const item of [
     "Current account",
-    "Move money",
+    "Pay &amp; transfer",
     "Upcoming payments",
     "Card for current account",
     "Card for credit account",
@@ -222,7 +222,12 @@ test("Card and saver details honour privacy", () => {
     );
   assert.match(render("Flexi Saver", false), /812.50/);
   assert.match(render("Credit card", false), /25,750/);
-  for (const view of ["Credit card", "Debit card", "Credit account", "Flexi Saver"])
+  for (const view of [
+    "Credit card",
+    "Debit card",
+    "Credit account",
+    "Flexi Saver",
+  ])
     assert.doesNotMatch(
       render(view, true),
       /4821|7163|1234|£|Alexander|Freeze card|Withdraw/,
@@ -261,4 +266,21 @@ test("Debit controls and credit account activity have separate views", () => {
   assert.match(credit, /Recent activity/);
   assert.match(credit, /View card/);
   assert.doesNotMatch(credit, /Turn card over/);
+});
+test("Payment tools and saved recipients are masked in privacy mode", () => {
+  const Payments = component("Payments");
+  for (const initial of ["home", "schedule"]) {
+    const render = (hidden) =>
+      renderToStaticMarkup(
+        React.createElement(Payments, { phase: 0, hidden, initial }),
+      );
+    assert.match(
+      render(false),
+      initial === "home" ? /Payment history/ : /Monthly standing order/,
+    );
+    assert.doesNotMatch(
+      render(true),
+      /£|1234|Linden|Review payment|Pay someone/,
+    );
+  }
 });

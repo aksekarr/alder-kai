@@ -15,7 +15,10 @@ export const money = (n: number, hidden: boolean) =>
   hidden
     ? "£ ••••••"
     : (n < 0 ? "−" : "") + "£" + Math.abs(n).toLocaleString("en-GB");
-export type Movement = { kind: "Save" | "Withdraw" | "Repay"; amount: number };
+export type Payee = { name: string; ending: string };
+export type Movement =
+  | { kind: "Save" | "Withdraw" | "Repay"; amount: number }
+  | { kind: "Pay"; amount: number; payee: Payee; reference: string };
 export const cardLimit = 30000;
 export const saverRate = 3.25;
 export const cardPurchases = [
@@ -40,7 +43,7 @@ export function balances(phase: Phase, moves = movements()) {
   for (const m of moves) {
     cash += currentDelta(m);
     if (m.kind === "Repay") card -= m.amount;
-    else savings -= currentDelta(m);
+    else if (m.kind !== "Pay") savings -= currentDelta(m);
   }
   return { cash, savings, card, availableCredit: cardLimit - card };
 }
@@ -236,6 +239,14 @@ const events = [
 export function attribution(period: number, phase: Phase) {
   const start = comparisons[period];
   const records = events.filter((e) => e.day > (period ? 11 : 0));
+  for (const m of movements())
+    if (m.kind === "Pay")
+      records.push({
+        day: 15,
+        kind: "External cash",
+        source: m.payee.name,
+        value: -m.amount,
+      });
   const parts = ["External cash", "Markets", "Currency", "Fees"].map((name) => {
     const entries = records.filter((e) => e.kind === name);
     return { name, entries, value: entries.reduce((s, e) => s + e.value, 0) };
@@ -248,6 +259,9 @@ export function attribution(period: number, phase: Phase) {
 // Project only the personal current account. Day zero is 15 December 2026.
 export type Schedule = {
   day: number;
+  series?: string;
+  frequency?: string;
+  ending?: string;
   name: string;
   amount: number;
   reference: string;
@@ -259,12 +273,34 @@ export const defaultSchedule: Schedule = [
 const base = Date.UTC(2026, 11, 15);
 export const paymentDay = (date: string) =>
   (Date.parse(date) - base) / 86400000;
+// A standing order has a fixed number of instalments within the demo horizon.
+export function instalments(day: number, frequency: string, count: number) {
+  const first = new Date(base + day * 86400000);
+  return Array.from({ length: count }, (_, i) => {
+    if (frequency === "Weekly") return day + 7 * i;
+    const month = first.getUTCMonth() + i;
+    const last = new Date(
+      Date.UTC(first.getUTCFullYear(), month + 1, 0),
+    ).getUTCDate();
+    return (
+      (Date.UTC(
+        first.getUTCFullYear(),
+        month,
+        Math.min(first.getUTCDate(), last),
+      ) -
+        base) /
+      86400000
+    );
+  });
+}
 export function outlook(
   phase: Phase,
   early: boolean,
   schedule: Schedule = defaultSchedule,
+  paymentNow = 0,
 ) {
-  const { cash: opening, card } = ledger(phase);
+  const { cash, card } = ledger(phase);
+  const opening = cash - paymentNow;
   const callDate = early ? "21 Jan" : "4 Feb";
   const topic = "Capital call · " + callDate + (phase ? " · After debit" : "");
   let balance = opening;
@@ -431,8 +467,18 @@ export function cashActivity(book: CashBook, phase: Phase) {
     posted.push({
       id: "AK-B" + (i + 1),
       date: "15 Dec",
-      name: m.kind === "Repay" ? "Credit card" : "Flexi Saver",
-      reference: m.kind === "Repay" ? "Card repayment" : "Internal transfer",
+      name:
+        m.kind === "Pay"
+          ? m.payee.name
+          : m.kind === "Repay"
+            ? "Credit card"
+            : "Flexi Saver",
+      reference:
+        m.kind === "Pay"
+          ? m.reference || "Payment"
+          : m.kind === "Repay"
+            ? "Card repayment"
+            : "Internal transfer",
       amount,
       balance: (running += amount),
       status: "Completed",
@@ -506,7 +552,14 @@ export function statement(book: CashBook, phase: Phase, dec: boolean) {
   ]
     .map((row) =>
       row
-        .map((value) => '"' + String(value).replaceAll('"', '""') + '"')
+        .map(
+          (value) =>
+            '"' +
+            String(value)
+              .replace(/^(?=[=+@-])/, typeof value === "string" ? "'" : "")
+              .replaceAll('"', '""') +
+            '"',
+        )
         .join(","),
     )
     .join("\r\n");

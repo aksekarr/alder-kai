@@ -69,3 +69,67 @@ test("Scheduling changes projections and leaves actual balances untouched", () =
   );
   assert.equal(outlook(0, false, []).closing, 100750);
 });
+
+test("Standing orders keep their original date after a short month", async () => {
+  const { instalments } = await import("../src/model.ts");
+  const dates = ["2026-12-31", "2027-01-31", "2027-02-28", "2027-03-31"].map(
+    paymentDay,
+  );
+  assert.deepEqual(instalments(dates[0], "Monthly", 4), dates);
+  assert.deepEqual(instalments(1, "Weekly", 3), [1, 8, 15]);
+});
+
+test("Immediate payments reconcile with preview, receipt, statement and wealth", async () => {
+  const { attribution, canMove } = await import("../src/model.ts");
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const payment = {
+    kind: "Pay",
+    amount: 43000,
+    payee: { name: "Rowan Studio", ending: "7000" },
+    reference: "Design",
+  };
+  const log = [];
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => (key.endsWith("movements") ? JSON.stringify(log) : "0"),
+    },
+  });
+  try {
+    for (const phase of [0, 1, 2]) {
+      log.length = 0;
+      const before = ledger(phase);
+      const preview = outlook(phase, false, defaultSchedule, payment.amount);
+      assert.equal(
+        canMove(phase, log, { ...payment, amount: before.cash + 1 }),
+        false,
+      );
+      log.push(payment);
+      const after = ledger(phase);
+      assert.equal(after.total, before.total - payment.amount);
+      assert.equal(after.savings, before.savings);
+      assert.equal(after.card, before.card);
+      assert.deepEqual(outlook(phase, false), preview);
+      const row = cashActivity("Current account", phase).posted[0];
+      assert.equal(row.id, "AK-B1");
+      assert.equal(row.balance, after.cash);
+      assert.equal(row.reference, "Design");
+      assert.equal(statement("Current account", phase, true).end, after.cash);
+      assert.equal(
+        activityContext(activitySubject(row), phase).row.name,
+        payment.payee.name,
+      );
+      for (const period of [0, 1]) {
+        const change = attribution(period, phase);
+        assert.equal(
+          change.parts[0].value,
+          (period ? 0 : 40000) - payment.amount,
+        );
+        assert.equal(change.afterFlows, period ? -1609 : 18391);
+      }
+    }
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "localStorage", prior);
+    else delete globalThis.localStorage;
+  }
+});

@@ -152,14 +152,23 @@ export function Changes({
             <p className="reading">
               {period === 0 ? (
                 <>
-                  {money(parts[0].value, false)} came in. Markets, currency and
-                  fees account for the remaining {money(afterFlows, false)}.
+                  {parts[0].value === 0
+                    ? "Payments matched deposits."
+                    : money(Math.abs(parts[0].value), false) +
+                      (parts[0].value < 0
+                        ? " more went out than came in."
+                        : parts[0].entries.length === 1
+                          ? " came in."
+                          : " more came in than went out.")}{" "}
+                  Markets, currency and fees added {money(afterFlows, false)}.
                 </>
               ) : (
                 <>
                   Market prices reduced your wealth by{" "}
                   {money(-parts[1].value, false)}. Currency movements offset{" "}
-                  {money(parts[2].value, false)} of that fall.
+                  {money(parts[2].value, false)} of that fall.{" "}
+                  {parts[0].value < 0 &&
+                    money(-parts[0].value, false) + " also left your account."}
                 </>
               )}
             </p>

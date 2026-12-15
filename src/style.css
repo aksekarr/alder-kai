@@ -1617,3 +1617,28 @@ nav button:last-child {
     font-size: 12px;
   }
 }
+.payments {
+  overflow-wrap: anywhere;
+}
+.payments .row > span:first-child,
+.payments .line span {
+  min-width: 0;
+}
+.payments .line {
+  gap: 12px;
+}
+.payments .line span {
+  text-align: right;
+}
+.payments .pay button.accent {
+  min-height: 36px;
+}
+.payments .statement {
+  margin-block: 18px;
+}
+.payments .row b {
+  color: var(--a);
+}
+.payments #stream {
+  height: 120px;
+}

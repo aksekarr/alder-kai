@@ -1,3 +1,4 @@
+import { Payments } from "./Payments";
 import { Products } from "./Products";
 import { Banking } from "./Banking";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -61,6 +62,8 @@ function App() {
         "Lending facility",
         "move",
         "Upcoming",
+        "Payments",
+        "Schedule",
         "Details",
         "Statements",
       ].includes(next)
@@ -210,10 +213,16 @@ function App() {
           {hidden ? "A private note from Eleanor" : quotes[phase]}
         </button>
       </article>
-      {banking &&
-      ["Flexi Saver", "Credit card", "Debit card", "Credit account"].includes(
-        view,
-      ) ? (
+      {banking && (view === "Payments" || view === "Schedule") ? (
+        <Payments
+          key={view}
+          {...{ phase, hidden, theme, paused, open, ask }}
+          initial={view === "Schedule" ? "schedule" : "home"}
+        />
+      ) : banking &&
+        ["Flexi Saver", "Credit card", "Debit card", "Credit account"].includes(
+          view,
+        ) ? (
         <Products
           key={view}
           {...{ view, phase, hidden, ask, open, theme, paused }}

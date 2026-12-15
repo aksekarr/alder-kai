@@ -1,4 +1,4 @@
-import { Payments } from "./Payments";
+import { Upcoming } from "./Payments";
 import { useState } from "react";
 import {
   cashActivity,
@@ -149,8 +149,16 @@ export function CashAccount({
               ? "Available · Sterling · •• 1234"
               : "Available to invest · Sterling"}
           </small>
-          <button className="primary" onClick={() => open("move")}>
-            {["Move money", "Track transfer", "Transfer receipt"][phase]} →
+          <button
+            className="primary"
+            onClick={() => open(current ? "Payments" : "move")}
+          >
+            {current
+              ? "Pay & transfer"
+              : ["Move money", "Track transfer", "Transfer receipt"][
+                  phase
+                ]}{" "}
+            →
           </button>
           <div className="bank-tabs" role="group" aria-label="Account tools">
             {tabs.map((t) => (
@@ -168,7 +176,7 @@ export function CashAccount({
           ) : page === "Statements" ? (
             <Statements book={book} phase={phase} />
           ) : page === "Upcoming" ? (
-            <Payments phase={phase} forecast={() => open("ahead")} />
+            <Upcoming phase={phase} open={open} />
           ) : (
             <>
               <label className="finder">

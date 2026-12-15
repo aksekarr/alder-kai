@@ -79,6 +79,13 @@ export function Banking({
         </button>
       </div>
       <h2>Payments</h2>
+      <button className="row" onClick={() => open("Payments")}>
+        <span>
+          Pay &amp; transfer
+          <small>Pay someone or move money between accounts</small>
+        </span>
+        <b>›</b>
+      </button>
       <button className="row" onClick={() => open("Upcoming")}>
         <span>
           Upcoming payments
@@ -94,15 +101,17 @@ export function Banking({
           {!hidden && next ? money(next.amount, false) : ""} <b>›</b>
         </span>
       </button>
-      <button className="row" onClick={() => open("move")}>
-        <span>
-          {["Move money", "Track transfer", "Transfer receipt"][phase]}
-          <small>Current account → Portfolio cash</small>
-        </span>
-        <span className="money">
-          {money(50000, hidden)} <b>›</b>
-        </span>
-      </button>
+      {phase !== 0 && (
+        <button className="row" onClick={() => open("move")}>
+          <span>
+            {["Move money", "Track transfer", "Transfer receipt"][phase]}
+            <small>Current account → Portfolio cash</small>
+          </span>
+          <span className="money">
+            {money(50000, hidden)} <b>›</b>
+          </span>
+        </button>
+      )}
       <h2>Borrowing</h2>
       <button className="row" onClick={() => open(debt[0])}>
         <span>

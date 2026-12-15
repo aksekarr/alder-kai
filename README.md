@@ -23,7 +23,7 @@ Use Node 22.13 or newer. The local workspace has dependencies installed. For a f
 
 ## Walkthrough
 
-Select the three sculptures on Home. Open Banking and select Move money. Confirm the demo transfer, then simulate receipt. Total wealth remains £6,269,141. Reset the transfer from the receipt. Open Wealth, then Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
+Select the three sculptures on Home. Open Banking → Pay & transfer → Between my accounts → Portfolio cash. Confirm the demo transfer, then simulate receipt. With the original demo balances, total wealth remains £6,269,141. Reset the transfer from the receipt. Open Wealth, then Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
 
 ## Product direction
 
@@ -34,3 +34,9 @@ Read [Alder-Kai-Design.md](Alder-Kai-Design.md) for the approved visual decision
 Choose Wealth, then Purpose. Explore Security, Lifestyle, Growth and Legacy. Fixed income is allocated across Security and Lifestyle. Borrowing is deducted once. During a transfer, Security still includes the pending cash until it arrives. Select a purpose and use Discuss with Eleanor to carry its name into Private Office.
 
 Map uses the area of each particle world to show its share of gross assets. Select a world or its label to inspect the allocation. List shows the same breakdown in rows. Hiding amounts equalises all four worlds and removes the percentage indicators.
+
+## Payments
+
+Banking → Pay & transfer → Pay someone opens a synthetic sterling payment from the current account. Use fictional names and references only. The demo assigns payee identifiers locally. Immediate payments update account activity, statements, wealth attribution and the forecast. Payment history opens receipts linked to Eleanor’s conversation threads.
+
+Choose a future date or a fixed weekly or monthly standing order within 16 December 2026 to 15 March 2027. Upcoming payments lets you skip a date or cancel an order. The simulated date stays at 15 December, so scheduled payments affect only the forecast.
