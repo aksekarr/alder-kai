@@ -114,3 +114,15 @@ test("Map keeps all four purposes available with and without amounts", () => {
     else assert.match(html, /£3,828,391/);
   }
 });
+test("What changed hides the curve and narrative in privacy mode", () => {
+  const Wealth = component("Wealth");
+  const render = (hidden, phase) =>
+    renderToStaticMarkup(
+      React.createElement(Wealth, { view: "changes", phase, hidden }),
+    );
+  assert.match(render(false, 1), /in transit/);
+  assert.match(render(false, 2), /reached portfolio cash/);
+  assert.match(render(false, 0), /58,391/);
+  for (const phase of [0, 1, 2])
+    assert.doesNotMatch(render(true, phase), /£|<svg|in transit|came in/);
+});

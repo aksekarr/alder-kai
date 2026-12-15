@@ -163,3 +163,31 @@ export function purposes(phase: Phase) {
     ),
   ];
 }
+
+// Synthetic contributions. FX is the residual after local price changes,
+// including the price/currency interaction. Internal cash movements net to zero.
+export const comparisons = [
+  { label: "Last review", date: "30 Nov", opening: 6190000 },
+  { label: "Last check", date: "11 Dec", opening: 6250000 },
+] as const;
+const events = [
+  { day: 2, kind: "External cash", source: "Sterling deposit", value: 40000 },
+  { day: 10, kind: "Fees", source: "Portfolio management", value: -1219 },
+  { day: 11, kind: "Markets", source: "Global equities", value: 23100 },
+  { day: 11, kind: "Markets", source: "Fixed income", value: 4810 },
+  { day: 11, kind: "Currency", source: "US dollar exposure", value: -6691 },
+  { day: 14, kind: "Markets", source: "Global equities", value: -3100 },
+  { day: 14, kind: "Markets", source: "Fixed income", value: 850 },
+  { day: 14, kind: "Currency", source: "US dollar exposure", value: 641 },
+];
+export function attribution(period: number, phase: Phase) {
+  const start = comparisons[period];
+  const records = events.filter((e) => e.day > (period ? 11 : 0));
+  const parts = ["External cash", "Markets", "Currency", "Fees"].map((name) => {
+    const entries = records.filter((e) => e.kind === name);
+    return { name, entries, value: entries.reduce((s, e) => s + e.value, 0) };
+  });
+  const close = ledger(phase).total;
+  const delta = close - start.opening;
+  return { start, parts, close, delta, afterFlows: delta - parts[0].value };
+}

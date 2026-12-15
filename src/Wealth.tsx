@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ledger, purposes, money, type Phase, type Position } from "./model";
+import { Changes } from "./Changes";
 import { PurposeMap } from "./PurposeMap";
 import { useStored } from "./storage";
 import { drawTransfer } from "./art/transfer";
@@ -92,6 +93,7 @@ export function Wealth(props: Props) {
   const { accounts, holdings } = ledger(phase);
   const groups = purposes(phase);
   const [lens, setLens] = useState<"Accounts" | "Purpose">("Accounts");
+  const [period, setPeriod] = useState(0);
   const [from, setFrom] = useState("");
   const [list, setList] = useStored("purposeList", false);
   const gross = groups.reduce((sum, g) => sum + g.value, 0);
@@ -140,9 +142,13 @@ export function Wealth(props: Props) {
   const byPurpose = lens === "Purpose";
   const overviewTopic = byPurpose ? "Wealth by purpose" : "Total wealth";
   const topic =
-    view === "move"
-      ? "Transfer to portfolio cash"
-      : selected?.name || position?.[0] || overviewTopic;
+    view === "changes"
+      ? period
+        ? "Wealth since 11 Dec"
+        : "Wealth since 30 Nov"
+      : view === "move"
+        ? "Transfer to portfolio cash"
+        : selected?.name || position?.[0] || overviewTopic;
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (ref.current) ref.current.scrollTop = 0;
@@ -176,6 +182,15 @@ export function Wealth(props: Props) {
               </button>
             ))}
           </div>
+          <button
+            className="change-link"
+            onClick={() => {
+              setFrom("");
+              open("changes");
+            }}
+          >
+            What changed? <span>›</span>
+          </button>
           <div className="lens-content" key={lens}>
             {byPurpose ? (
               <>
@@ -260,6 +275,8 @@ export function Wealth(props: Props) {
             </small>
           </details>
         </>
+      ) : view === "changes" ? (
+        <Changes {...{ period, setPeriod, hidden, phase }} />
       ) : selected ? (
         <>
           <div className="kicker">Purpose</div>

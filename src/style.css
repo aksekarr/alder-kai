@@ -832,3 +832,113 @@ main.inner:has(.allocation-head) #wealth {
 main.inner:has(#office .back) #art {
   display: none;
 }
+.change-link {
+  display: block;
+  margin: 2px auto 0;
+  color: var(--a);
+  font-size: 14px;
+}
+.change-link span {
+  margin-left: 5px;
+}
+.changes h1 {
+  margin-top: 5px;
+}
+.changes .big {
+  color: var(--a);
+  margin-top: 19px;
+}
+.reading {
+  font: 21px/1.3 News;
+  margin: 6px 0 20px;
+}
+.bookends > div:last-child {
+  text-align: right;
+}
+.bookends .money {
+  display: block;
+  margin-top: 4px;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.bridge {
+  display: flex;
+  position: relative;
+  padding: 0 4.44%;
+  align-items: flex-end;
+  aspect-ratio: 360/112;
+  margin: 5px 0;
+  color: var(--a);
+}
+.bridge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  stroke: currentColor;
+  fill: none;
+  pointer-events: none;
+}
+.bridge circle {
+  fill: currentColor;
+  stroke: none;
+}
+.bridge circle[fill] {
+  fill: url(#halo);
+}
+.bridge button {
+  flex: 1;
+  font-size: 13px;
+  min-height: 34px;
+  color: #cbcbd6;
+}
+.bridge button[aria-pressed="true"],
+.drivers button[aria-expanded="true"] {
+  color: var(--a);
+}
+.bridge .glint {
+  fill: white;
+}
+.still .glint {
+  display: none;
+}
+.drivers {
+  margin: 12px 0 17px;
+  border-top: 1px solid #fff2;
+}
+.drivers .row b {
+  display: inline-block;
+  width: 20px;
+  text-align: center;
+}
+.explain {
+  padding: 12px 0;
+  border-bottom: 1px solid #fff2;
+  font-size: 14px;
+}
+.explain .line {
+  margin: 9px 0;
+  gap: 6px;
+}
+.changes small {
+  line-height: 1.4;
+}
+.transfer-note {
+  border-left: 1px solid var(--a);
+  padding-left: 12px;
+  line-height: 1.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bridge .glint {
+    display: none;
+  }
+}
+.bridge button {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 7px;
+}
+.drivers .row b {
+  font-size: 15px;
+}
