@@ -91,3 +91,6 @@ The [mobile study](brand/mobile-study.png) explores brushed glacial blue, midnig
 The first editable lettering is in src/marks. The A flows into the l. The lower arm of the K stops short of the a. The dot over the i stays circular. The small version adds weight and space on the right to keep the name legible at header sizes. Regenerate the compact artwork after adjusting the main outlines with `node scripts/marks.mjs`, then inspect both sizes again.
 
 The welcome view uses the client's selected sculpture and the full display mark. Enter opens the existing prototype. The name in the header returns to this view. This is a visual introduction without authentication. Check lettering on physical devices before treating the drawings as final.
+
+### Locked visual identity • Fine
+Use the fine Orbit-derived lettering in src/marks/Alder-Kai.svg and Alder-Kai-Compact.svg. The reference is brand/mobile-study.png. This supersedes the heavier first proof. Keep the slender stems, fine crossbars, wide word spacing and understated header. Use the shared-stem AK unchanged on glacial blue. Preserve Newsreader for editorial passages, Albert Sans for financial figures, the three original sculptures and the travelling light. The demo uses Enter, with no biometric claims.

@@ -4,7 +4,7 @@ const display = fs.readFileSync(new URL("Alder-Kai.svg", directory), "utf8");
 const compact = display
   .replace(
     'fill-rule="evenodd"',
-    'fill-rule="evenodd" stroke="#090e1a" stroke-width="1.5" stroke-linejoin="round"',
+    'fill-rule="evenodd" stroke="#090e1a" stroke-width="0.32" stroke-linejoin="round"',
   )
   .replace("translate(3 0)", "translate(6 0)")
   .replace("translate(4 0)", "translate(9 0)")

@@ -541,7 +541,7 @@ section {
 /* Optical sizes are drawn separately. Preserve the interlocking A and l. */
 .signature {
   display: block;
-  width: min(74vw, 348px);
+  width: min(70vw, 320px);
   height: auto;
   filter: brightness(0) invert(98%) sepia(9%) saturate(430%) hue-rotate(324deg);
 }
@@ -549,7 +549,7 @@ section {
   width: auto;
 }
 .signature.compact {
-  width: clamp(116px, 32vw, 146px);
+  width: clamp(112px, 30vw, 136px);
 }
 .arrival #intro,
 .arrival .brand-return,
