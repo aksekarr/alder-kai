@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ledger, purposes, money, type Phase, type Position } from "./model";
+import { PurposeMap } from "./PurposeMap";
+import { useStored } from "./storage";
 import { drawTransfer } from "./art/transfer";
 type Props = {
   phase: Phase;
@@ -91,6 +93,8 @@ export function Wealth(props: Props) {
   const groups = purposes(phase);
   const [lens, setLens] = useState<"Accounts" | "Purpose">("Accounts");
   const [from, setFrom] = useState("");
+  const [list, setList] = useStored("purposeList", false);
+  const gross = groups.reduce((sum, g) => sum + g.value, 0);
   const selected = groups.find((g) => g.name === view);
   const origin = groups.find((g) => g.name === from);
   const debt = accounts.find((a) => a[0] === "Lending facility")!;
@@ -175,24 +179,67 @@ export function Wealth(props: Props) {
           <div className="lens-content" key={lens}>
             {byPurpose ? (
               <>
-                {groups.map((g) => (
+                <div className="allocation-head">
+                  <div>
+                    <small>Gross assets</small>
+                    <span className="money">{money(gross, hidden)}</span>
+                  </div>
                   <button
-                    key={g.name}
-                    className="row purpose-row"
-                    onClick={() => {
-                      setFrom("");
-                      open(g.name);
-                    }}
+                    className="view-switch"
+                    onClick={() => setList(!list)}
                   >
-                    <span>
-                      {g.name}
-                      <small>{g.caption}</small>
-                    </span>
-                    <span className="money">
-                      {money(g.value, hidden)} <b>›</b>
-                    </span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      {list ? (
+                        <>
+                          <circle cx="15" cy="8" r="6" />
+                          <circle cx="6" cy="16" r="4" />
+                          <circle cx="17" cy="19" r="2" />
+                        </>
+                      ) : (
+                        <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13" />
+                      )}
+                    </svg>
+                    {list ? "Map" : "List"}
                   </button>
-                ))}
+                </div>
+                {list ? (
+                  groups.map((g) => (
+                    <button
+                      key={g.name}
+                      className="row purpose-row"
+                      onClick={() => {
+                        setFrom("");
+                        open(g.name);
+                      }}
+                    >
+                      <span>
+                        {g.name}
+                        <small>{g.caption}</small>
+                      </span>
+                      <span className="money">
+                        {money(g.value, hidden)} <b>›</b>
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <>
+                    <PurposeMap
+                      phase={phase}
+                      hidden={hidden}
+                      paused={props.paused}
+                      theme={props.theme}
+                      open={(name) => {
+                        setFrom("");
+                        open(name);
+                      }}
+                    />
+                    <small className="allocation-note">
+                      {hidden
+                        ? "Sizes and amounts hidden."
+                        : "Each circle’s area shows its share before borrowing."}
+                    </small>
+                  </>
+                )}
                 {row(debt)}
               </>
             ) : (
@@ -218,6 +265,16 @@ export function Wealth(props: Props) {
           <div className="kicker">Purpose</div>
           <h1>{selected.name}</h1>
           <div className="big">{money(selected.value, hidden)}</div>
+          {!hidden && (
+            <>
+              <small className="purpose-caption">
+                {((100 * selected.value) / gross).toFixed(1)}% of gross assets
+              </small>
+              <div className="share-track" aria-hidden="true">
+                <span style={{ width: (100 * selected.value) / gross + "%" }} />
+              </div>
+            </>
+          )}
           <p>{selected.description}</p>
           {selected.parts.map(row)}
           {selected.name === "Security" && phase > 0 && (

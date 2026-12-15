@@ -59,3 +59,21 @@ test("Purpose details show the pending amount once and respect privacy", () => {
   assert.match(render(false), /Discuss with Eleanor/);
   assert.doesNotMatch(render(true), /£[0-9]/);
 });
+test("Map keeps all four purposes available with and without amounts", () => {
+  const MapView = component("PurposeMap");
+  for (const hidden of [true, false]) {
+    const html = renderToStaticMarkup(
+      React.createElement(MapView, {
+        phase: 1,
+        theme: 1,
+        hidden,
+        paused: true,
+      }),
+    );
+    assert.equal(html.match(/<button/g).length, 4);
+    for (const name of ["Security", "Growth", "Lifestyle", "Legacy"])
+      assert.match(html, new RegExp(name));
+    if (hidden) assert.doesNotMatch(html, /£[0-9]/);
+    else assert.match(html, /£3,828,391/);
+  }
+});

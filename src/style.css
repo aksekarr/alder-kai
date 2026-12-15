@@ -628,3 +628,127 @@ main.still * {
     animation: arrive 0.32s ease both;
   }
 }
+/* Text and interaction targets stay in the DOM, even when motion is paused. */
+#wealth .allocation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.allocation-head small {
+  line-height: 1.25;
+}
+.allocation-head .money {
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+.view-switch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--a);
+  font-size: 14px;
+  padding: 0 4px;
+}
+.view-switch svg {
+  width: 18px;
+}
+.worlds {
+  position: relative;
+  max-width: 440px;
+  margin: 0 auto;
+  aspect-ratio: 360/384;
+}
+.worlds canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.worlds .world {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  min-height: 0;
+}
+.world-hit {
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+}
+.world-label {
+  position: absolute;
+  top: 100%;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  width: 100%;
+  padding: 8px 0 5px;
+  font:
+    21px/1 News,
+    serif;
+}
+.world-label .money {
+  font:
+    15px/1.15 Albert,
+    sans-serif;
+  letter-spacing: 0;
+  color: #fff6e7;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.world:is(:hover, :focus-visible) .world-label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.world:active .world-hit {
+  background: radial-gradient(#ffffff17, transparent);
+}
+.worlds + .row {
+  border-top: 1px solid #fff2;
+}
+.allocation-note {
+  margin: 3px 0 11px;
+}
+.purpose-caption {
+  margin: 5px 0 0;
+}
+.share-track {
+  height: 2px;
+  margin: 10px 0 16px;
+  background: #ffffff24;
+}
+.share-track span {
+  display: block;
+  height: 100%;
+  background: var(--a);
+  box-shadow: 0 0 6px var(--a);
+}
+@media (max-width: 370px) {
+  .world-label {
+    font-size: 18px;
+    gap: 2px;
+    padding-top: 6px;
+  }
+  .world-label .money {
+    font-size: 13px;
+  }
+}
+@media (forced-colors: active) {
+  .world-hit {
+    outline: 1px solid ButtonText;
+  }
+  .world-label {
+    color: ButtonText;
+  }
+}
+
+main.inner:has(.allocation-head) #art {
+  display: none;
+}
+main.inner:has(.allocation-head) #wealth {
+  margin-top: 12px;
+}
