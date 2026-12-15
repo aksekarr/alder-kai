@@ -235,3 +235,61 @@ export function outlook(phase: Phase, early: boolean) {
   const gapDays = low.balance < 0 && recovery ? recovery.day - low.day : 0;
   return { opening, events, low, gapDays, closing: balance, topic, callDate };
 }
+
+// Synthetic sharing grants cover this client’s summaries only.
+export function family(phase: Phase) {
+  const { accounts } = ledger(phase);
+  const trust = accounts.find((a) => a[0] === "Ashford Family Trust")!;
+  const company = accounts.find((a) => a[0] === "Rowan Holdings")!;
+  const own = accounts.filter((a) => a !== trust && a !== company);
+  const portfolio = own.find((a) => a[0] === "Investment portfolio")!;
+  return [
+    {
+      id: "personal",
+      label: "Personal",
+      title: "Personal accounts",
+      role: "Account holder",
+      value: own.reduce((n, a) => n + a[1], 0),
+      explanation:
+        "Your current account and portfolio, less borrowing. Any cash in transit is included once.",
+      viewer: "Maya Ashford",
+      relationship: "Partner",
+      scope: "Portfolio total",
+      shared: [portfolio],
+    },
+    {
+      id: "trust",
+      label: "Trust",
+      title: trust[0],
+      role: "Beneficiary",
+      value: trust[1],
+      explanation:
+        "Only your attributed interest counts here. The trustees decide on distributions.",
+      viewer: "Clara Ashford",
+      relationship: "Sister · Co-beneficiary",
+      scope: "Your attributed interest",
+      shared: [trust],
+    },
+    {
+      id: "company",
+      label: "Company",
+      title: company[0],
+      role: "Shareholder",
+      value: company[1],
+      explanation:
+        "This is the estimated value of your shares. The company’s own funds stay separate.",
+      viewer: "Jon Bell",
+      relationship: "Accountant",
+      scope: "Your share valuation",
+      shared: [company],
+    },
+  ];
+}
+export function visibleTo(
+  branch: ReturnType<typeof family>[number],
+  revoked: string[],
+) {
+  return revoked.includes(branch.id)
+    ? []
+    : branch.shared.map(([name, value, stamp]) => ({ name, value, stamp }));
+}

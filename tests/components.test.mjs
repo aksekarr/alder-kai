@@ -145,3 +145,12 @@ test("Outlook keeps the simulated date and opening balance in Private Office", (
   );
   assert.doesNotMatch(html, /£|<svg|School fees|Capital call/);
 });
+test("Private Atlas omits relationships, branch values and access controls", () => {
+  const Atlas = component("Atlas");
+  const render = (hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Atlas, { theme: 1, phase: 0, hidden }),
+    );
+  assert.match(render(false), /View as Clara/);
+  assert.doesNotMatch(render(true), /Clara|Maya|Jon|Ashford|£|Revoke|canvas/);
+});

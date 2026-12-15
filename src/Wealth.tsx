@@ -1,3 +1,4 @@
+import { Atlas } from "./Atlas";
 import { Ahead } from "./Ahead";
 import { outlook } from "./model";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -94,7 +95,9 @@ export function Wealth(props: Props) {
   const { phase, open, ask, view, hidden } = props;
   const { accounts, holdings } = ledger(phase);
   const groups = purposes(phase);
-  const [lens, setLens] = useState<"Accounts" | "Purpose">("Accounts");
+  const [lens, setLens] = useState<"Accounts" | "Purpose" | "Family Atlas">(
+    "Accounts",
+  );
   const [early, setEarly] = useState(false);
   const [period, setPeriod] = useState(0);
   const [from, setFrom] = useState("");
@@ -142,6 +145,7 @@ export function Wealth(props: Props) {
         ? "Purpose"
         : "Wealth");
 
+  const atlas = lens === "Family Atlas";
   const byPurpose = lens === "Purpose";
   const overviewTopic = byPurpose ? "Wealth by purpose" : "Total wealth";
   const topic =
@@ -174,7 +178,7 @@ export function Wealth(props: Props) {
       {view === "overview" ? (
         <>
           <div className="lenses" role="group" aria-label="Group wealth by">
-            {(["Accounts", "Purpose"] as const).map((l) => (
+            {(["Accounts", "Purpose", "Family Atlas"] as const).map((l) => (
               <button
                 key={l}
                 aria-pressed={lens === l}
@@ -187,109 +191,115 @@ export function Wealth(props: Props) {
               </button>
             ))}
           </div>
-          <div className="wealth-links">
-            <button
-              className="change-link"
-              onClick={() => {
-                setFrom("");
-                open("changes");
-              }}
-            >
-              What changed? <span>›</span>
-            </button>
-            <button
-              className="change-link"
-              onClick={() => {
-                setFrom("");
-                open("ahead");
-              }}
-            >
-              Looking ahead <span>›</span>
-            </button>
-          </div>
-          <div className="lens-content" key={lens}>
-            {byPurpose ? (
-              <>
-                <div className="allocation-head">
-                  <div>
-                    <small>Gross assets</small>
-                    <span className="money">{money(gross, hidden)}</span>
-                  </div>
-                  <button
-                    className="view-switch"
-                    onClick={() => setList(!list)}
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      {list ? (
-                        <>
-                          <circle cx="15" cy="8" r="6" />
-                          <circle cx="6" cy="16" r="4" />
-                          <circle cx="17" cy="19" r="2" />
-                        </>
-                      ) : (
-                        <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13" />
-                      )}
-                    </svg>
-                    {list ? "Map" : "List"}
-                  </button>
-                </div>
-                {list ? (
-                  groups.map((g) => (
-                    <button
-                      key={g.name}
-                      className="row purpose-row"
-                      onClick={() => {
-                        setFrom("");
-                        open(g.name);
-                      }}
-                    >
-                      <span>
-                        {g.name}
-                        <small>{g.caption}</small>
-                      </span>
-                      <span className="money">
-                        {money(g.value, hidden)} <b>›</b>
-                      </span>
-                    </button>
-                  ))
+          {atlas ? (
+            <Atlas {...props} />
+          ) : (
+            <>
+              <div className="wealth-links">
+                <button
+                  className="change-link"
+                  onClick={() => {
+                    setFrom("");
+                    open("changes");
+                  }}
+                >
+                  What changed? <span>›</span>
+                </button>
+                <button
+                  className="change-link"
+                  onClick={() => {
+                    setFrom("");
+                    open("ahead");
+                  }}
+                >
+                  Looking ahead <span>›</span>
+                </button>
+              </div>
+              <div className="lens-content" key={lens}>
+                {byPurpose ? (
+                  <>
+                    <div className="allocation-head">
+                      <div>
+                        <small>Gross assets</small>
+                        <span className="money">{money(gross, hidden)}</span>
+                      </div>
+                      <button
+                        className="view-switch"
+                        onClick={() => setList(!list)}
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          {list ? (
+                            <>
+                              <circle cx="15" cy="8" r="6" />
+                              <circle cx="6" cy="16" r="4" />
+                              <circle cx="17" cy="19" r="2" />
+                            </>
+                          ) : (
+                            <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13" />
+                          )}
+                        </svg>
+                        {list ? "Map" : "List"}
+                      </button>
+                    </div>
+                    {list ? (
+                      groups.map((g) => (
+                        <button
+                          key={g.name}
+                          className="row purpose-row"
+                          onClick={() => {
+                            setFrom("");
+                            open(g.name);
+                          }}
+                        >
+                          <span>
+                            {g.name}
+                            <small>{g.caption}</small>
+                          </span>
+                          <span className="money">
+                            {money(g.value, hidden)} <b>›</b>
+                          </span>
+                        </button>
+                      ))
+                    ) : (
+                      <>
+                        <PurposeMap
+                          phase={phase}
+                          hidden={hidden}
+                          paused={props.paused}
+                          theme={props.theme}
+                          open={(name) => {
+                            setFrom("");
+                            open(name);
+                          }}
+                        />
+                        <small className="allocation-note">
+                          {hidden
+                            ? "Sizes and amounts hidden."
+                            : "Each circle’s area shows its share before borrowing."}
+                        </small>
+                      </>
+                    )}
+                    {row(debt)}
+                  </>
                 ) : (
                   <>
-                    <PurposeMap
-                      phase={phase}
-                      hidden={hidden}
-                      paused={props.paused}
-                      theme={props.theme}
-                      open={(name) => {
-                        setFrom("");
-                        open(name);
-                      }}
-                    />
-                    <small className="allocation-note">
-                      {hidden
-                        ? "Sizes and amounts hidden."
-                        : "Each circle’s area shows its share before borrowing."}
-                    </small>
+                    {move}
+                    {accounts.map(row)}
                   </>
                 )}
-                {row(debt)}
-              </>
-            ) : (
-              <>
-                {move}
-                {accounts.map(row)}
-              </>
-            )}
-          </div>
-          <details>
-            <summary>How we calculate your wealth</summary>
-            <small>
-              15 December 2026 · Illustrative GBP values. We add your cash,
-              portfolio, attributed trust and company interests, and any
-              transfer in transit. We subtract outstanding borrowing. Investment
-              prices reflect the 14 December close. Cash and borrowing reflect
-              the latest demo balances.
-            </small>
-          </details>
+              </div>
+              <details>
+                <summary>How we calculate your wealth</summary>
+                <small>
+                  15 December 2026 · Illustrative GBP values. We add your cash,
+                  portfolio, attributed trust and company interests, and any
+                  transfer in transit. We subtract outstanding borrowing.
+                  Investment prices reflect the 14 December close. Cash and
+                  borrowing reflect the latest demo balances.
+                </small>
+              </details>
+            </>
+          )}
         </>
       ) : view === "ahead" ? (
         <Ahead {...{ phase, early, setEarly, hidden }} />
@@ -374,9 +384,11 @@ export function Wealth(props: Props) {
           </>
         )
       )}
-      <button className="secondary" onClick={() => ask(topic)}>
-        Discuss with Eleanor ↗
-      </button>
+      {!atlas && (
+        <button className="secondary" onClick={() => ask(topic)}>
+          Discuss with Eleanor ↗
+        </button>
+      )}
     </section>
   );
 }
