@@ -752,3 +752,83 @@ main.inner:has(.allocation-head) #art {
 main.inner:has(.allocation-head) #wealth {
   margin-top: 12px;
 }
+.invitation {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  padding: 22px 18px 18px;
+  gap: 10px;
+  border-block: 1px solid color-mix(in srgb, var(--a) 35%, transparent);
+  background: radial-gradient(
+    ellipse at top right,
+    color-mix(in srgb, var(--a) 10%, transparent),
+    transparent 85%
+  );
+  line-height: 1.45;
+}
+.invitation .date {
+  font: clamp(24px, 7vw, 32px) News;
+  display: flex;
+  justify-content: space-between;
+}
+.invitation small,
+.agenda,
+.invitation .date span {
+  color: var(--a);
+}
+.subject span {
+  min-width: 0;
+}
+.subject small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.appointment,
+.figures {
+  border-block: 1px solid #fff2;
+  padding: 6px 0;
+  margin: 10px 0 16px;
+}
+.appointment button,
+.agenda {
+  font-size: 14px;
+}
+.brief p {
+  font: 22px/1.28 News;
+}
+.options {
+  display: flex;
+  border: 1px solid #fff3;
+  border-radius: 24px;
+  margin: 16px 0 9px;
+  padding: 3px;
+}
+.options button {
+  flex: 1;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.options [aria-pressed="true"] {
+  color: var(--a);
+  background: color-mix(in srgb, var(--a) 12%, transparent);
+}
+.figures .line {
+  padding: 6px 0;
+}
+.figures .money {
+  font-size: 19px;
+  letter-spacing: 0;
+}
+#compose {
+  margin-top: 18px;
+}
+#office small {
+  line-height: 1.45;
+}
+#office:has(.back) h1 {
+  margin-top: 5px;
+}
+main.inner:has(#office .back) #art {
+  display: none;
+}

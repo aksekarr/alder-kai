@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { useStored, stored } from "./storage";
+import { useStored } from "./storage";
 import { ledger, money, quotes, type Phase } from "./model";
 import { mountArt } from "./art/particles";
 import { Wealth } from "./Wealth";
-import { Office } from "./Office";
+import { Office, meeting, general } from "./Office";
 import { Welcome, Wordmark } from "./Brand";
 import "./style.css";
 
@@ -24,12 +24,12 @@ function App() {
   const [phase, change] = useStored<Phase>("phase", 0);
   const [hidden, hide] = useStored("hide", false);
   const [theme, setTheme] = useStored<number>("theme", 1);
-  const [topic, setTopic] = useStored("topic", "");
+  const [topic, setTopic] = useState("");
   const [paused, pause] = useStored(
     "pause",
     matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const [draft, setDraft] = useState(() => stored<string>("draft", ""));
+
   const sky = useRef<HTMLCanvasElement>(null),
     portrait = useRef<HTMLCanvasElement>(null);
   const art = useRef<ReturnType<typeof mountArt> | null>(null);
@@ -40,11 +40,12 @@ function App() {
     ", Alexander";
   function go(i: number) {
     open("overview");
+    if (i === 2) setTopic("");
     setPage(i);
   }
   function contact() {
-    if (page === 2) document.getElementById("reply")?.focus();
-    else go(2);
+    go(2);
+    setTopic(general);
   }
   useLayoutEffect(() => {
     document.body.style.setProperty(
@@ -164,21 +165,28 @@ function App() {
           </span>
           <Icon d="M6 19L3 21l1-5A10 9 0 1 1 8 20Z" />
         </button>
-        <button id="quote" hidden={page !== 0} onClick={contact}>
-          {quotes[phase]}
+        <button
+          id="quote"
+          hidden={page !== 0}
+          onClick={() => {
+            go(2);
+            setTopic(meeting);
+          }}
+        >
+          {hidden ? "A private note from Eleanor" : quotes[phase]}
         </button>
       </article>
       {page === 1 && (
         <Wealth
           {...{ phase, change, hidden, view, open, paused, theme }}
           ask={(s) => {
-            setTopic(s);
             go(2);
+            setTopic(s);
           }}
         />
       )}
       {page === 2 && (
-        <Office {...{ phase, hidden, topic, setTopic, draft, setDraft }} />
+        <Office key={topic} {...{ phase, hidden, topic, setTopic }} />
       )}
       <nav>
         {tabs.map((tab, i) => (

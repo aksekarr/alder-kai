@@ -13,7 +13,7 @@ This private banking concept uses fictional data. It explores whether the care a
 - Use Newsreader for the name and editorial text, Albert Sans with lining numerals for figures. Keep amounts still and readable through transitions. Carry the selected theme into secondary pages through a small sculpture and restrained accents.
 - Honour the eye and pause controls, including on new screens. Mask derived amounts and sensitive narrative as well as headline balances. Keep important state legible without motion or colour.
 - Preserve the £50,000 transfer. Source and destination particles stay in place. Light follows the original moving filament with sparse sparks. The second branch stays dim until receipt. No travelling white swirl. Receipt credits portfolio cash and places no trade.
-- Let a client ask Eleanor about the exact item they are looking at. Keep the subject visible. The current demo labels messages by topic in one local history. Independent threads, follow-ups and shared actions remain future work.
+- Let a client ask Eleanor about the exact item they are looking at. Keep the subject visible. Private Office separates messages and drafts by subject. Add a subject to the meeting agenda to revisit it from Eleanor’s brief. Meeting confirmations and messages stay on this device.
 
 ### Research and product judgement
 

@@ -33,20 +33,57 @@ test("Wealth renders transfer, portfolio and holding details", () => {
   assert.match(render("move", 2), /4,550,000/);
   assert.doesNotMatch(render("move", 1, true), /£[0-9]/);
 });
-test("The Office receives a holding and masks messages", () => {
+test("Separate conversations keep their own messages and drafts", () => {
   const Office = component("Office");
-  const render = (hidden) =>
+  const data = {
+    "ak.main.messages": JSON.stringify([
+      { topic: "Growth", body: "Other thread" },
+      { topic: "Global equities", body: "My question" },
+    ]),
+    "ak.main.draft.Global equities": "Review tomorrow",
+    "ak.main.agenda": JSON.stringify(["Growth"]),
+  };
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: (key) => data[key] ?? null },
+  });
+  try {
+    const render = (topic, hidden = false) =>
+      renderToStaticMarkup(
+        React.createElement(Office, { phase: 0, topic, hidden }),
+      );
+    const text = render("Global equities");
+    assert.match(text, /My question/);
+    assert.match(text, /Review tomorrow/);
+    assert.doesNotMatch(text, /Other thread/);
+    assert.match(render("Tomorrow’s meeting"), /Growth/);
+    assert.doesNotMatch(render("Growth"), /Review tomorrow|My question/);
+    for (const topic of ["Global equities", "", "Tomorrow’s meeting"])
+      assert.doesNotMatch(
+        render(topic, true),
+        /Global equities|Review tomorrow|My question|Growth|£/,
+      );
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "localStorage", prior);
+    else delete globalThis.localStorage;
+  }
+});
+test("Meeting follows cash through transfer and receipt", () => {
+  const Office = component("Office");
+  const brief = (phase) =>
     renderToStaticMarkup(
       React.createElement(Office, {
-        phase: 0,
-        topic: "Global equities",
-        draft: "Review tomorrow",
-        hidden,
+        phase,
+        topic: "Tomorrow’s meeting",
+        hidden: false,
       }),
     );
-  assert.match(render(false), /Global equities/);
-  assert.match(render(false), /Review tomorrow/);
-  assert.doesNotMatch(render(true), /Review tomorrow/);
+  assert.match(brief(0), /Move to portfolio/);
+  assert.match(brief(1), /In transit/);
+  assert.doesNotMatch(brief(1), /Move to portfolio/);
+  assert.match(brief(2), /£200,000/);
+  assert.doesNotMatch(brief(2), /In transit/);
 });
 test("Purpose details show the pending amount once and respect privacy", () => {
   const Wealth = component("Wealth");
