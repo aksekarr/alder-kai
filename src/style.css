@@ -1786,3 +1786,46 @@ nav button:last-child {
 .facility .statement .line {
   gap: 8px;
 }
+.portfolio .lenses {
+  margin: 16px 0 8px;
+  max-width: none;
+}
+.portfolio .lenses button {
+  font-size: clamp(12px, 3.6vw, 15px);
+}
+.performance svg {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  touch-action: pan-y;
+  cursor: crosshair;
+  color: var(--a);
+}
+.performance svg:focus-visible {
+  outline: 1px solid var(--a);
+}
+.performance .return-figure {
+  font-size: 28px;
+  color: var(--a);
+}
+.performance .line {
+  margin: 12px 0 5px;
+}
+.performance p,
+.income p {
+  font-size: 14px;
+}
+.income h2,
+.positions h2 {
+  margin-top: 22px;
+}
+.income > .row + small {
+  margin-top: 10px;
+}
+.positions .statement .line:last-of-type {
+  border-top: 1px solid #fff2;
+  padding-top: 12px;
+}
+.positions .link {
+  margin: 0;
+}

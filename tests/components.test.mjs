@@ -312,3 +312,20 @@ test("Currency accounts mask balances and exchange actions", () => {
   assert.match(render(false), /€1.15/);
   assert.doesNotMatch(render(true), /Exchange money|EUR|USD|£|€/);
 });
+test("Portfolio detail masks positions and excludes incoming transfers from income and performance", () => {
+  const Portfolio = component("Portfolio"),
+    Wealth = component("Wealth");
+  const render = (tab, phase) =>
+    renderToStaticMarkup(React.createElement(Portfolio, { tab, phase }));
+  for (const phase of [0, 1, 2]) {
+    assert.match(render("Income", phase), /£7,450/);
+    assert.match(render("Performance", phase), /£352,000/);
+    for (const view of ["Global equities", "Investment portfolio"])
+      assert.doesNotMatch(
+        renderToStaticMarkup(
+          React.createElement(Wealth, { view, phase, hidden: true }),
+        ),
+        /Northstar|£[0-9]|[0-9]%/,
+      );
+  }
+});

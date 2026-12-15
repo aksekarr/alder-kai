@@ -1,3 +1,4 @@
+import { Portfolio, Positions, type PortfolioTab } from "./Portfolio";
 import { CashAccount } from "./CashAccount";
 import { Atlas } from "./Atlas";
 import { Ahead, scenarioSubject } from "./Ahead";
@@ -109,9 +110,18 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
 }
 export function Wealth(props: Props) {
   const { phase, open, ask, view, hidden } = props;
-  const { accounts, holdings, cash, foreignCash, transit, savings, card } =
-    ledger(phase);
+  const {
+    accounts,
+    holdings,
+    portfolio,
+    cash,
+    foreignCash,
+    transit,
+    savings,
+    card,
+  } = ledger(phase);
 
+  const [portfolioTab, selectPortfolio] = useState<PortfolioTab>("Holdings");
   const groups = purposes(phase);
   const [lens, setLens] = useState<"Holdings" | "Purpose" | "Family Atlas">(
     "Holdings",
@@ -172,15 +182,17 @@ export function Wealth(props: Props) {
   const byPurpose = lens === "Purpose";
   const overviewTopic = byPurpose ? "Wealth by purpose" : "Total wealth";
   const topic =
-    view === "ahead"
-      ? outlook(phase, early).topic
-      : view === "changes"
-        ? period
-          ? "Wealth since 11 Dec"
-          : "Wealth since 30 Nov"
-        : view === "move"
-          ? "Transfer to portfolio cash"
-          : selected?.name || position?.[0] || overviewTopic;
+    view === "Investment portfolio" && portfolioTab !== "Holdings"
+      ? "Portfolio · " + portfolioTab
+      : view === "ahead"
+        ? outlook(phase, early).topic
+        : view === "changes"
+          ? period
+            ? "Wealth since 11 Dec"
+            : "Wealth since 30 Nov"
+          : view === "move"
+            ? "Transfer to portfolio cash"
+            : selected?.name || position?.[0] || overviewTopic;
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (ref.current) ref.current.scrollTop = 0;
@@ -418,11 +430,22 @@ export function Wealth(props: Props) {
             <h1>{view}</h1>
             <div className="big">{money(position[1], hidden)}</div>
             <small>{position[2]}</small>
-            <p>
-              {hidden
-                ? position[3].replace("the £50,000 transfer", "the transfer")
-                : position[3]}
-            </p>
+            {view !== "Investment portfolio" && (
+              <p>
+                {hidden
+                  ? position[3].replace("the £50,000 transfer", "the transfer")
+                  : position[3]}
+              </p>
+            )}
+            {holding && !hidden && (
+              <Positions
+                key={view}
+                group={view}
+                total={portfolio}
+                ask={ask}
+                open={open}
+              />
+            )}
             {view === "Fixed income" && (
               <>
                 <h2>How this is allocated</h2>
@@ -447,8 +470,22 @@ export function Wealth(props: Props) {
                   ))}
               </>
             )}
-            {view === "Investment portfolio" && holdings.map(row)}
-            {view === "Investment portfolio" && move}
+            {view === "Investment portfolio" &&
+              (hidden ? (
+                <p>
+                  Show balances to explore investments, performance and income.
+                </p>
+              ) : (
+                <Portfolio
+                  tab={portfolioTab}
+                  select={selectPortfolio}
+                  phase={phase}
+                  ask={ask}
+                >
+                  {holdings.map(row)}
+                  {move}
+                </Portfolio>
+              ))}
           </>
         )
       )}

@@ -50,3 +50,7 @@ Open Banking → Currency accounts or Transfer → Currency accounts. The euro a
 Banking → Pay someone → International payments lets you send to three fictional beneficiaries and advance delivery manually. Sterling funding adds a £5 demo fee. A matching currency balance has no fee. The debit is recorded once on sending. Reopen tracking from History.
 
 Banking → Lending facility shows a £500,000 illustrative limit, drawdowns and principal repayments. Daily interest is estimated at 5.25% per year over 365 days. It is excluded from actual balances and the forecast.
+
+## Investment portfolio
+
+In Wealth → Investment portfolio, expand an asset class and tap an investment to see its cost and unrealised gain or loss. Performance uses sampled fictional closing values with income retained and fees deducted. Drag the curve or use the arrow keys to inspect a date. There are no external portfolio flows within the history. The simulated transfer arrives after the final close. Income separates payments credited to portfolio cash from expected distributions.
