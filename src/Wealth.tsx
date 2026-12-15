@@ -1,3 +1,5 @@
+import { Ahead } from "./Ahead";
+import { outlook } from "./model";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ledger, purposes, money, type Phase, type Position } from "./model";
 import { Changes } from "./Changes";
@@ -93,6 +95,7 @@ export function Wealth(props: Props) {
   const { accounts, holdings } = ledger(phase);
   const groups = purposes(phase);
   const [lens, setLens] = useState<"Accounts" | "Purpose">("Accounts");
+  const [early, setEarly] = useState(false);
   const [period, setPeriod] = useState(0);
   const [from, setFrom] = useState("");
   const [list, setList] = useStored("purposeList", false);
@@ -142,13 +145,15 @@ export function Wealth(props: Props) {
   const byPurpose = lens === "Purpose";
   const overviewTopic = byPurpose ? "Wealth by purpose" : "Total wealth";
   const topic =
-    view === "changes"
-      ? period
-        ? "Wealth since 11 Dec"
-        : "Wealth since 30 Nov"
-      : view === "move"
-        ? "Transfer to portfolio cash"
-        : selected?.name || position?.[0] || overviewTopic;
+    view === "ahead"
+      ? outlook(phase, early).topic
+      : view === "changes"
+        ? period
+          ? "Wealth since 11 Dec"
+          : "Wealth since 30 Nov"
+        : view === "move"
+          ? "Transfer to portfolio cash"
+          : selected?.name || position?.[0] || overviewTopic;
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (ref.current) ref.current.scrollTop = 0;
@@ -182,15 +187,26 @@ export function Wealth(props: Props) {
               </button>
             ))}
           </div>
-          <button
-            className="change-link"
-            onClick={() => {
-              setFrom("");
-              open("changes");
-            }}
-          >
-            What changed? <span>›</span>
-          </button>
+          <div className="wealth-links">
+            <button
+              className="change-link"
+              onClick={() => {
+                setFrom("");
+                open("changes");
+              }}
+            >
+              What changed? <span>›</span>
+            </button>
+            <button
+              className="change-link"
+              onClick={() => {
+                setFrom("");
+                open("ahead");
+              }}
+            >
+              Looking ahead <span>›</span>
+            </button>
+          </div>
           <div className="lens-content" key={lens}>
             {byPurpose ? (
               <>
@@ -275,6 +291,8 @@ export function Wealth(props: Props) {
             </small>
           </details>
         </>
+      ) : view === "ahead" ? (
+        <Ahead {...{ phase, early, setEarly, hidden }} />
       ) : view === "changes" ? (
         <Changes {...{ period, setPeriod, hidden, phase }} />
       ) : selected ? (

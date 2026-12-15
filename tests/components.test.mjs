@@ -126,3 +126,22 @@ test("What changed hides the curve and narrative in privacy mode", () => {
   for (const phase of [0, 1, 2])
     assert.doesNotMatch(render(true, phase), /£|<svg|in transit|came in/);
 });
+test("Outlook keeps the simulated date and opening balance in Private Office", () => {
+  const Office = component("Office");
+  const render = (hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Office, {
+        phase: 2,
+        hidden,
+        topic: "Capital call · 21 Jan",
+      }),
+    );
+  assert.match(render(false), /60,000/);
+  assert.match(render(false), /4 Feb/);
+  assert.doesNotMatch(render(true), /£|21 Jan|Capital call/);
+  const Wealth = component("Wealth");
+  const html = renderToStaticMarkup(
+    React.createElement(Wealth, { view: "ahead", phase: 1, hidden: true }),
+  );
+  assert.doesNotMatch(html, /£|<svg|School fees|Capital call/);
+});

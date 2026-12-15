@@ -1,3 +1,4 @@
+import { ScenarioNote } from "./Ahead";
 import { useState, useRef } from "react";
 import { money, quotes, ledger, type Phase, type Message } from "./model";
 import { useStored, stored, save } from "./storage";
@@ -172,6 +173,7 @@ export function Office({ phase, hidden, topic, setTopic }: Props) {
             ‹ &nbsp; Private Office
           </button>
           <h1>{topic}</h1>
+          <ScenarioNote topic={topic} />
           {isBrief ? (
             <>
               <div className="line appointment">

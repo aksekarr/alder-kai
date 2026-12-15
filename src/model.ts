@@ -191,3 +191,47 @@ export function attribution(period: number, phase: Phase) {
   const delta = close - start.opening;
   return { start, parts, close, delta, afterFlows: delta - parts[0].value };
 }
+
+// Project only the personal current account. Day zero is 15 December 2026.
+export function outlook(phase: Phase, early: boolean) {
+  const opening = ledger(phase).cash;
+  const callDate = early ? "21 Jan" : "4 Feb";
+  const topic = "Capital call · " + callDate + (phase ? " · After debit" : "");
+  let balance = opening;
+  const events = [
+    {
+      day: 22,
+      date: "6 Jan",
+      name: "School fees",
+      status: "Scheduled",
+      amount: -25000,
+    },
+    {
+      day: early ? 37 : 51,
+      date: callDate,
+      name: "Capital call",
+      status: early ? "What if" : "Expected",
+      amount: -185000,
+    },
+    {
+      day: 44,
+      date: "28 Jan",
+      name: "Bond maturity",
+      status: "Expected",
+      amount: 140000,
+    },
+    {
+      day: 78,
+      date: "3 Mar",
+      name: "Property costs",
+      status: "Scheduled",
+      amount: -18000,
+    },
+  ]
+    .sort((a, b) => a.day - b.day)
+    .map((e) => ({ ...e, balance: (balance += e.amount) }));
+  const low = events.reduce((a, b) => (a.balance < b.balance ? a : b));
+  const recovery = events.find((e) => e.day > low.day && e.balance >= 0);
+  const gapDays = low.balance < 0 && recovery ? recovery.day - low.day : 0;
+  return { opening, events, low, gapDays, closing: balance, topic, callDate };
+}
