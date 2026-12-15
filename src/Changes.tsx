@@ -6,7 +6,7 @@ const notes = [
   "Money entering or leaving Alder Kai from outside your accounts.",
   "Price changes in the investments’ own currencies, translated at opening exchange rates.",
   "The effect of translating overseas holdings into sterling at closing exchange rates.",
-  "Charges deducted from the portfolio during this period.",
+  "Portfolio charges and payment fees during this period.",
 ];
 function Bridge({
   values,
@@ -169,6 +169,8 @@ export function Changes({
                   {money(parts[2].value, false)} of that fall.{" "}
                   {parts[0].value < 0 &&
                     money(-parts[0].value, false) + " also left your account."}
+                  {parts[3].value < 0 &&
+                    " Fees came to " + money(-parts[3].value, false) + "."}
                 </>
               )}
             </p>

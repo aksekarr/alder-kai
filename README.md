@@ -44,3 +44,9 @@ Choose a future date or a fixed weekly or monthly standing order within 16 Decem
 ## Currency accounts
 
 Open Banking → Currency accounts or Transfer → Currency accounts. The euro and US dollar accounts start empty. Choose an account and enter a whole sterling amount to exchange from the current account. Reverse direction to sell the equivalent back. Fixed illustrative rates of €1.15 and US$1.25 per pound apply with no fee. Exchange history and current account entries share a receipt ID. Only sterling current account cash funds the 90-day forecast.
+
+## Overseas payments and borrowing
+
+Banking → Pay someone → International payments lets you send to three fictional beneficiaries and advance delivery manually. Sterling funding adds a £5 demo fee. A matching currency balance has no fee. The debit is recorded once on sending. Reopen tracking from History.
+
+Banking → Lending facility shows a £500,000 illustrative limit, drawdowns and principal repayments. Daily interest is estimated at 5.25% per year over 365 days. It is excluded from actual balances and the forecast.

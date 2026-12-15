@@ -466,6 +466,13 @@ export function Payments({
                 review();
               }}
             >
+              <button
+                className="row"
+                type="button"
+                onClick={() => open("International")}
+              >
+                International payments <b>↗</b>
+              </button>
               <small>
                 From current account · {gbp(plan.opening)} available
               </small>
@@ -622,6 +629,9 @@ export function Payments({
           {step === "history" && (
             <>
               <small>From current account · November and December 2026</small>
+              <button className="row" onClick={() => open("International")}>
+                Track international payments <b>›</b>
+              </button>
               {posted.map((r) => (
                 <button
                   key={r.id}

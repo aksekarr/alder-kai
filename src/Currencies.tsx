@@ -127,6 +127,9 @@ export function Currencies({ phase, hidden, open, ask }: Props) {
           >
             Exchange money
           </button>
+          <button className="secondary" onClick={() => open("International")}>
+            International payments
+          </button>
           {history.length > 0 && (
             <>
               <h2>Exchange history</h2>

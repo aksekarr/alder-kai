@@ -37,9 +37,33 @@ export function currencyBalances(moves = movements()) {
   for (const m of moves)
     if (m.kind === "Exchange")
       result[m.currency] += m.buy ? m.amount : -m.amount;
+    else if (m.kind === "Overseas" && m.local) result[m.currency] -= m.amount;
   return result;
 }
+export type Overseas = {
+  kind: "Overseas";
+  currency: Currency;
+  amount: number;
+  local: boolean;
+  recipient: string;
+  country: string;
+  stage: Phase;
+};
+export const sendingFee = (m: Overseas) => (m.local ? 0 : 5);
+export const delivery = ["Sent", "With receiving bank", "Delivered"] as const;
+export const facilityLimit = 500000;
+export const annualRate = 0.0525;
+export function outstanding(moves = movements()) {
+  return moves.reduce(
+    (sum, m) =>
+      sum +
+      (m.kind === "Draw" ? m.amount : m.kind === "Principal" ? -m.amount : 0),
+    250000,
+  );
+}
 export type Movement =
+  | Overseas
+  | { kind: "Draw" | "Principal"; amount: number }
   | Exchange
   | { kind: "Save" | "Withdraw" | "Repay"; amount: number }
   | { kind: "Pay"; amount: number; payee: Payee; reference: string };
@@ -58,7 +82,10 @@ export function movements(): Movement[] {
   }
 }
 export function currentDelta(m: Movement) {
-  return m.kind === "Withdraw" || (m.kind === "Exchange" && !m.buy)
+  if (m.kind === "Overseas") return m.local ? 0 : -m.amount - sendingFee(m);
+  return m.kind === "Draw" ||
+    m.kind === "Withdraw" ||
+    (m.kind === "Exchange" && !m.buy)
     ? m.amount
     : -m.amount;
 }
@@ -76,6 +103,14 @@ export function balances(phase: Phase, moves = movements()) {
 }
 export function canMove(phase: Phase, moves: Movement[], m: Movement) {
   const b = balances(phase, [...moves, m]);
+  const debt = outstanding([...moves, m]);
+  if (debt < 0 || debt > facilityLimit) return false;
+  if (
+    m.kind === "Overseas" &&
+    m.local &&
+    m.amount > currencyBalances(moves)[m.currency]
+  )
+    return false;
   return (
     Number.isSafeInteger(m.amount) &&
     (m.kind !== "Exchange" ||
@@ -159,7 +194,7 @@ export const ledger = (phase: Phase, moves = movements()) => {
     ],
     [
       "Lending facility",
-      -250000,
+      -outstanding(moves),
       "Live · Outstanding",
       "Your outstanding borrowing is deducted once from total wealth.",
     ],
@@ -289,6 +324,21 @@ export function attribution(period: number, phase: Phase) {
         source: m.payee.name,
         value: -m.amount,
       });
+    else if (m.kind === "Overseas") {
+      records.push({
+        day: 15,
+        kind: "External cash",
+        source: m.recipient,
+        value: -m.amount,
+      });
+      if (sendingFee(m))
+        records.push({
+          day: 15,
+          kind: "Fees",
+          source: "Overseas payment",
+          value: -sendingFee(m),
+        });
+    }
   const parts = ["External cash", "Markets", "Currency", "Fees"].map((name) => {
     const entries = records.filter((e) => e.kind === name);
     return { name, entries, value: entries.reduce((s, e) => s + e.value, 0) };
@@ -506,28 +556,40 @@ export function cashActivity(book: CashBook, phase: Phase) {
   } catch {}
   const append = (m: Movement, i: number) => {
     const amount = currentDelta(m);
+    if (!amount) return;
+    const loan = m.kind === "Draw" || m.kind === "Principal";
     posted.push({
       id: "AK-B" + (i + 1),
       date: "15 Dec",
       name:
-        m.kind === "Exchange"
-          ? m.currency + " account"
-          : m.kind === "Pay"
-            ? m.payee.name
-            : m.kind === "Repay"
-              ? "Credit card"
-              : "Flexi Saver",
+        m.kind === "Overseas"
+          ? m.recipient
+          : loan
+            ? "Lending facility"
+            : m.kind === "Exchange"
+              ? m.currency + " account"
+              : m.kind === "Pay"
+                ? m.payee.name
+                : m.kind === "Repay"
+                  ? "Credit card"
+                  : "Flexi Saver",
       reference:
-        m.kind === "Exchange"
-          ? "Exchange · " + foreign(m.currency, m.amount)
-          : m.kind === "Pay"
-            ? m.reference || "Payment"
-            : m.kind === "Repay"
-              ? "Card repayment"
-              : "Internal transfer",
+        m.kind === "Overseas"
+          ? foreign(m.currency, m.amount) + " · £5 fee"
+          : loan
+            ? m.kind === "Draw"
+              ? "Drawdown"
+              : "Principal repayment"
+            : m.kind === "Exchange"
+              ? "Exchange · " + foreign(m.currency, m.amount)
+              : m.kind === "Pay"
+                ? m.reference || "Payment"
+                : m.kind === "Repay"
+                  ? "Card repayment"
+                  : "Internal transfer",
       amount,
       balance: (running += amount),
-      status: "Completed",
+      status: m.kind === "Overseas" ? delivery[m.stage] : "Completed",
     });
   };
   history.slice(0, split).forEach(append);

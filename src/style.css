@@ -1744,3 +1744,45 @@ nav button:last-child {
 .fx .pay label {
   margin-bottom: 0;
 }
+.facility-scale {
+  height: 32px;
+  margin: 22px 0 14px;
+  background: linear-gradient(
+    90deg,
+    var(--a) var(--used),
+    #ffffff30 var(--used)
+  );
+  mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 6px);
+}
+.facility > .line {
+  margin: 14px 0;
+  gap: 10px;
+}
+.facility .line span:last-child {
+  text-align: right;
+}
+.facility .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.facility button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.facility .endpoints {
+  margin-bottom: 22px;
+  font-size: 13px;
+}
+.facility .endpoints div:not(.accent) {
+  opacity: 0.58;
+}
+.facility .dual button {
+  flex: 1;
+}
+.facility #stream {
+  height: 115px;
+}
+.facility .statement .line {
+  gap: 8px;
+}

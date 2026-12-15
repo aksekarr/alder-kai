@@ -1,4 +1,5 @@
 import { Payments } from "./Payments";
+import { Lending, International } from "./Facilities";
 import { Currencies } from "./Currencies";
 import { Products } from "./Products";
 import { Banking, paymentRoutes } from "./Banking";
@@ -55,7 +56,9 @@ function App() {
     if (destination === "Private Office") setTopic("");
     setTab(destination);
   }
+  const [internationalFrom, returnTo] = useState("Currency accounts");
   function open(next: string) {
+    if (next === "International") returnTo(view);
     if (
       [
         "Current account",
@@ -65,6 +68,7 @@ function App() {
         "Debit card",
         "Credit account",
         "Lending facility",
+        "International",
         "move",
         "Upcoming",
         "Payments",
@@ -218,7 +222,13 @@ function App() {
           {hidden ? "A private note from Eleanor" : quotes[phase]}
         </button>
       </article>
-      {banking && view === "Currency accounts" ? (
+      {banking && view === "Lending facility" ? (
+        <Lending {...{ phase, hidden, open, ask }} />
+      ) : banking && view === "International" ? (
+        <International
+          {...{ phase, hidden, open, ask, theme, paused, internationalFrom }}
+        />
+      ) : banking && view === "Currency accounts" ? (
         <Currencies {...{ phase, hidden, open, ask }} />
       ) : banking && paymentView ? (
         <Payments
