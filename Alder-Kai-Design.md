@@ -86,3 +86,8 @@ The [card and annual review](brand/identity.png) are the reference for the ident
 Use the monogram on the icon, card and review cover. Use the full name on the welcome screen and in the Home header. Fine lines in the card engraving and particles on the cover echo the motion of the digital sculptures. Keep the existing lining numerals for balances.
 
 The [mobile study](brand/mobile-study.png) explores brushed glacial blue, midnight ink and warm ivory in context. These images guide art direction. Production vector artwork, small-size legibility checks and the simulated unlock interaction are still to come. Keep the existing live sculpture assets.
+
+### Lettering proof 01
+The first editable lettering is in src/marks. The A flows into the l. The lower arm of the K stops short of the a. The dot over the i stays circular. The small version adds weight and space on the right to keep the name legible at header sizes. Regenerate the compact artwork after adjusting the main outlines with `node scripts/marks.mjs`, then inspect both sizes again.
+
+The welcome view uses the client's selected sculpture and the full display mark. Enter opens the existing prototype. The name in the header returns to this view. This is a visual introduction without authentication. Check lettering on physical devices before treating the drawings as final.

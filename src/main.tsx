@@ -5,6 +5,7 @@ import { ledger, money, quotes, type Phase } from "./model";
 import { mountArt } from "./art/particles";
 import { Wealth } from "./Wealth";
 import { Office } from "./Office";
+import { Welcome, Wordmark } from "./Brand";
 import "./style.css";
 
 const themes = ["Jellyfish", "Atom", "Lily"];
@@ -17,6 +18,7 @@ function Icon({ d }: { d: string }) {
   );
 }
 function App() {
+  const [welcome, setWelcome] = useState(true);
   const [page, setPage] = useState(0);
   const [view, open] = useState("overview");
   const [phase, change] = useStored<Phase>("phase", 0);
@@ -72,9 +74,12 @@ function App() {
   return (
     <main
       className={
-        page
-          ? "inner" + (page === 1 && view !== "overview" ? " detail" : "")
-          : ""
+        (paused ? "still " : "") +
+        (welcome
+          ? "arrival"
+          : page
+            ? "inner" + (page === 1 && view !== "overview" ? " detail" : "")
+            : "")
       }
     >
       <header>
@@ -84,7 +89,16 @@ function App() {
         >
           <Icon d={paused ? "M8 5L19 12L8 19Z" : "M9 6V18M15 6V18"} />
         </button>
-        Alder Kai
+        <button
+          className="brand-return"
+          aria-label="Return to Alder Kai welcome"
+          onClick={() => {
+            go(0);
+            setWelcome(true);
+          }}
+        >
+          <Wordmark small />
+        </button>
         <button
           aria-label={hidden ? "Show balances" : "Hide balances"}
           onClick={() => hide(!hidden)}
@@ -138,6 +152,9 @@ function App() {
           ))}
         </div>
       </div>
+      {welcome && (
+        <Welcome greeting={greeting} enter={() => setWelcome(false)} />
+      )}
       <article hidden={page === 1}>
         <button id="banker" onClick={contact}>
           <canvas id="portrait" ref={portrait} width="90" height="90" />

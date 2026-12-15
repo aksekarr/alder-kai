@@ -537,3 +537,65 @@ section {
     transition: none !important;
   }
 }
+
+/* Optical sizes are drawn separately. Preserve the interlocking A and l. */
+.signature {
+  display: block;
+  width: min(74vw, 348px);
+  height: auto;
+  filter: brightness(0) invert(98%) sepia(9%) saturate(430%) hue-rotate(324deg);
+}
+.brand-return {
+  width: auto;
+}
+.signature.compact {
+  width: clamp(116px, 32vw, 146px);
+}
+.arrival #intro,
+.arrival .brand-return,
+.arrival header button:last-child,
+.arrival nav,
+.arrival article,
+.arrival #choices {
+  display: none;
+}
+.arrival #sky {
+  mask-image: linear-gradient(transparent, #000 6% 91%, transparent);
+}
+.arrival #art {
+  margin-bottom: -26px;
+}
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 clamp(24px, 6vh, 60px);
+  position: relative;
+}
+.welcome p {
+  margin: clamp(24px, 4vh, 44px) 0 clamp(36px, 7vh, 76px);
+  font-size: clamp(14px, 3.7vw, 17px);
+  letter-spacing: 0.08em;
+  color: inherit;
+  text-align: center;
+}
+.welcome button {
+  padding: 6px 26px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  letter-spacing: 0.1em;
+}
+.welcome button img {
+  filter: brightness(0) invert(92%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  main:not(.still) .welcome,
+  main:not(.still) .brand-return {
+    animation: arrive 0.6s ease both;
+  }
+}
+main.still * {
+  animation: none !important;
+  transition: none !important;
+}
