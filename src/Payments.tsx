@@ -134,7 +134,7 @@ type Props = Base & {
   theme: number;
   paused: boolean;
   ask: (s: string) => void;
-  initial: "schedule" | "home";
+  initial: "schedule" | "home" | "form" | "between" | "payees" | "history";
 };
 export function Payments({
   phase,
@@ -145,7 +145,9 @@ export function Payments({
   ask,
   initial,
 }: Props) {
-  const [step, show] = useState<Step>(initial === "schedule" ? "form" : "home");
+  const [step, show] = useState<Step>(
+    initial === "schedule" ? "form" : initial,
+  );
   const [timing, when] = useState(initial === "schedule" ? "Once" : "Now");
   const [date, setDate] = useState("2026-12-21");
   const [count, times] = useState(3);
@@ -294,6 +296,7 @@ export function Payments({
       : step === "receipt" && !fresh
         ? "history"
         : "home";
+  const toBanking = hidden || step === "home" || step === initial;
   const titles = {
     home: "Pay & transfer",
     form: "Pay someone",
@@ -314,11 +317,9 @@ export function Payments({
     <section className="product payments" ref={section}>
       <button
         className="back"
-        onClick={() =>
-          step === "home" || hidden ? open("overview") : go(back)
-        }
+        onClick={() => (toBanking ? open("overview") : go(back))}
       >
-        ‹ &nbsp; {step === "home" || hidden ? "Banking" : titles[back]}
+        ‹ &nbsp; {toBanking ? "Banking" : titles[back]}
       </button>
       {hidden ? (
         <p>Show balances to view payments and payees.</p>

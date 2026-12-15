@@ -1313,9 +1313,6 @@ nav button {
 nav button:last-child {
   flex-grow: 1.25;
 }
-#personal h2 {
-  margin-top: 18px;
-}
 #personal .secondary {
   margin-top: 19px;
 }
@@ -1383,9 +1380,65 @@ nav button:last-child {
 .saver-yield .line span:last-child {
   color: var(--a);
 }
-#personal h2 {
-  font-size: 23px;
-  margin-top: 13px;
+.bank-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px 0 18px;
+  border-bottom: 1px solid #fff2;
+}
+.bank-actions button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: clamp(11px, 3.25vw, 14px);
+  white-space: nowrap;
+}
+.bank-actions span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: var(--a);
+  border: 1px solid color-mix(in srgb, var(--a) 32%, transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--a) 13%, transparent),
+    transparent
+  );
+}
+.bank-actions svg {
+  width: 21px;
+}
+.bank-actions button:is(:hover, :focus-visible, :active) span {
+  background: var(--a);
+  color: #080914;
+}
+#personal .next-payment {
+  margin-top: 10px;
+  gap: 10px;
+  border-bottom: 0;
+}
+.next-payment svg {
+  flex: none;
+  color: var(--a);
+  width: 20px;
+}
+.next-payment span:first-of-type {
+  flex: 1;
+}
+#personal .row > span:first-of-type {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-height: 730px) {
+  .bank-actions {
+    padding: 2px 0 12px;
+  }
+  .bank-actions span {
+    width: 40px;
+    height: 40px;
+  }
 }
 #personal .row {
   padding-block: 11px;

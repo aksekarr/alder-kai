@@ -180,6 +180,10 @@ test("Banking owns everyday actions and masks personal details", () => {
   for (const item of [
     "Current account",
     "Pay &amp; transfer",
+    "Pay someone",
+    "Transfer",
+    "Payees",
+    "History",
     "Upcoming payments",
     "Card for current account",
     "Card for credit account",
@@ -282,5 +286,21 @@ test("Payment tools and saved recipients are masked in privacy mode", () => {
       render(true),
       /£|1234|Linden|Review payment|Pay someone/,
     );
+  }
+});
+
+test("Banking shortcuts start on the requested payment screen", () => {
+  const Payments = component("Payments");
+  for (const [initial, title] of Object.entries({
+    form: "Pay someone",
+    between: "Between my accounts",
+    payees: "Manage payees",
+    history: "Payment history",
+  })) {
+    const html = renderToStaticMarkup(
+      React.createElement(Payments, { phase: 0, initial, hidden: false }),
+    );
+    assert.ok(html.includes("<h1>" + title + "</h1>"));
+    assert.match(html, /Banking/);
   }
 });

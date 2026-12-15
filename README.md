@@ -23,7 +23,7 @@ Use Node 22.13 or newer. The local workspace has dependencies installed. For a f
 
 ## Walkthrough
 
-Select the three sculptures on Home. Open Banking → Pay & transfer → Between my accounts → Portfolio cash. Confirm the demo transfer, then simulate receipt. With the original demo balances, total wealth remains £6,269,141. Reset the transfer from the receipt. Open Wealth, then Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
+Select the three sculptures on Home. Open Banking → Transfer → Portfolio cash. Confirm the demo transfer, then simulate receipt. With the original demo balances, total wealth remains £6,269,141. Reset the transfer from the receipt. Open Wealth, then Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
 
 ## Product direction
 
@@ -37,6 +37,6 @@ Map uses the area of each particle world to show its share of gross assets. Sele
 
 ## Payments
 
-Banking → Pay & transfer → Pay someone opens a synthetic sterling payment from the current account. Use fictional names and references only. The demo assigns payee identifiers locally. Immediate payments update account activity, statements, wealth attribution and the forecast. Payment history opens receipts linked to Eleanor’s conversation threads.
+Banking → Pay someone opens a synthetic sterling payment from the current account. Use fictional names and references only. The demo assigns payee identifiers locally. Immediate payments update account activity, statements, wealth attribution and the forecast. Payment history opens receipts linked to Eleanor’s conversation threads.
 
 Choose a future date or a fixed weekly or monthly standing order within 16 December 2026 to 15 March 2027. Upcoming payments lets you skip a date or cancel an order. The simulated date stays at 15 December, so scheduled payments affect only the forecast.

@@ -1,6 +1,6 @@
 import { Payments } from "./Payments";
 import { Products } from "./Products";
-import { Banking } from "./Banking";
+import { Banking, paymentRoutes } from "./Banking";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useStored } from "./storage";
@@ -29,6 +29,9 @@ function App() {
     office = tab === "Private Office",
     finance = banking || tab === "Wealth";
   const [view, setView] = useState("overview");
+  const paymentView = Object.hasOwn(paymentRoutes, view)
+    ? paymentRoutes[view as keyof typeof paymentRoutes]
+    : undefined;
   const [phase, change] = useStored<Phase>("phase", 0);
   const [hidden, hide] = useStored("hide", false);
   const [theme, setTheme] = useStored<number>("theme", 1);
@@ -213,11 +216,11 @@ function App() {
           {hidden ? "A private note from Eleanor" : quotes[phase]}
         </button>
       </article>
-      {banking && (view === "Payments" || view === "Schedule") ? (
+      {banking && paymentView ? (
         <Payments
           key={view}
           {...{ phase, hidden, theme, paused, open, ask }}
-          initial={view === "Schedule" ? "schedule" : "home"}
+          initial={paymentView}
         />
       ) : banking &&
         ["Flexi Saver", "Credit card", "Debit card", "Credit account"].includes(
