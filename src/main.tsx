@@ -56,6 +56,8 @@ function App() {
         "Current account",
         "Flexi Saver",
         "Credit card",
+        "Debit card",
+        "Credit account",
         "Lending facility",
         "move",
         "Upcoming",
@@ -208,7 +210,10 @@ function App() {
           {hidden ? "A private note from Eleanor" : quotes[phase]}
         </button>
       </article>
-      {banking && (view === "Flexi Saver" || view === "Credit card") ? (
+      {banking &&
+      ["Flexi Saver", "Credit card", "Debit card", "Credit account"].includes(
+        view,
+      ) ? (
         <Products
           key={view}
           {...{ view, phase, hidden, ask, open, theme, paused }}

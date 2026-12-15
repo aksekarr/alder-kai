@@ -32,16 +32,21 @@ export function Products({
   theme,
   paused,
 }: Props) {
-  const [frozen, freeze] = useStored("frozen", false);
-  const [online, allow] = useStored("onlineCard", true);
-  const [contactless, tap] = useStored("contactless", true);
+  const debit = view === "Debit card",
+    summary = view === "Credit account";
+  const [frozen, freeze] = useStored(debit ? "debitFrozen" : "frozen", false);
+  const [online, allow] = useStored(debit ? "debitOnline" : "onlineCard", true);
+  const [contactless, tap] = useStored(
+    debit ? "debitContactless" : "contactless",
+    true,
+  );
   const [kind, choose] = useState<Movement["kind"] | null>(null);
   const [input, enter] = useState("");
   const [review, check] = useState(false);
   const [notice, say] = useState("");
   const history = movements(),
     b = balances(phase, history),
-    credit = view === "Credit card";
+    credit = view === "Credit card" || summary;
   const amount = Number(input);
   const action: Movement = { kind: kind || "Save", amount };
   const valid = /^\d+$/.test(input) && canMove(phase, history, action);
@@ -151,72 +156,101 @@ export function Products({
         </div>
       ) : (
         <>
-          {credit ? (
+          {credit || debit ? (
             <>
-              <MetalCard {...{ theme, paused, online, contactless, frozen }} />
-              <div className="line bookends">
-                <div>
-                  <small>Outstanding</small>
-                  <span className="money">{gbp(b.card)}</span>
+              {!summary && (
+                <MetalCard
+                  ending={debit ? "7163" : "4821"}
+                  {...{ theme, paused, online, contactless, frozen }}
+                />
+              )}
+              {debit ? (
+                <div className="row">
+                  <span>
+                    Current account<small>Available · •• 1234</small>
+                  </span>
+                  <span className="money">{gbp(b.cash)}</span>
                 </div>
-                <div>
-                  <small>Available credit</small>
-                  <span className="money">{gbp(b.availableCredit)}</span>
-                </div>
-              </div>
-              <div className="share-track">
-                <span style={{ width: (b.card / cardLimit) * 100 + "%" }} />
-              </div>
-              <small>
-                {gbp(cardLimit)} limit ·{" "}
-                {b.card ? "Statement due 29 Dec" : "Statement paid in full"}
-              </small>
+              ) : (
+                <>
+                  <div className="line bookends">
+                    <div>
+                      <small>Outstanding</small>
+                      <span className="money">{gbp(b.card)}</span>
+                    </div>
+                    <div>
+                      <small>Available credit</small>
+                      <span className="money">{gbp(b.availableCredit)}</span>
+                    </div>
+                  </div>
+                  <div className="share-track">
+                    <span style={{ width: (b.card / cardLimit) * 100 + "%" }} />
+                  </div>
+                  <small>
+                    {gbp(cardLimit)} limit ·{" "}
+                    {b.card ? "Statement due 29 Dec" : "Statement paid in full"}
+                  </small>
+                </>
+              )}
               <div className="dual">
-                <button
-                  className="primary"
-                  disabled={!b.card || !b.cash}
-                  onClick={() => start("Repay")}
-                >
-                  Pay card
-                </button>
-                <button
-                  className="secondary"
-                  aria-pressed={frozen}
-                  onClick={() => freeze(!frozen)}
-                >
-                  {frozen ? "Unfreeze card" : "Freeze card"}
-                </button>
+                {!debit && (
+                  <button
+                    className="primary"
+                    disabled={!b.card || !b.cash}
+                    onClick={() => start("Repay")}
+                  >
+                    Pay card
+                  </button>
+                )}
+                {summary ? (
+                  <button
+                    className="secondary"
+                    onClick={() => open("Credit card")}
+                  >
+                    View card
+                  </button>
+                ) : (
+                  <button
+                    className="secondary"
+                    aria-pressed={frozen}
+                    onClick={() => freeze(!frozen)}
+                  >
+                    {frozen ? "Unfreeze card" : "Freeze card"}
+                  </button>
+                )}
               </div>
               {frozen && (
                 <p className="transfer-note">
-                  Frozen in demo · New purchases are paused. You can still pay
-                  the balance.
+                  Frozen in demo · New purchases are paused.
+                  {credit && " You can still pay the balance."}
                 </p>
               )}
-              <details>
-                <summary>Card controls</summary>
-                {(
-                  [
-                    ["Online purchases", online, allow],
-                    ["Contactless payments", contactless, tap],
-                  ] as const
-                ).map(([name, value, set]) => (
-                  <button
-                    key={name}
-                    className="row"
-                    role="switch"
-                    aria-checked={value && !frozen}
-                    disabled={frozen}
-                    onClick={() => set(!value)}
-                  >
-                    {name}
-                    <span className="accent">
-                      {frozen ? "Frozen" : value ? "On" : "Off"}
-                    </span>
-                  </button>
-                ))}
-                <small>These settings apply only to the prototype.</small>
-              </details>
+              {!summary && (
+                <details>
+                  <summary>Card controls</summary>
+                  {(
+                    [
+                      ["Online purchases", online, allow],
+                      ["Contactless payments", contactless, tap],
+                    ] as const
+                  ).map(([name, value, set]) => (
+                    <button
+                      key={name}
+                      className="row"
+                      role="switch"
+                      aria-checked={value && !frozen}
+                      disabled={frozen}
+                      onClick={() => set(!value)}
+                    >
+                      {name}
+                      <span className="accent">
+                        {frozen ? "Frozen" : value ? "On" : "Off"}
+                      </span>
+                    </button>
+                  ))}
+                  <small>These settings apply only to the prototype.</small>
+                </details>
+              )}
             </>
           ) : (
             <>
@@ -264,46 +298,57 @@ export function Products({
             </>
           )}
           <small role="status">{notice}</small>
-          <h2>Recent activity</h2>
-          {history
-            .map((m, i) => ({ m, i }))
-            .reverse()
-            .filter(({ m }) => credit === (m.kind === "Repay"))
-            .map(({ m, i }) => (
-              <div className="row" key={i}>
-                <span>
-                  {credit
-                    ? "Payment received"
-                    : m.kind === "Save"
-                      ? "From current account"
-                      : "To current account"}
-                  <small>15 Dec · AK-B{i + 1}</small>
-                </span>
-                <span className="money">
-                  {m.kind === "Withdraw" ? "" : "+"}
-                  {gbp(-currentDelta(m))}
-                </span>
-              </div>
-            ))}
-          {credit ? (
-            cardPurchases.map(([date, name, value]) => (
-              <div className="row" key={name}>
-                <span>
-                  {name}
-                  <small>{date}</small>
-                </span>
-                <span className="money">{gbp(-value)}</span>
-              </div>
-            ))
+          {debit ? (
+            <button className="row" onClick={() => open("Current account")}>
+              Current account activity <b>›</b>
+            </button>
           ) : (
-            <div className="row">
-              <span>
-                Opening balance<small>1 Dec</small>
-              </span>
-              <span className="money">£25,000</span>
-            </div>
+            <>
+              <h2>Recent activity</h2>
+              {history
+                .map((m, i) => ({ m, i }))
+                .reverse()
+                .filter(({ m }) => credit === (m.kind === "Repay"))
+                .map(({ m, i }) => (
+                  <div className="row" key={i}>
+                    <span>
+                      {credit
+                        ? "Payment received"
+                        : m.kind === "Save"
+                          ? "From current account"
+                          : "To current account"}
+                      <small>15 Dec · AK-B{i + 1}</small>
+                    </span>
+                    <span className="money">
+                      {m.kind === "Withdraw" ? "" : "+"}
+                      {gbp(-currentDelta(m))}
+                    </span>
+                  </div>
+                ))}
+              {credit ? (
+                cardPurchases.map(([date, name, value]) => (
+                  <div className="row" key={name}>
+                    <span>
+                      {name}
+                      <small>{date}</small>
+                    </span>
+                    <span className="money">{gbp(-value)}</span>
+                  </div>
+                ))
+              ) : (
+                <div className="row">
+                  <span>
+                    Opening balance<small>1 Dec</small>
+                  </span>
+                  <span className="money">£25,000</span>
+                </div>
+              )}
+            </>
           )}
-          <button className="secondary" onClick={() => ask(view)}>
+          <button
+            className="secondary"
+            onClick={() => ask(summary ? "Credit card" : view)}
+          >
             Discuss with Eleanor ↗
           </button>
         </>

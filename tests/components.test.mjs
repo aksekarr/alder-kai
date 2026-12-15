@@ -181,13 +181,14 @@ test("Banking owns everyday actions and masks personal details", () => {
     "Current account",
     "Move money",
     "Upcoming payments",
-    "Statements",
+    "Card for current account",
+    "Card for credit account",
     "Lending facility",
   ])
     assert.ok(render(0).includes(item));
   assert.doesNotMatch(
     render(0),
-    /Ashford Family Trust|Family Atlas|Rowan Holdings/,
+    /Ashford Family Trust|Family Atlas|Rowan Holdings|bank-tools|Activity|Details|Statements|class="metal"/,
   );
   assert.match(render(1), /Track transfer/);
   assert.match(render(2), /Transfer receipt/);
@@ -221,10 +222,10 @@ test("Card and saver details honour privacy", () => {
     );
   assert.match(render("Flexi Saver", false), /812.50/);
   assert.match(render("Credit card", false), /25,750/);
-  for (const view of ["Credit card", "Flexi Saver"])
+  for (const view of ["Credit card", "Debit card", "Credit account", "Flexi Saver"])
     assert.doesNotMatch(
       render(view, true),
-      /4821|£|Alexander|Freeze card|Withdraw/,
+      /4821|7163|1234|£|Alexander|Freeze card|Withdraw/,
     );
 });
 test("Card is operable while paused and hidden completely in privacy mode", () => {
@@ -244,4 +245,20 @@ test("Card is operable while paused and hidden completely in privacy mode", () =
     render(true),
     /card-object|Turn card over|4821|Alexander/,
   );
+});
+test("Debit controls and credit account activity have separate views", () => {
+  const Products = component("Products");
+  const render = (view) =>
+    renderToStaticMarkup(
+      React.createElement(Products, { view, hidden: false, phase: 0 }),
+    );
+  const debit = render("Debit card");
+  assert.match(debit, /7163/);
+  assert.match(debit, /Freeze card/);
+  assert.match(debit, /Current account activity/);
+  assert.doesNotMatch(debit, /4821|Pay card|Available credit/);
+  const credit = render("Credit account");
+  assert.match(credit, /Recent activity/);
+  assert.match(credit, /View card/);
+  assert.doesNotMatch(credit, /Turn card over/);
 });

@@ -90,12 +90,14 @@ function engrave(canvas: HTMLCanvasElement, theme: number) {
   c.globalAlpha = 1;
 }
 export function MetalCard({
+  ending = "4821",
   theme = 1,
   paused = false,
   frozen,
   online,
   contactless,
 }: {
+  ending?: string;
   theme?: number;
   paused?: boolean;
   frozen: boolean;
@@ -172,7 +174,7 @@ export function MetalCard({
             <span className="face reverse-face" aria-hidden="true">
               <span className="magstripe" />
               <span className="reverse-brand" />
-              <span className="ending">•••• &nbsp;4821</span>
+              <span className="ending">•••• &nbsp;{ending}</span>
               <span className="engraved-name">Alexander Ashford</span>
               <span className="card-state">{status}</span>
             </span>
@@ -182,11 +184,11 @@ export function MetalCard({
       <div className="card-caption" aria-live="polite">
         {reverse ? (
           <>
-            {status} · •• 4821 · Online {online && !frozen ? "on" : "off"} ·
+            {status} · •• {ending} · Online {online && !frozen ? "on" : "off"} ·
             Contactless {contactless && !frozen ? "on" : "off"}
           </>
         ) : (
-          <>•• 4821 &nbsp; · &nbsp; Tap to turn over</>
+          <>•• {ending} &nbsp; · &nbsp; Tap to turn over</>
         )}
       </div>
     </div>

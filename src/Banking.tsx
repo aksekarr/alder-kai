@@ -22,32 +22,29 @@ export function Banking({
   const next = scheduled[0];
   return (
     <section id="personal">
-      <button className="row" onClick={() => open("Current account")}>
-        <span>
-          Current account
-          <small>{hidden ? "Sterling" : "Sterling · •• 1234"}</small>
-        </span>
-        <span className="money">
-          {money(cash, hidden)} <b>›</b>
-        </span>
-      </button>
-      <div className="bank-tools">
-        {["Activity", "Details", "Statements"].map((t, i) => (
-          <button key={t} onClick={() => open(i ? t : "Current account")}>
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path
-                d={
-                  [
-                    "M3 12h4l3-8 4 16 3-8h4",
-                    "M3 5h18v14H3zM6 10h4m4 0h4M6 14h12",
-                    "M5 2h10l4 4v16H5zM14 2v5h5M8 11h8M8 15h8M8 19h5",
-                  ][i]
-                }
-              />
-            </svg>
-            {t}
-          </button>
-        ))}
+      <div className="account-line">
+        <button className="row" onClick={() => open("Current account")}>
+          <span>
+            Current account
+            <small>
+              {hidden
+                ? "Sterling"
+                : stored("debitFrozen", false)
+                  ? "Debit card frozen"
+                  : "Sterling · •• 1234"}
+            </small>
+          </span>
+          <span className="money">
+            {money(cash, hidden)} <b>›</b>
+          </span>
+        </button>
+        <button
+          className="card-link"
+          aria-label="Card for current account"
+          onClick={() => open("Debit card")}
+        >
+          <span>Card</span>
+        </button>
       </div>
       <button className="row" onClick={() => open("Flexi Saver")}>
         <span>
@@ -57,23 +54,30 @@ export function Banking({
           {money(savings, hidden)} <b>›</b>
         </span>
       </button>
-      <button className="row" onClick={() => open("Credit card")}>
-        <span className="card-row">
-          <i className="metal" aria-hidden="true" />{" "}
+      <div className="account-line">
+        <button className="row" onClick={() => open("Credit account")}>
           <span>
             Credit card
             <small>
               {hidden
                 ? "Outstanding"
-                : (stored("frozen", false) ? "Frozen" : "•• 4821") +
-                  " · Outstanding"}
+                : stored("frozen", false)
+                  ? "Frozen · •• 4821"
+                  : "•• 4821 · Outstanding"}
             </small>
           </span>
-        </span>
-        <span className="money">
-          {money(-card, hidden)} <b>›</b>
-        </span>
-      </button>
+          <span className="money">
+            {money(-card, hidden)} <b>›</b>
+          </span>
+        </button>
+        <button
+          className="card-link"
+          aria-label="Card for credit account"
+          onClick={() => open("Credit card")}
+        >
+          <span>Card</span>
+        </button>
+      </div>
       <h2>Payments</h2>
       <button className="row" onClick={() => open("Upcoming")}>
         <span>
