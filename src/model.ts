@@ -1,3 +1,16 @@
+// Existing sterling borrowing at all three demo valuations. The pledged
+// securities already belong to the investment portfolio.
+export const lombardDebt = 750000;
+export const lombardLimit = 1000000;
+export function marginPosition(lendingValue: number) {
+  const headroom = lendingValue - lombardDebt;
+  return {
+    headroom,
+    available: Math.max(0, Math.min(lombardLimit, lendingValue) - lombardDebt),
+    usage: lombardDebt / lendingValue,
+  };
+}
+
 export type Phase = 0 | 1 | 2;
 export type Position = [
   name: string,
@@ -181,6 +194,12 @@ export const ledger = (phase: Phase, moves = movements()) => {
       "Your managed portfolio, including uninvested cash.",
     ],
     [
+      "Lombard lending",
+      -lombardDebt,
+      "Secured by investments",
+      "Pledged investments remain in your portfolio.",
+    ],
+    [
       "Ashford Family Trust",
       1120000,
       "14 Dec close",
@@ -300,8 +319,8 @@ export function purposes(phase: Phase) {
 // Synthetic contributions. FX is the residual after local price changes,
 // including the price/currency interaction. Internal cash movements net to zero.
 export const comparisons = [
-  { label: "Last review", date: "30 Nov", opening: 6210750 },
-  { label: "Last check", date: "11 Dec", opening: 6270750 },
+  { label: "Last review", date: "30 Nov", opening: 6210750 - lombardDebt },
+  { label: "Last check", date: "11 Dec", opening: 6270750 - lombardDebt },
 ] as const;
 const events = [
   { day: 2, kind: "External cash", source: "Sterling deposit", value: 40000 },
@@ -462,7 +481,7 @@ export function family(phase: Phase) {
       role: "Account holder",
       value: own.reduce((n, a) => n + a[1], 0),
       explanation:
-        "Your current account, currency accounts, savings and portfolio, less card debt and borrowing. Any cash in transit is included once.",
+        "Your current account, currency accounts, savings and portfolio, less card debt, revolving credit and Lombard borrowing. Any cash in transit is included once.",
       viewer: "Maya Ashford",
       relationship: "Partner",
       scope: "Portfolio total",

@@ -123,3 +123,25 @@ export function series(period: keyof typeof windows) {
     fraction: (Date.parse(date) - first) / (end - first),
   }));
 }
+
+// Only these lots are pledged. Rates are the fictional bank's 14 Dec marks.
+const lots: [string, number, number][] = [
+  ["Northstar World Equity", 5000, 60],
+  ["Meridian US Leaders", 6000, 50],
+  ["Alder Global Credit", 6000, 75],
+  ["Grove Property", 1800, 35],
+];
+export const collateral = lots.map(([name, units, rate]) => {
+  const instrument = instruments.find((i) => i.name === name)!;
+  const market = units * instrument.price;
+  return {
+    name,
+    units,
+    rate,
+    market,
+    lending: (market * rate) / 100,
+    price: instrument.price,
+  };
+});
+export const pledged = collateral.reduce((s, p) => s + p.market, 0);
+export const lendingValue = collateral.reduce((s, p) => s + p.lending, 0);

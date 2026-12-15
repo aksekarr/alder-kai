@@ -1,3 +1,4 @@
+import { Lombard } from "./Lombard";
 import { Portfolio, Positions, type PortfolioTab } from "./Portfolio";
 import { CashAccount } from "./CashAccount";
 import { Atlas } from "./Atlas";
@@ -159,7 +160,11 @@ export function Wealth(props: Props) {
     >
       <span>
         {name}
-        <small>{date}</small>
+        <small>
+          {name === "Lombard lending" && !hidden
+            ? "Within limits · 15 Dec check"
+            : date}
+        </small>
       </span>
       <span className="money">
         {money(value, hidden)} <b>›</b>
@@ -316,6 +321,7 @@ export function Wealth(props: Props) {
                     )}
                     {row(accounts.find((a) => a[0] === "Credit card")!)}
                     {row(debt)}
+                    {row(accounts.find((a) => a[0] === "Lombard lending")!)}
                   </>
                 ) : (
                   <>
@@ -364,7 +370,8 @@ export function Wealth(props: Props) {
                 <small>
                   15 December 2026 · Illustrative GBP values. We add your cash,
                   portfolio, attributed trust and company interests, and any
-                  transfer in transit. We subtract outstanding borrowing.
+                  transfer in transit. We deduct Lombard borrowing and everyday
+                  debts once. Pledged investments remain in your portfolio.
                   Investment prices reflect the 14 December close. Cash and
                   borrowing reflect the latest demo balances.
                 </small>
@@ -372,6 +379,8 @@ export function Wealth(props: Props) {
             </>
           )}
         </>
+      ) : view === "Lombard lending" ? (
+        <Lombard hidden={hidden} ask={ask} />
       ) : cashBook ? (
         <CashAccount
           key={view}
@@ -489,7 +498,7 @@ export function Wealth(props: Props) {
           </>
         )
       )}
-      {!atlas && !cashBook && (
+      {!atlas && !cashBook && view !== "Lombard lending" && (
         <button
           className="secondary"
           onClick={() =>

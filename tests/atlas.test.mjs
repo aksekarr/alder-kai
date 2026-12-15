@@ -6,7 +6,7 @@ test("Family interests reconcile without double counting in all transfer states"
     const branches = family(phase);
     assert.deepEqual(
       branches.map((b) => b.value),
-      [4420750, 1120000, 728391],
+      [3670750, 1120000, 728391],
     );
     assert.equal(
       branches.reduce((sum, b) => sum + b.value, 0),

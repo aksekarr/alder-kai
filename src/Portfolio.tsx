@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cashActivity, money, activitySubject, type Phase } from "./model";
-import { instruments, series, windows } from "./investments";
+import { collateral, instruments, series, windows } from "./investments";
 const gbp = (n: number) => money(n, false);
 const signed = (n: number) => (n > 0 ? "+" : "") + gbp(n);
 const label = (s: string) =>
@@ -22,6 +22,7 @@ export function Positions({
       {instruments
         .filter((i) => i.group === group)
         .map((i) => {
+          const lot = collateral.find((p) => p.name === i.name);
           const value = i.units * i.price,
             expanded = active === i.name;
           return (
@@ -44,6 +45,12 @@ export function Positions({
               {expanded && (
                 <div className="statement">
                   <small>{i.detail}</small>
+                  {lot && (
+                    <div className="line">
+                      Pledged to Lombard
+                      <span>{lot.units.toLocaleString("en-GB")} units</span>
+                    </div>
+                  )}
                   <div className="line">
                     Units<span>{i.units.toLocaleString("en-GB")}</span>
                   </div>

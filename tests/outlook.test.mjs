@@ -17,7 +17,7 @@ test("Timing changes the funding gap, never the closing cash or current wealth",
       phase ? 25750 : 75750,
     );
     assert.equal(early.closing, planned.closing);
-    assert.equal(ledger(phase).total, 6269141);
+    assert.equal(ledger(phase).total, 5519141);
     assert.notEqual(early.topic, planned.topic);
   }
 });

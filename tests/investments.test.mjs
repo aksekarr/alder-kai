@@ -25,3 +25,30 @@ test("Returns agree with both wealth comparisons excluding outside deposits", ()
     assert.ok(data.every((p, i) => !i || data[i - 1].fraction < p.fraction));
   }
 });
+
+test("Only pledged units count towards lending value. Draw capacity is capped by the facility", async () => {
+  const { instruments, collateral, pledged, lendingValue } =
+    await import("../src/investments.ts");
+  const { marginPosition, lombardDebt } = await import("../src/model.ts");
+  for (const p of collateral) {
+    const asset = instruments.find((i) => i.name === p.name);
+    assert.ok(p.units <= asset.units);
+    assert.equal(p.lending, (p.units * asset.price * p.rate) / 100);
+  }
+  assert.equal(pledged, 2000000);
+  assert.equal(lendingValue, 1200000);
+  assert.deepEqual(marginPosition(lendingValue), {
+    headroom: 450000,
+    available: 250000,
+    usage: 0.625,
+  });
+  assert.equal(marginPosition(805000).available, 55000);
+  assert.equal(marginPosition(715000).available, 0);
+  assert.equal(marginPosition(715000).headroom, -35000);
+  for (const phase of [0, 1, 2]) {
+    const { accounts, total, portfolio } = ledger(phase);
+    assert.equal(accounts.filter((a) => a[0] === "Lombard lending").length, 1);
+    assert.equal(total + lombardDebt, 6269141);
+    assert.equal(portfolio, phase === 2 ? 4550000 : 4500000);
+  }
+});

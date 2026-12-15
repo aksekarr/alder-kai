@@ -8,7 +8,7 @@ test("Both opening snapshots reconcile through each transfer state", () => {
         period,
         phase,
       );
-      assert.equal(close, 6269141);
+      assert.equal(close, 5519141);
       assert.equal(delta, period ? -1609 : 58391);
       assert.equal(afterFlows, period ? -1609 : 18391);
       assert.deepEqual(

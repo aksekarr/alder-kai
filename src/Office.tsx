@@ -1,3 +1,4 @@
+import { LombardNote } from "./Lombard";
 import { activityContext } from "./model";
 import { ScenarioNote } from "./Ahead";
 import { useState, useRef } from "react";
@@ -179,6 +180,7 @@ export function Office({ phase, hidden, topic, setTopic }: Props) {
           </button>
           <h1>{topic}</h1>
           <ScenarioNote topic={topic} />
+          <LombardNote topic={topic} />
           {activity && (
             <div className="transfer-note">
               <small>

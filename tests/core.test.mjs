@@ -5,13 +5,13 @@ import { drawTransfer } from "../src/art/transfer.js";
 test("Total includes cash in transit exactly once and excludes borrowing", () => {
   for (const phase of [0, 1, 2]) {
     const l = ledger(phase);
-    assert.equal(l.total, 6269141);
+    assert.equal(l.total, 5519141);
     assert.equal(l.cash, [150000, 100000, 100000][phase]);
     assert.equal(l.transit, phase === 1 ? 50000 : 0);
     assert.equal(l.holdings[3][1], phase === 2 ? 200000 : 150000);
     assert.equal(l.portfolio, phase === 2 ? 4550000 : 4500000);
     assert.equal(money(l.total, true), "£ ••••••");
-    assert.equal(money(l.total, false), "£6,269,141");
+    assert.equal(money(l.total, false), "£5,519,141");
   }
 });
 export function sample(phase, ms, theme = 1) {
@@ -92,9 +92,12 @@ test("Each purpose reconciles through all three transfer phases", () => {
     );
     for (const [name, value] of [...accounts, ...holdings]) {
       if (
-        ["Investment portfolio", "Lending facility", "Credit card"].includes(
-          name,
-        )
+        [
+          "Investment portfolio",
+          "Lending facility",
+          "Lombard lending",
+          "Credit card",
+        ].includes(name)
       )
         continue;
       assert.equal(

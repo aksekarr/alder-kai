@@ -1829,3 +1829,53 @@ nav button:last-child {
 .positions .link {
   margin: 0;
 }
+.lombard .lenses {
+  margin: 18px 0 10px;
+  max-width: none;
+}
+.lombard .line,
+.lombard-note .line {
+  gap: 10px;
+  margin: 10px 0;
+}
+.lombard .line h2 {
+  margin: 6px 0;
+}
+.lombard .line h2 + span {
+  font-size: 13px;
+  text-align: right;
+}
+.lombard .cover {
+  color: var(--a);
+  width: 100%;
+  display: block;
+  margin: 12px auto 0;
+}
+.lombard .cover-label {
+  margin: 0;
+}
+.lombard .cover-label + .line {
+  font-size: 19px;
+  margin-top: 4px;
+}
+.lombard .statement {
+  margin-top: 19px;
+  padding: 6px 13px;
+}
+.lombard p,
+.lombard-note p {
+  font-size: 14px;
+}
+.lombard small {
+  line-height: 1.45;
+}
+.lombard details summary {
+  color: inherit;
+}
+.lombard details[open] summary b {
+  display: inline-block;
+  transform: rotate(180deg);
+}
+.lombard details + .line {
+  margin: 20px 0 12px;
+}

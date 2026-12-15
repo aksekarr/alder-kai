@@ -23,7 +23,7 @@ Use Node 22.13 or newer. The local workspace has dependencies installed. For a f
 
 ## Walkthrough
 
-Select the three sculptures on Home. Open Banking → Transfer → Portfolio cash. Confirm the demo transfer, then simulate receipt. With the original demo balances, total wealth remains £6,269,141. Reset the transfer from the receipt. Open Wealth, then Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
+Select the three sculptures on Home. Open Banking → Transfer → Portfolio cash. Confirm the demo transfer, then simulate receipt. With the original demo balances, total wealth remains £5,519,141. Reset the transfer from the receipt. Open Wealth, then Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
 
 ## Product direction
 
@@ -54,3 +54,9 @@ Banking → Lending facility shows a £500,000 illustrative limit, drawdowns and
 ## Investment portfolio
 
 In Wealth → Investment portfolio, expand an asset class and tap an investment to see its cost and unrealised gain or loss. Performance uses sampled fictional closing values with income retained and fees deducted. Drag the curve or use the arrow keys to inspect a date. There are no external portfolio flows within the history. The simulated transfer arrives after the final close. Income separates payments credited to portfolio cash from expected distributions.
+
+## Lombard lending
+
+Wealth → Lombard lending shows a separate £750,000 secured liability already outstanding at both comparison dates. The four pledged lots are part of the existing portfolio. Their £1.2m lending value leaves £450,000 collateral headroom, while the £1m facility caps additional borrowing at £250,000.
+
+Notices contains the fictional October warning and resolved call. Each opens its own dated discussion with Eleanor. The latest position is a fixed bank snapshot. No live notifications, simulated market shocks or client-directed collateral changes are enabled.

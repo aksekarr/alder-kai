@@ -22,7 +22,7 @@ test("Saver and card movements preserve net wealth without including unused cred
     log.push({ kind, amount });
     for (const phase of [0, 1, 2]) {
       const b = ledger(phase, log);
-      assert.equal(b.total, 6269141);
+      assert.equal(b.total, 5519141);
       assert.equal(b.card + b.availableCredit, cardLimit);
     }
   }

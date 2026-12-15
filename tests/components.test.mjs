@@ -329,3 +329,31 @@ test("Portfolio detail masks positions and excludes incoming transfers from inco
       );
   }
 });
+test("Lombard monitoring distinguishes archived calls from current headroom and respects privacy", () => {
+  const Wealth = component("Wealth"),
+    Office = component("Office");
+  const render = (hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Wealth, {
+        phase: 0,
+        hidden,
+        view: "Lombard lending",
+      }),
+    );
+  assert.match(render(false), /£450,000/);
+  assert.match(render(false), /£250,000/);
+  assert.doesNotMatch(render(false), /slider|range|£35,000/);
+  assert.doesNotMatch(render(true), /£|[0-9]%|Within limits/);
+  const note = (hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Office, {
+        phase: 0,
+        hidden,
+        topic: "Margin call · 8 Oct · Closed",
+      }),
+    );
+  assert.match(note(false), /£35,000/);
+  assert.match(note(false), /12:00 BST on 9 October/);
+  assert.doesNotMatch(note(false), /£450,000/);
+  assert.doesNotMatch(note(true), /Margin call|£35,000/);
+});
