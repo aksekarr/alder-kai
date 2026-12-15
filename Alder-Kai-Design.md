@@ -78,3 +78,11 @@ An optional private December retrospective. Open on the client's chosen sculptur
 Follow with one decision made with Eleanor, one plain-English explanation of what changed financially, and one thing to revisit together in January. Allow clients to omit a moment, skip, replay or read a still version. Default to private viewing. Avoid rankings, forced celebrations and performance comparisons. A difficult year deserves the same care as a prosperous one.
 
 Start collecting fictional dated events when building the next journey. Give each event a stable ID, date, entity, purpose, optional amount, source record, privacy scope and optional related conversation. Keep the two sides of an internal transfer under one ID. Record it as a movement, never a gain. The retrospective should draw from the same records as Wealth and Private Office.
+
+### Brand direction chosen
+
+The [card and annual review](brand/identity.png) are the reference for the identity. From the [three studies](brand/exploration.png), combine 02’s shared-stem AK monogram with 01’s high-contrast serif Alder Kai lettering. Leave the orbit symbol out. The monogram stays consistent across all three personal themes.
+
+Use the monogram on the icon, card and review cover. Use the full name on the welcome screen and in the Home header. Fine lines in the card engraving and particles on the cover echo the motion of the digital sculptures. Keep the existing lining numerals for balances.
+
+The [mobile study](brand/mobile-study.png) explores brushed glacial blue, midnight ink and warm ivory in context. These images guide art direction. Production vector artwork, small-size legibility checks and the simulated unlock interaction are still to come. Keep the existing live sculpture assets.
