@@ -76,3 +76,29 @@ test("Sparks stay on the active branch and the last point lights on receipt", ()
   assert.equal(sample(1, 3300)[310][3], 0.96);
   assert.equal(sample(2, 3300)[620][3], 0.96);
 });
+import { purposes } from "../src/model.ts";
+test("Each purpose reconciles through all three transfer phases", () => {
+  for (const phase of [0, 1, 2]) {
+    const groups = purposes(phase);
+    assert.deepEqual(
+      groups.map((g) => g.value),
+      [950000, 600000, 3828391, 1120000],
+    );
+    const { accounts, holdings, total } = ledger(phase);
+    const debt = accounts.find((p) => p[0] === "Lending facility")[1];
+    assert.equal(
+      groups.reduce((n, g) => n + g.value, debt),
+      total,
+    );
+    for (const [name, value] of [...accounts, ...holdings]) {
+      if (["Investment portfolio", "Lending facility"].includes(name)) continue;
+      assert.equal(
+        groups
+          .flatMap((g) => g.parts)
+          .filter((p) => p[0] === name)
+          .reduce((n, p) => n + p[1], 0),
+        value,
+      );
+    }
+  }
+});

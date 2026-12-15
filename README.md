@@ -27,3 +27,7 @@ Select the three sculptures on Home. Open Wealth and Move money. Confirm the dem
 ## Product direction
 
 Read [Alder-Kai-Design.md](Alder-Kai-Design.md) for the approved visual decisions, research synthesis, next build and year-in-review concept.
+
+## Wealth by purpose
+
+Choose Wealth, then Purpose. Explore Security, Lifestyle, Growth and Legacy. Fixed income is allocated across Security and Lifestyle. Borrowing is deducted once. During a transfer, Security still includes the pending cash until it arrives. Select a purpose and use Discuss with Eleanor to carry its name into Private Office.

@@ -599,3 +599,32 @@ main.still * {
   animation: none !important;
   transition: none !important;
 }
+.lenses {
+  display: flex;
+  margin: 2px auto 6px;
+  max-width: 286px;
+  border-bottom: 1px solid #ffffff26;
+}
+.lenses button {
+  flex: 1;
+  color: #b5b5c2;
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+}
+.lenses button[aria-pressed="true"] {
+  border-color: var(--a);
+  color: var(--a);
+}
+.purpose-row > span:first-child {
+  font:
+    22px News,
+    serif;
+}
+.purpose-row small {
+  font-family: Albert, sans-serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lens-content {
+    animation: arrive 0.32s ease both;
+  }
+}

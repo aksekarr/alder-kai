@@ -97,3 +97,69 @@ export const ledger = (phase: Phase) => {
     total: accounts.reduce((n, h) => n + h[1], 0),
   };
 };
+
+// A purpose is an allocation across underlying holdings. Portfolio subtotals
+// never enter the allocation, and the lending facility remains separate.
+export function purposes(phase: Phase) {
+  const { accounts, holdings } = ledger(phase);
+  const position = (name: string) => {
+    const p = [...accounts, ...holdings].find((item) => item[0] === name);
+    if (!p) throw Error("Unknown position " + name);
+    return p;
+  };
+  const fixed = position("Fixed income");
+  const portion = (amount: number): Position => [
+    fixed[0],
+    amount,
+    "Part allocation · " + fixed[2],
+    fixed[3],
+  ];
+  const group = (
+    name: string,
+    caption: string,
+    description: string,
+    parts: Position[],
+  ) => ({
+    name,
+    caption,
+    description,
+    parts,
+    value: parts.reduce((sum, p) => sum + p[1], 0),
+  });
+  const reserve = 650000;
+  return [
+    group(
+      "Security",
+      "Reserves for the unexpected",
+      "Your cash reserves and part of your bond holdings. The bonds would need to be sold before you could spend the proceeds.",
+      [
+        position("Current account"),
+        ...(phase === 1 ? [position("In transit")] : []),
+        position("Portfolio cash"),
+        portion(reserve),
+      ],
+    ),
+    group(
+      "Lifestyle",
+      "Future living costs",
+      "The part of your fixed income portfolio set aside for planned spending.",
+      [portion(fixed[1] - reserve)],
+    ),
+    group(
+      "Growth",
+      "Long-term investments",
+      "Your global equities, alternatives and share of the family business. The company interest is an estimate and may take time to sell.",
+      [
+        position("Global equities"),
+        position("Alternatives"),
+        position("Rowan Holdings"),
+      ],
+    ),
+    group(
+      "Legacy",
+      "For the next generation",
+      "Your attributed interest in the family trust. The trust’s terms govern when and how it can be distributed.",
+      [position("Ashford Family Trust")],
+    ),
+  ];
+}

@@ -48,3 +48,14 @@ test("The Office receives a holding and masks messages", () => {
   assert.match(render(false), /Review tomorrow/);
   assert.doesNotMatch(render(true), /Review tomorrow/);
 });
+test("Purpose details show the pending amount once and respect privacy", () => {
+  const Wealth = component("Wealth");
+  const render = (hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Wealth, { view: "Security", phase: 1, hidden }),
+    );
+  assert.match(render(false), /950,000/);
+  assert.equal(render(false).split("£50,000").length, 2);
+  assert.match(render(false), /Discuss with Eleanor/);
+  assert.doesNotMatch(render(true), /£[0-9]/);
+});

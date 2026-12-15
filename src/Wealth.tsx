@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
-import { ledger, money, type Phase, type Position } from "./model";
+import { useLayoutEffect, useRef, useState } from "react";
+import { ledger, purposes, money, type Phase, type Position } from "./model";
 import { drawTransfer } from "./art/transfer";
 type Props = {
   phase: Phase;
@@ -88,10 +88,22 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
 export function Wealth(props: Props) {
   const { phase, open, ask, view, hidden } = props;
   const { accounts, holdings } = ledger(phase);
+  const groups = purposes(phase);
+  const [lens, setLens] = useState<"Accounts" | "Purpose">("Accounts");
+  const [from, setFrom] = useState("");
+  const selected = groups.find((g) => g.name === view);
+  const origin = groups.find((g) => g.name === from);
+  const debt = accounts.find((a) => a[0] === "Lending facility")!;
   const position = [...accounts, ...holdings].find((a) => a[0] === view);
   const holding = position && holdings.includes(position);
   const move = (
-    <button className="primary" onClick={() => open("move")}>
+    <button
+      className="primary"
+      onClick={() => {
+        setFrom("");
+        open("move");
+      }}
+    >
       {["Move money", "Track transfer", "Transfer receipt"][phase]} →
     </button>
   );
@@ -99,7 +111,10 @@ export function Wealth(props: Props) {
     <button
       className="row"
       key={name}
-      onClick={() => open(name === "In transit" ? "move" : name)}
+      onClick={() => {
+        setFrom(selected?.name ?? "");
+        open(name === "In transit" ? "move" : name);
+      }}
     >
       <span>
         {name}
@@ -110,11 +125,20 @@ export function Wealth(props: Props) {
       </span>
     </button>
   );
-  const back = holding ? "Investment portfolio" : "Wealth";
+  const back =
+    origin?.name ??
+    (holding
+      ? "Investment portfolio"
+      : lens === "Purpose"
+        ? "Purpose"
+        : "Wealth");
+
+  const byPurpose = lens === "Purpose";
+  const overviewTopic = byPurpose ? "Wealth by purpose" : "Total wealth";
   const topic =
     view === "move"
       ? "Transfer to portfolio cash"
-      : position?.[0] || "Total wealth";
+      : selected?.name || position?.[0] || overviewTopic;
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (ref.current) ref.current.scrollTop = 0;
@@ -124,15 +148,60 @@ export function Wealth(props: Props) {
       {view !== "overview" && (
         <button
           className="back"
-          onClick={() => open(holding ? back : "overview")}
+          onClick={() => {
+            setFrom("");
+            open(origin || holding ? back : "overview");
+          }}
         >
           ‹ &nbsp; {back}
         </button>
       )}
       {view === "overview" ? (
         <>
-          {move}
-          {accounts.map(row)}
+          <div className="lenses" role="group" aria-label="Group wealth by">
+            {(["Accounts", "Purpose"] as const).map((l) => (
+              <button
+                key={l}
+                aria-pressed={lens === l}
+                onClick={() => {
+                  setFrom("");
+                  setLens(l);
+                }}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          <div className="lens-content" key={lens}>
+            {byPurpose ? (
+              <>
+                {groups.map((g) => (
+                  <button
+                    key={g.name}
+                    className="row purpose-row"
+                    onClick={() => {
+                      setFrom("");
+                      open(g.name);
+                    }}
+                  >
+                    <span>
+                      {g.name}
+                      <small>{g.caption}</small>
+                    </span>
+                    <span className="money">
+                      {money(g.value, hidden)} <b>›</b>
+                    </span>
+                  </button>
+                ))}
+                {row(debt)}
+              </>
+            ) : (
+              <>
+                {move}
+                {accounts.map(row)}
+              </>
+            )}
+          </div>
           <details>
             <summary>How we calculate your wealth</summary>
             <small>
@@ -144,8 +213,30 @@ export function Wealth(props: Props) {
             </small>
           </details>
         </>
+      ) : selected ? (
+        <>
+          <div className="kicker">Purpose</div>
+          <h1>{selected.name}</h1>
+          <div className="big">{money(selected.value, hidden)}</div>
+          <p>{selected.description}</p>
+          {selected.parts.map(row)}
+          {selected.name === "Security" && phase > 0 && (
+            <p className="info">
+              {phase === 1
+                ? "The transfer is included once while in transit."
+                : "The transfer is now in portfolio cash."}{" "}
+              Your Security total is unchanged.
+            </p>
+          )}
+        </>
       ) : view === "move" ? (
-        <Transfer {...props} />
+        <Transfer
+          {...props}
+          open={(s) => {
+            setFrom("");
+            open(s);
+          }}
+        />
       ) : (
         position && (
           <>
@@ -158,6 +249,30 @@ export function Wealth(props: Props) {
                 ? position[3].replace("the £50,000 transfer", "the transfer")
                 : position[3]}
             </p>
+            {view === "Fixed income" && (
+              <>
+                <h2>How this is allocated</h2>
+                {groups
+                  .filter((g) => g.parts.some((p) => p[0] === view))
+                  .map((g) => (
+                    <button
+                      className="row"
+                      key={g.name}
+                      onClick={() => {
+                        setFrom("");
+                        setLens("Purpose");
+                        open(g.name);
+                      }}
+                    >
+                      <span>{g.name}</span>
+                      <span className="money">
+                        {money(g.parts.find((p) => p[0] === view)![1], hidden)}{" "}
+                        <b>›</b>
+                      </span>
+                    </button>
+                  ))}
+              </>
+            )}
             {view === "Investment portfolio" && holdings.map(row)}
             {[
               "Current account",
