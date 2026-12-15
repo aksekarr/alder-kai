@@ -1370,3 +1370,132 @@ nav button:last-child {
     font-size: 14px;
   }
 }
+.card-row,
+.dual {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.metal {
+  background:
+    repeating-linear-gradient(
+      171deg,
+      #fff2 0,
+      transparent 0.7px,
+      #101c3010 1.2px,
+      transparent 2px
+    ),
+    linear-gradient(
+      117deg,
+      #7893ac,
+      #ebf4fa 27%,
+      #94adc6 56%,
+      #6c87a3 72%,
+      #d0e1ef
+    );
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px #fff7,
+    0 5px 12px #0004;
+  display: grid;
+  width: 43px;
+  aspect-ratio: 1.59;
+  place-items: center;
+}
+.metal i,
+.card-row i:before {
+  content: "";
+  display: block;
+  width: 54%;
+  aspect-ratio: 1.5;
+  background: url(./marks/AK.svg) no-repeat center/contain;
+}
+.plastic {
+  width: 90%;
+  max-width: 340px;
+  margin: 15px auto 24px;
+  border-radius: 17px;
+  padding: 5%;
+  color: #09182a;
+  position: relative;
+  overflow: hidden;
+  place-items: stretch;
+  align-content: space-between;
+  font-size: 14px;
+  transition: filter 0.4s;
+}
+.plastic:before {
+  content: "";
+  position: absolute;
+  inset: -10% -35% -33% 29%;
+  background: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0 4px,
+    #17264055 4.4px,
+    transparent 5.2px
+  );
+  transform: rotate(-34deg) scaleY(0.55);
+  mask-image: linear-gradient(90deg, transparent, #000);
+  pointer-events: none;
+}
+.plastic i {
+  width: 17%;
+}
+.plastic .line:first-child {
+  font: 23px News;
+}
+.plastic .line:last-child {
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+.chip {
+  width: 14%;
+  aspect-ratio: 1.28;
+  border: 1px solid #38486188;
+  border-radius: 6px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 30%,
+      #46566e 31%,
+      transparent 34% 65%,
+      #46566e 66%,
+      transparent 68%
+    ),
+    repeating-linear-gradient(0deg, #bcc3ca 0 6px, #637281 7px);
+}
+.frozen {
+  filter: grayscale(1) brightness(0.6);
+}
+.product h1 {
+  font-size: 28px;
+  margin: 4px 0 10px;
+}
+.product .dual button {
+  margin: 14px 0;
+}
+.product p,
+.product small {
+  line-height: 1.45;
+}
+.product [role="status"] {
+  color: var(--a);
+}
+.saver-yield {
+  padding: 18px 0;
+  border-block: 1px solid #fff2;
+}
+.saver-yield .line {
+  margin-bottom: 12px;
+  gap: 10px;
+}
+.saver-yield .line span:last-child {
+  color: var(--a);
+}
+#personal h2 {
+  font-size: 23px;
+  margin-top: 13px;
+}
+#personal .row {
+  padding-block: 11px;
+}

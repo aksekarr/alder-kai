@@ -15,7 +15,7 @@ type Props = {
 function Brief({ phase }: { phase: Phase }) {
   const { cash, transit, holdings } = ledger(phase);
   const [move, setMove] = useState(false);
-  const difference = phase === 0 && move ? 50000 : 0;
+  const difference = phase === 0 && move && cash >= 50000 ? 50000 : 0;
   return (
     <div className="brief">
       <small>15 December · {["16:10", "16:18", "16:25"][phase]}</small>
@@ -30,6 +30,7 @@ function Brief({ phase }: { phase: Phase }) {
             {["Keep in account", "Move to portfolio"].map((name, i) => (
               <button
                 key={name}
+                disabled={i === 1 && cash < 50000}
                 aria-pressed={move === !!i}
                 onClick={() => setMove(!!i)}
               >
@@ -60,9 +61,11 @@ function Brief({ phase }: { phase: Phase }) {
           ? "£50,000 is on its way. It’s still included in your total wealth."
           : phase === 2
             ? "The £50,000 is held as cash. No investments have been bought."
-            : move
-              ? "After the transfer, the £50,000 would still be cash. We’d decide separately whether to invest it."
-              : "Keeping £50,000 here leaves it available for everyday payments."}
+            : cash < 50000
+              ? "The current account needs more cash before a £50,000 transfer."
+              : move
+                ? "After the transfer, the £50,000 would still be cash. We’d decide separately whether to invest it."
+                : "Keeping £50,000 here leaves it available for everyday payments."}
       </small>
     </div>
   );

@@ -15,9 +15,46 @@ export const money = (n: number, hidden: boolean) =>
   hidden
     ? "£ ••••••"
     : (n < 0 ? "−" : "") + "£" + Math.abs(n).toLocaleString("en-GB");
-export const ledger = (phase: Phase) => {
-  const cash = phase ? 100000 : 150000,
-    transit = phase === 1 ? 50000 : 0,
+export type Movement = { kind: "Save" | "Withdraw" | "Repay"; amount: number };
+export const cardLimit = 30000;
+export const saverRate = 3.25;
+export const cardPurchases = [
+  ["30 Nov", "The Marlow Hotel", 2380],
+  ["29 Nov", "Aster Travel", 1450],
+  ["28 Nov", "Linden Books", 420],
+] as const;
+export function movements(): Movement[] {
+  try {
+    return JSON.parse(localStorage.getItem("ak.main.movements") || "[]") ?? [];
+  } catch {
+    return [];
+  }
+}
+export function currentDelta(m: Movement) {
+  return m.kind === "Withdraw" ? m.amount : -m.amount;
+}
+export function balances(phase: Phase, moves = movements()) {
+  let cash = phase ? 100000 : 150000,
+    savings = 25000,
+    card = cardPurchases.reduce((a, p) => a + p[2], 0);
+  for (const m of moves) {
+    cash += currentDelta(m);
+    if (m.kind === "Repay") card -= m.amount;
+    else savings -= currentDelta(m);
+  }
+  return { cash, savings, card, availableCredit: cardLimit - card };
+}
+export function canMove(phase: Phase, moves: Movement[], m: Movement) {
+  const b = balances(phase, [...moves, m]);
+  return (
+    Number.isSafeInteger(m.amount) &&
+    m.amount > 0 &&
+    Math.min(b.cash, b.savings, b.card) >= 0
+  );
+}
+export const ledger = (phase: Phase, moves = movements()) => {
+  const { cash, savings, card, availableCredit } = balances(phase, moves);
+  const transit = phase === 1 ? 50000 : 0,
     received = phase === 2 ? 50000 : 0;
   const holdings: Position[] = [
     [
@@ -49,6 +86,18 @@ export const ledger = (phase: Phase) => {
   ];
   const portfolio = holdings.reduce((n, h) => n + h[1], 0);
   const accounts: Position[] = [
+    [
+      "Flexi Saver",
+      savings,
+      "Easy access · Sterling",
+      "Personal savings available to transfer into your current account.",
+    ],
+    [
+      "Credit card",
+      -card,
+      "Outstanding",
+      "Only the amount owed reduces total wealth.",
+    ],
     [
       "Current account",
       cash,
@@ -89,6 +138,9 @@ export const ledger = (phase: Phase) => {
     ]);
   return {
     cash,
+    savings,
+    card,
+    availableCredit,
     transit,
     received,
     holdings,
@@ -134,6 +186,7 @@ export function purposes(phase: Phase) {
       "Your cash reserves and part of your bond holdings. The bonds would need to be sold before you could spend the proceeds.",
       [
         position("Current account"),
+        position("Flexi Saver"),
         ...(phase === 1 ? [position("In transit")] : []),
         position("Portfolio cash"),
         portion(reserve),
@@ -167,8 +220,8 @@ export function purposes(phase: Phase) {
 // Synthetic contributions. FX is the residual after local price changes,
 // including the price/currency interaction. Internal cash movements net to zero.
 export const comparisons = [
-  { label: "Last review", date: "30 Nov", opening: 6190000 },
-  { label: "Last check", date: "11 Dec", opening: 6250000 },
+  { label: "Last review", date: "30 Nov", opening: 6210750 },
+  { label: "Last check", date: "11 Dec", opening: 6270750 },
 ] as const;
 const events = [
   { day: 2, kind: "External cash", source: "Sterling deposit", value: 40000 },
@@ -211,11 +264,24 @@ export function outlook(
   early: boolean,
   schedule: Schedule = defaultSchedule,
 ) {
-  const opening = ledger(phase).cash;
+  const { cash: opening, card } = ledger(phase);
   const callDate = early ? "21 Jan" : "4 Feb";
   const topic = "Capital call · " + callDate + (phase ? " · After debit" : "");
   let balance = opening;
   const events = [
+    ...(card
+      ? [
+          {
+            day: 14,
+            date: "29 Dec",
+            name: "Card repayment",
+            key: "card",
+            reference: "",
+            status: "Assumed in full",
+            amount: -card,
+          },
+        ]
+      : []),
     ...schedule.map((e, i) => ({
       ...e,
       key: String(i),
@@ -268,7 +334,7 @@ export function family(phase: Phase) {
       role: "Account holder",
       value: own.reduce((n, a) => n + a[1], 0),
       explanation:
-        "Your current account and portfolio, less borrowing. Any cash in transit is included once.",
+        "Your current account, savings and portfolio, less card debt and borrowing. Any cash in transit is included once.",
       viewer: "Maya Ashford",
       relationship: "Partner",
       scope: "Portfolio total",
@@ -323,7 +389,7 @@ export function cashActivity(book: CashBook, phase: Phase) {
         [17, "Linden Architects", "Garden studio", -8500],
         [20, "Ashford Consulting", "Salary", 12000],
         [23, "Marley & Finch", "Legal fees", -3250],
-        [27, "Ashford Visa", "Card repayment", -4250],
+        [27, "Alder Kai credit card", "Card repayment", -4250],
       ]
     : [
         [5, "Sterling bond", "Coupon", 3250],
@@ -354,6 +420,25 @@ export function cashActivity(book: CashBook, phase: Phase) {
     balance: (running += record.value),
     status: "Completed",
   });
+  const history = current ? movements() : [];
+  let split = history.length;
+  try {
+    if (phase && current)
+      split = Number(localStorage.getItem("ak.main.transferIndex") ?? 0);
+  } catch {}
+  const append = (m: Movement, i: number) => {
+    const amount = currentDelta(m);
+    posted.push({
+      id: "AK-B" + (i + 1),
+      date: "15 Dec",
+      name: m.kind === "Repay" ? "Credit card" : "Flexi Saver",
+      reference: m.kind === "Repay" ? "Card repayment" : "Internal transfer",
+      amount,
+      balance: (running += amount),
+      status: "Completed",
+    });
+  };
+  history.slice(0, split).forEach(append);
   if (phase && (current || phase === 2)) {
     const amount = current ? -50000 : 50000;
     posted.push({
@@ -366,6 +451,7 @@ export function cashActivity(book: CashBook, phase: Phase) {
       status: phase === 1 ? "In transit" : "Completed",
     });
   }
+  history.slice(split).forEach((m, i) => append(m, i + split));
   return { opening, decOpening, closing: running, posted: posted.reverse() };
 }
 export type Entry = ReturnType<typeof cashActivity>["posted"][number];

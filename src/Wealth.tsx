@@ -1,7 +1,7 @@
 import { CashAccount } from "./CashAccount";
 import { Atlas } from "./Atlas";
 import { Ahead, scenarioSubject } from "./Ahead";
-import { outlook } from "./model";
+import { outlook, movements } from "./model";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ledger, purposes, money, type Phase, type Position } from "./model";
 import { Changes } from "./Changes";
@@ -38,6 +38,14 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
   const cashText = (v: number) => money(v, hidden);
   function next(p: Phase) {
     start.current = paused || !p ? null : performance.now();
+    if (p === 1) {
+      try {
+        localStorage.setItem(
+          "ak.main.transferIndex",
+          String(movements().length),
+        );
+      } catch {}
+    }
     change(p);
   }
   return (
@@ -63,9 +71,11 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
       <div className="info">
         {
           [
-            "Your current account will have " +
-              cashText(100000) +
-              " left. The transfer adds cash to your investment portfolio. It won’t place a trade.",
+            cash < 50000
+              ? "There isn’t enough in this account. Transfer money from Flexi Saver first."
+              : "Your current account will have " +
+                cashText(cash - 50000) +
+                " left. The transfer adds cash to your investment portfolio. It won’t place a trade.",
             "The money has left your current account. We’re counting it once, in transit, until your portfolio confirms receipt.",
             "Your portfolio has received " +
               cashText(50000) +
@@ -86,7 +96,11 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
           </button>
         </>
       ) : (
-        <button className="primary" onClick={() => next(phase ? 2 : 1)}>
+        <button
+          className="primary"
+          disabled={!phase && cash < 50000}
+          onClick={() => next(phase ? 2 : 1)}
+        >
           {phase ? "Simulate receipt" : "Confirm demo transfer"}
         </button>
       )}
@@ -95,7 +109,7 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
 }
 export function Wealth(props: Props) {
   const { phase, open, ask, view, hidden } = props;
-  const { accounts, holdings, cash, transit } = ledger(phase);
+  const { accounts, holdings, cash, transit, savings, card } = ledger(phase);
 
   const groups = purposes(phase);
   const [lens, setLens] = useState<"Holdings" | "Purpose" | "Family Atlas">(
@@ -109,7 +123,7 @@ export function Wealth(props: Props) {
   const selected = groups.find((g) => g.name === view);
   const origin = groups.find((g) => g.name === from);
   const debt = accounts.find((a) => a[0] === "Lending facility")!;
-  const bankingTotal = cash + transit + debt[1];
+  const bankingTotal = cash + savings + transit + debt[1] - card;
   const position = [...accounts, ...holdings].find((a) => a[0] === view);
   const holding = position && holdings.includes(position);
   const move = (
@@ -287,6 +301,7 @@ export function Wealth(props: Props) {
                         </small>
                       </>
                     )}
+                    {row(accounts.find((a) => a[0] === "Credit card")!)}
                     {row(debt)}
                   </>
                 ) : (
@@ -297,6 +312,8 @@ export function Wealth(props: Props) {
                           ![
                             "Current account",
                             "In transit",
+                            "Flexi Saver",
+                            "Credit card",
                             "Lending facility",
                           ].includes(a[0]),
                       )
@@ -317,6 +334,8 @@ export function Wealth(props: Props) {
                           [
                             "Current account",
                             "In transit",
+                            "Flexi Saver",
+                            "Credit card",
                             "Lending facility",
                           ].includes(a[0]),
                         )

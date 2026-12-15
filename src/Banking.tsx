@@ -12,7 +12,7 @@ export function Banking({
   open: (s: string) => void;
   ask: (s: string) => void;
 }) {
-  const { accounts, cash } = ledger(phase);
+  const { accounts, cash, savings, card } = ledger(phase);
   const debt = accounts.find((a) => a[0] === "Lending facility")!;
   const scheduled = outlook(
     phase,
@@ -49,6 +49,31 @@ export function Banking({
           </button>
         ))}
       </div>
+      <button className="row" onClick={() => open("Flexi Saver")}>
+        <span>
+          Flexi Saver<small>Easy access · Sterling</small>
+        </span>
+        <span className="money">
+          {money(savings, hidden)} <b>›</b>
+        </span>
+      </button>
+      <button className="row" onClick={() => open("Credit card")}>
+        <span className="card-row">
+          <i className="metal" aria-hidden="true" />{" "}
+          <span>
+            Credit card
+            <small>
+              {hidden
+                ? "Outstanding"
+                : (stored("frozen", false) ? "Frozen" : "•• 4821") +
+                  " · Outstanding"}
+            </small>
+          </span>
+        </span>
+        <span className="money">
+          {money(-card, hidden)} <b>›</b>
+        </span>
+      </button>
       <h2>Payments</h2>
       <button className="row" onClick={() => open("Upcoming")}>
         <span>

@@ -5,13 +5,13 @@ import { drawTransfer } from "../src/art/transfer.js";
 test("Total includes cash in transit exactly once and excludes borrowing", () => {
   for (const phase of [0, 1, 2]) {
     const l = ledger(phase);
-    assert.equal(l.total, 6248391);
+    assert.equal(l.total, 6269141);
     assert.equal(l.cash, [150000, 100000, 100000][phase]);
     assert.equal(l.transit, phase === 1 ? 50000 : 0);
     assert.equal(l.holdings[3][1], phase === 2 ? 200000 : 150000);
     assert.equal(l.portfolio, phase === 2 ? 4550000 : 4500000);
     assert.equal(money(l.total, true), "£ ••••••");
-    assert.equal(money(l.total, false), "£6,248,391");
+    assert.equal(money(l.total, false), "£6,269,141");
   }
 });
 export function sample(phase, ms, theme = 1) {
@@ -82,16 +82,21 @@ test("Each purpose reconciles through all three transfer phases", () => {
     const groups = purposes(phase);
     assert.deepEqual(
       groups.map((g) => g.value),
-      [950000, 600000, 3828391, 1120000],
+      [975000, 600000, 3828391, 1120000],
     );
     const { accounts, holdings, total } = ledger(phase);
-    const debt = accounts.find((p) => p[0] === "Lending facility")[1];
+    const debt = accounts.filter((p) => p[1] < 0).reduce((n, p) => n + p[1], 0);
     assert.equal(
       groups.reduce((n, g) => n + g.value, debt),
       total,
     );
     for (const [name, value] of [...accounts, ...holdings]) {
-      if (["Investment portfolio", "Lending facility"].includes(name)) continue;
+      if (
+        ["Investment portfolio", "Lending facility", "Credit card"].includes(
+          name,
+        )
+      )
+        continue;
       assert.equal(
         groups
           .flatMap((g) => g.parts)

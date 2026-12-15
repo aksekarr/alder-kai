@@ -1,3 +1,4 @@
+import { Products } from "./Products";
 import { Banking } from "./Banking";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -53,6 +54,8 @@ function App() {
     if (
       [
         "Current account",
+        "Flexi Saver",
+        "Credit card",
         "Lending facility",
         "move",
         "Upcoming",
@@ -205,7 +208,9 @@ function App() {
           {hidden ? "A private note from Eleanor" : quotes[phase]}
         </button>
       </article>
-      {banking && view === "overview" ? (
+      {banking && (view === "Flexi Saver" || view === "Credit card") ? (
+        <Products key={view} {...{ view, phase, hidden, ask, open }} />
+      ) : banking && view === "overview" ? (
         <Banking {...{ phase, hidden, open, ask }} />
       ) : (
         finance && (

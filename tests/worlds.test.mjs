@@ -9,7 +9,7 @@ test("Area equals the gross asset fraction in every phase. Privacy removes propo
     const chart = layout(values, false);
     const totalArea = chart.reduce((s, w) => s + w.radius ** 2, 0);
     chart.forEach((w, i) =>
-      assert(Math.abs(w.radius ** 2 / totalArea - values[i] / 6498391) < 1e-10),
+      assert(Math.abs(w.radius ** 2 / totalArea - values[i] / 6523391) < 1e-10),
     );
     const privateChart = layout(values, true);
     assert(privateChart.every((w) => w.radius === 36 && w.share === null));

@@ -1,5 +1,5 @@
 import { stored, save } from "./storage";
-import { defaultSchedule } from "./model";
+import { defaultSchedule, movements } from "./model";
 import { useState } from "react";
 import { money, outlook, type Phase } from "./model";
 
@@ -18,7 +18,13 @@ function Horizon({
   select: (s: string) => void;
 }) {
   const y = (value: number) =>
-    112 - value / Math.max(2800, -plan.low.balance / 38);
+    112 -
+    value /
+      Math.max(
+        2800,
+        -plan.low.balance / 38,
+        ...plan.events.map((e) => e.balance / 96),
+      );
   const points = [
     { day: 0, balance: plan.opening, key: "Today" },
     ...plan.events,
@@ -141,7 +147,9 @@ export function Ahead({
   const [active, select] = useState("Capital call");
   const schedule = stored("schedule", defaultSchedule);
   const plan = outlook(phase, early, schedule);
-  const custom = JSON.stringify(schedule) !== JSON.stringify(defaultSchedule);
+  const custom =
+    plan.opening !== (phase ? 100000 : 150000) ||
+    JSON.stringify(schedule) !== JSON.stringify(defaultSchedule);
   const { opening, events, closing, low, gapDays } = plan;
   const current = events.find((e) => e.key === active)!;
   if (hidden)
@@ -229,15 +237,17 @@ export function Ahead({
       <details>
         <summary>What’s included?</summary>
         <small>
-          15 Dec 2026 to 15 Mar 2027. Only the entries shown are modelled.
-          Payments are counted before same-day receipts. The capital call is a
-          request to pay into a fund. We assume the bond proceeds reach this
-          account on 28 January. Both dates could change.
+          15 Dec 2026 to 15 Mar 2027. Only the entries shown are modelled. Any
+          outstanding card balance is assumed paid on 29 December. Payments are
+          counted before same-day receipts. The capital call is a request to pay
+          into a fund. We assume the bond proceeds reach this account on 28
+          January. Both dates could change.
         </small>
         <p>
           {phase ? "The £50,000 transfer has already left this account. " : ""}
-          Portfolio cash, trust and company assets, and borrowing are excluded.
-          A negative figure shows an unfunded amount. No overdraft is assumed.
+          Flexi Saver, portfolio cash, trust and company assets, and borrowing
+          are excluded. A negative figure shows an unfunded amount. No overdraft
+          is assumed.
         </p>
       </details>
     </div>
@@ -246,7 +256,10 @@ export function Ahead({
 export function scenarioSubject(phase: Phase, early: boolean) {
   const schedule = stored("schedule", defaultSchedule);
   const plan = outlook(phase, early, schedule);
-  if (JSON.stringify(schedule) === JSON.stringify(defaultSchedule))
+  if (
+    !movements().length &&
+    JSON.stringify(schedule) === JSON.stringify(defaultSchedule)
+  )
     return plan.topic;
   const text = JSON.stringify(plan);
   let id = 1;
@@ -302,8 +315,9 @@ export function ScenarioNote({ topic }: { topic: string }) {
           : "This assumes the call stays on 4 Feb."}
       </p>
       <small>
-        Includes £25,000 school fees on 6 Jan and £18,000 property costs on 3
-        Mar. Projected 15 Mar balance {gbp(p.closing)}.
+        Assumes full card repayment on 29 Dec. Includes £25,000 school fees on 6
+        Jan and £18,000 property costs on 3 Mar. Projected 15 Mar balance{" "}
+        {gbp(p.closing)}.
       </small>
     </div>
   );

@@ -95,7 +95,7 @@ test("Purpose details show the pending amount once and respect privacy", () => {
     renderToStaticMarkup(
       React.createElement(Wealth, { view: "Security", phase: 1, hidden }),
     );
-  assert.match(render(false), /950,000/);
+  assert.match(render(false), /975,000/);
   assert.equal(render(false).split("£50,000").length, 2);
   assert.match(render(false), /Discuss with Eleanor/);
   assert.doesNotMatch(render(true), /£[0-9]/);
@@ -140,7 +140,7 @@ test("Outlook keeps the simulated date and opening balance in Private Office", (
         topic: "Capital call · 21 Jan",
       }),
     );
-  assert.match(render(false), /60,000/);
+  assert.match(render(false), /64,250/);
   assert.match(render(false), /4 Feb/);
   assert.doesNotMatch(render(true), /£|21 Jan|Capital call/);
   const Wealth = component("Wealth");
@@ -199,7 +199,7 @@ test("Wealth includes cash in transit until portfolio receipt", () => {
     const html = renderToStaticMarkup(
       React.createElement(Wealth, { phase, view: "overview", hidden: false }),
     );
-    assert.ok(html.includes(phase === 2 ? "−£150,000" : "−£100,000"));
+    assert.ok(html.includes(phase === 2 ? "−£129,250" : "−£79,250"));
     assert.ok(html.includes(phase === 2 ? "£4,550,000" : "£4,500,000"));
     assert.equal(html.includes("In transit"), phase === 1);
   }
@@ -212,4 +212,18 @@ test("Wealth includes cash in transit until portfolio receipt", () => {
   );
   assert.match(statements, /Banking/);
   assert.match(statements, /Download statement/);
+});
+test("Card and saver details honour privacy", () => {
+  const Products = component("Products");
+  const render = (view, hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Products, { view, hidden, phase: 0 }),
+    );
+  assert.match(render("Flexi Saver", false), /812.50/);
+  assert.match(render("Credit card", false), /25,750/);
+  for (const view of ["Credit card", "Flexi Saver"])
+    assert.doesNotMatch(
+      render(view, true),
+      /4821|£|Alexander|Freeze card|Withdraw/,
+    );
 });

@@ -60,12 +60,12 @@ test("Scheduling changes projections and leaves actual balances untouched", () =
     reference: "",
   };
   const next = outlook(0, false, [...defaultSchedule, payment]);
-  assert.equal(next.low.balance, 57000);
+  assert.equal(next.low.balance, 52750);
   assert.equal(next.opening, 150000);
-  assert.equal(outlook(0, false).closing, 62000);
+  assert.equal(outlook(0, false).closing, 57750);
   assert.equal(
     outlook(0, true, [...defaultSchedule, payment]).low.balance,
-    -65000,
+    -69250,
   );
-  assert.equal(outlook(0, false, []).closing, 105000);
+  assert.equal(outlook(0, false, []).closing, 100750);
 });

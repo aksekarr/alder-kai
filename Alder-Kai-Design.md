@@ -23,7 +23,7 @@ Existing comparators include Coutts mobile messaging, J.P. Morgan external accou
 
 ### Current demonstration
 
-Alexander Ashford, 15 December 2026. Eleanor Shaw is his private banker. Investment prices, trust and company interests reflect the 14 December close. Cash and borrowing use current demo balances. The trust and company figures are attributed interests. They do not imply the client can withdraw that money. The £250,000 liability is deducted once.
+Alexander Ashford, 15 December 2026. Eleanor Shaw is his private banker. Investment prices, trust and company interests reflect the 14 December close. Cash and borrowing use current demo balances. The trust and company figures are attributed interests. They do not imply the client can withdraw that money. The £250,000 facility and £4,250 card balance are each deducted once. Unused credit is excluded.
 
 The source of truth is `src/model.ts`. The original approved reference is the Light prototype. The React baseline is commit `3232496`. Check the actual React build on a phone before changing its styling. Comparing drawing commands alone cannot tell us whether the pace or layout feels right.
 
@@ -42,20 +42,20 @@ These are editable design assumptions for a future build. Alexander and Eleanor 
 
 | Purpose | Underlying amounts before transfer | Total |
 |---|---|---:|
-| Security | Current £150,000 + portfolio cash £150,000 + fixed income £650,000 | £950,000 |
+| Security | Current £150,000 + Flexi Saver £25,000 + portfolio cash £150,000 + fixed income £650,000 | £975,000 |
 | Lifestyle | Remaining fixed income | £600,000 |
 | Growth | Global equities £2,700,000 + alternatives £400,000 + Rowan Holdings £728,391 | £3,828,391 |
 | Legacy | Attributed Ashford Family Trust interest | £1,120,000 |
-| Gross assets | | £6,498,391 |
-| Borrowing | Lending facility | −£250,000 |
-| Net wealth | | £6,248,391 |
+| Gross assets | | £6,523,391 |
+| Borrowing | Lending facility and credit card | −£254,250 |
+| Net wealth | | £6,269,141 |
 
 The £1.25m fixed income position serves two purposes. Allocate at the underlying position level, never add a portfolio subtotal and its holdings together. A purpose is distinct from ownership, liquidity and authority to act.
 
 **Acceptance checks**
 
-1. Accounts and Purpose reconcile to £6,248,391 before, during and after transfer. A change of custody alone never changes purpose.
-2. Security shows £100,000 current, £50,000 in transit, £150,000 portfolio cash and £650,000 fixed income while pending. On receipt, portfolio cash becomes £200,000 and transit disappears. Security remains £950,000.
+1. Accounts and Purpose reconcile to £6,269,141 before, during and after transfer. A change of custody alone never changes purpose.
+2. Security shows £100,000 current, £50,000 in transit, £25,000 in savings, £150,000 portfolio cash and £650,000 fixed income while pending. On receipt, portfolio cash becomes £200,000 and transit disappears. Security remains £975,000.
 3. Selecting a purpose reveals its components, valuation dates and any allocation split. Show unavailable data as unavailable. Keep the last known value dated if one exists.
 4. Masking hides totals, component values and amounts in explanatory text. Pausing leaves the same information accessible. No added content on Home.
 5. The same subject reaches Eleanor from either view. Test the flow on a narrow screen and with larger text.
