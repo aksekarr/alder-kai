@@ -227,3 +227,21 @@ test("Card and saver details honour privacy", () => {
       /4821|£|Alexander|Freeze card|Withdraw/,
     );
 });
+test("Card is operable while paused and hidden completely in privacy mode", () => {
+  const Products = component("Products");
+  const render = (hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Products, {
+        view: "Credit card",
+        phase: 0,
+        paused: true,
+        hidden,
+      }),
+    );
+  assert.match(render(false), /aria-label="Turn card over"/);
+  assert.match(render(false), /class="engraved-name"/);
+  assert.doesNotMatch(
+    render(true),
+    /card-object|Turn card over|4821|Alexander/,
+  );
+});

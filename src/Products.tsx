@@ -1,3 +1,4 @@
+import { MetalCard } from "./MetalCard";
 import { useState } from "react";
 import {
   balances,
@@ -14,13 +15,23 @@ import {
 import { save, useStored } from "./storage";
 const gbp = (v: number) => money(v, false);
 type Props = {
+  theme?: number;
+  paused?: boolean;
   view: string;
   phase: Phase;
   hidden: boolean;
   ask: (s: string) => void;
   open: (s: string) => void;
 };
-export function Products({ view, phase, hidden, ask, open }: Props) {
+export function Products({
+  view,
+  phase,
+  hidden,
+  ask,
+  open,
+  theme,
+  paused,
+}: Props) {
   const [frozen, freeze] = useStored("frozen", false);
   const [online, allow] = useStored("onlineCard", true);
   const [contactless, tap] = useStored("contactless", true);
@@ -142,16 +153,7 @@ export function Products({ view, phase, hidden, ask, open }: Props) {
         <>
           {credit ? (
             <>
-              <div className={"metal plastic" + (frozen ? " frozen" : "")}>
-                <div className="line">
-                  <i aria-hidden="true" />
-                  Alder Kai
-                </div>
-                <div className="chip" aria-hidden="true" />
-                <div className="line">
-                  <span>Alexander Ashford</span>•••• 4821
-                </div>
-              </div>
+              <MetalCard {...{ theme, paused, online, contactless, frozen }} />
               <div className="line bookends">
                 <div>
                   <small>Outstanding</small>

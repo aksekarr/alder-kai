@@ -209,7 +209,10 @@ function App() {
         </button>
       </article>
       {banking && (view === "Flexi Saver" || view === "Credit card") ? (
-        <Products key={view} {...{ view, phase, hidden, ask, open }} />
+        <Products
+          key={view}
+          {...{ view, phase, hidden, ask, open, theme, paused }}
+        />
       ) : banking && view === "overview" ? (
         <Banking {...{ phase, hidden, open, ask }} />
       ) : (

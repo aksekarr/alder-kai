@@ -1402,70 +1402,12 @@ nav button:last-child {
   aspect-ratio: 1.59;
   place-items: center;
 }
-.metal i,
 .card-row i:before {
   content: "";
   display: block;
   width: 54%;
   aspect-ratio: 1.5;
   background: url(./marks/AK.svg) no-repeat center/contain;
-}
-.plastic {
-  width: 90%;
-  max-width: 340px;
-  margin: 15px auto 24px;
-  border-radius: 17px;
-  padding: 5%;
-  color: #09182a;
-  position: relative;
-  overflow: hidden;
-  place-items: stretch;
-  align-content: space-between;
-  font-size: 14px;
-  transition: filter 0.4s;
-}
-.plastic:before {
-  content: "";
-  position: absolute;
-  inset: -10% -35% -33% 29%;
-  background: repeating-radial-gradient(
-    ellipse at center,
-    transparent 0 4px,
-    #17264055 4.4px,
-    transparent 5.2px
-  );
-  transform: rotate(-34deg) scaleY(0.55);
-  mask-image: linear-gradient(90deg, transparent, #000);
-  pointer-events: none;
-}
-.plastic i {
-  width: 17%;
-}
-.plastic .line:first-child {
-  font: 23px News;
-}
-.plastic .line:last-child {
-  font-size: 13px;
-  letter-spacing: 0.03em;
-}
-.chip {
-  width: 14%;
-  aspect-ratio: 1.28;
-  border: 1px solid #38486188;
-  border-radius: 6px;
-  background:
-    linear-gradient(
-      90deg,
-      transparent 30%,
-      #46566e 31%,
-      transparent 34% 65%,
-      #46566e 66%,
-      transparent 68%
-    ),
-    repeating-linear-gradient(0deg, #bcc3ca 0 6px, #637281 7px);
-}
-.frozen {
-  filter: grayscale(1) brightness(0.6);
 }
 .product h1 {
   font-size: 28px;
@@ -1498,4 +1440,187 @@ nav button:last-child {
 }
 #personal .row {
   padding-block: 11px;
+}
+.card-stage {
+  width: 92%;
+  max-width: 354px;
+  margin: 18px auto 17px;
+  text-align: center;
+}
+.card-object {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 360/227;
+  perspective: 900px;
+  touch-action: pan-y;
+  cursor: pointer;
+  container-type: inline-size;
+  border-radius: 5%/8%;
+  -webkit-tap-highlight-color: transparent;
+}
+.card-tilt,
+.card-turn,
+.face {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+}
+.card-tilt {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.42s cubic-bezier(0.2, 0.72, 0.26, 1);
+}
+.card-object:hover .card-tilt,
+.card-object:active .card-tilt {
+  transition-duration: 0.16s;
+}
+.card-turn {
+  transition: transform 0.78s cubic-bezier(0.45, 0.02, 0.15, 1);
+}
+.reversed .card-turn {
+  transform: rotateY(180deg);
+}
+.face {
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(1px);
+  color: #0b1a29;
+  background: linear-gradient(
+    115deg,
+    #a1b7ce,
+    #d2e1f0 22%,
+    #92acc9 55%,
+    #6885a4 80%,
+    #9bb5cf
+  );
+  box-shadow:
+    inset 0 1px 1px #fff,
+    inset 0 -1px 1px #24425a,
+    0 2px 0 #748599,
+    0 14px 22px -9px #000b;
+  transition: filter 0.45s;
+}
+.face:after,
+.face:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.face:before {
+  inset: -100%;
+  transform: translate(
+    calc((var(--light, 28%) - 50%) / 3),
+    calc((var(--rise, 10%) - 50%) / 3)
+  );
+  transition: transform 0.28s ease-out;
+  background: radial-gradient(
+    ellipse 18% 38.333% at center,
+    #ffffff8c,
+    transparent 95%
+  );
+}
+.face:after {
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    #effaff70 49%,
+    transparent 63%
+  );
+  background-size: 215% 100%;
+  background-position: var(--light, 69%) 50%;
+  box-shadow: inset 0 0 0 1px #f2ffff70;
+  mix-blend-mode: soft-light;
+  transition: background-position 0.38s ease-out;
+}
+.face canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stamped,
+.reverse-brand {
+  position: absolute;
+  top: 12%;
+  left: 7.3%;
+  width: 15.6%;
+  aspect-ratio: 1.5;
+  background: url(./marks/AK.svg) no-repeat center/contain;
+  filter: drop-shadow(0 0.8px 0.15px #fff9);
+}
+.contact-chip {
+  position: absolute;
+  left: 8%;
+  width: 13.3%;
+  top: 43%;
+  border-radius: 19%;
+  background: linear-gradient(
+    132deg,
+    #858e99,
+    #fff9ed 32%,
+    #c1c1bc 52%,
+    #838d98 83%,
+    #dbdedd
+  );
+  box-shadow:
+    0 1px 1px #fffd,
+    inset 0 0 0 0.9px #373d46ab;
+  stroke: #38414dbb;
+  stroke-width: 0.86;
+}
+.engraved-name,
+.card-state {
+  position: absolute;
+  bottom: 12%;
+  left: 7.7%;
+  font: 500 2.93cqw Albert;
+  text-transform: uppercase;
+  letter-spacing: 0.19em;
+  text-shadow: 0 0.5px 0.5px #fffb;
+}
+.reverse-face {
+  transform: rotateY(180deg) translateZ(1px);
+  background: linear-gradient(126deg, #a7bdce, #8299b1 58%, #acc4dd);
+}
+.magstripe {
+  position: absolute;
+  top: 10%;
+  left: 0;
+  width: 100%;
+  height: 22%;
+  background: linear-gradient(110deg, #101924, #2c3843, #0a1726);
+}
+.reverse-brand {
+  width: 32%;
+  top: 45%;
+  aspect-ratio: 4.75;
+  background-image: url(./marks/Alder-Kai-Compact.svg);
+}
+.ending {
+  position: absolute;
+  right: 8%;
+  top: 46%;
+  letter-spacing: 0.08em;
+  font-size: 4.4cqw;
+}
+.card-state {
+  left: auto;
+  right: 8%;
+}
+.card-caption {
+  font-size: 13px;
+  color: #c5c6d2;
+  margin-top: 14px;
+  line-height: 1.5;
+}
+.iced .face {
+  filter: grayscale(1) brightness(0.74);
+}
+.card-object * {
+  pointer-events: none;
 }
