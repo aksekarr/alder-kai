@@ -31,7 +31,7 @@ export function Banking({
   open: (s: string) => void;
   ask: (s: string) => void;
 }) {
-  const { accounts, cash, savings, card } = ledger(phase);
+  const { accounts, cash, foreignCash, savings, card } = ledger(phase);
   const debt = accounts.find((a) => a[0] === "Lending facility")!;
   const scheduled = outlook(
     phase,
@@ -113,6 +113,19 @@ export function Banking({
           <span>Card</span>
         </button>
       </div>
+      <button className="row" onClick={() => open("Currency accounts")}>
+        <span>
+          Currency accounts<small>EUR · USD</small>
+        </span>
+        <span className="money">
+          {foreignCash || hidden ? (
+            money(foreignCash, hidden)
+          ) : (
+            <em className="fx-link">Exchange</em>
+          )}{" "}
+          <b>›</b>
+        </span>
+      </button>
       <button className="row" onClick={() => open(debt[0])}>
         <span>
           {debt[0]}

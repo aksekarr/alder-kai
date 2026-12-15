@@ -1695,3 +1695,52 @@ nav button:last-child {
 .payments #stream {
   height: 120px;
 }
+.fx-link {
+  font: 14px Albert;
+  color: var(--a);
+}
+.fx-list {
+  margin: 22px 0 12px;
+  border-top: 1px solid #fff2;
+}
+.fx .row .money {
+  text-align: right;
+}
+.fx .row .money small {
+  padding-right: 16px;
+}
+.fx .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.fx .line {
+  margin-block: 12px;
+}
+.fx .statement {
+  margin: 16px 0;
+  padding-block: 5px 14px;
+}
+.fx-pair {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 26px News;
+  margin: 22px 0 10px;
+}
+.fx-pair svg {
+  width: 50%;
+  color: var(--a);
+}
+.fx-caption {
+  text-align: center;
+  color: var(--a);
+  font-size: 14px;
+}
+.fx button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.fx .pay label {
+  margin-bottom: 0;
+}

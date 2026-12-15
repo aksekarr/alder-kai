@@ -304,3 +304,11 @@ test("Banking shortcuts start on the requested payment screen", () => {
     assert.match(html, /Banking/);
   }
 });
+test("Currency accounts mask balances and exchange actions", () => {
+  const Currencies = component("Currencies");
+  const render = (hidden) =>
+    renderToStaticMarkup(React.createElement(Currencies, { phase: 0, hidden }));
+  assert.match(render(false), /Exchange money/);
+  assert.match(render(false), /€1.15/);
+  assert.doesNotMatch(render(true), /Exchange money|EUR|USD|£|€/);
+});

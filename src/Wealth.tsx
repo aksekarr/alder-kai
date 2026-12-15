@@ -109,7 +109,8 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
 }
 export function Wealth(props: Props) {
   const { phase, open, ask, view, hidden } = props;
-  const { accounts, holdings, cash, transit, savings, card } = ledger(phase);
+  const { accounts, holdings, cash, foreignCash, transit, savings, card } =
+    ledger(phase);
 
   const groups = purposes(phase);
   const [lens, setLens] = useState<"Holdings" | "Purpose" | "Family Atlas">(
@@ -123,7 +124,7 @@ export function Wealth(props: Props) {
   const selected = groups.find((g) => g.name === view);
   const origin = groups.find((g) => g.name === from);
   const debt = accounts.find((a) => a[0] === "Lending facility")!;
-  const bankingTotal = cash + savings + transit + debt[1] - card;
+  const bankingTotal = cash + foreignCash + savings + transit + debt[1] - card;
   const position = [...accounts, ...holdings].find((a) => a[0] === view);
   const holding = position && holdings.includes(position);
   const move = (
@@ -313,6 +314,7 @@ export function Wealth(props: Props) {
                             "Current account",
                             "In transit",
                             "Flexi Saver",
+                            "Currency accounts",
                             "Credit card",
                             "Lending facility",
                           ].includes(a[0]),
@@ -335,6 +337,7 @@ export function Wealth(props: Props) {
                             "Current account",
                             "In transit",
                             "Flexi Saver",
+                            "Currency accounts",
                             "Credit card",
                             "Lending facility",
                           ].includes(a[0]),

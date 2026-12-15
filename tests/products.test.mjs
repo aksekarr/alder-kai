@@ -63,3 +63,58 @@ test("Paying the card early reduces both current cash and the forecast repayment
     else delete globalThis.localStorage;
   }
 });
+test("Currency exchanges reconcile statement, forecast, wealth and reverse limits", async () => {
+  const { foreign, attribution, family } = await import("../src/model.ts");
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const log = [];
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => (key.endsWith("movements") ? JSON.stringify(log) : "0"),
+    },
+  });
+  try {
+    for (const phase of [0, 1, 2]) {
+      const start = ledger(phase);
+      const reserve = purposes(phase)[0].value;
+      for (const currency of ["EUR", "USD"]) {
+        const buy = { kind: "Exchange", amount: 10001, currency, buy: true };
+        const sell = { ...buy, buy: false };
+        assert.equal(canMove(phase, log, sell), false);
+        assert.equal(
+          canMove(phase, log, { ...buy, amount: start.cash + 1 }),
+          false,
+        );
+        assert.ok(canMove(phase, log, buy));
+        log.push(buy);
+        const after = ledger(phase);
+        assert.equal(after.total, start.total);
+        assert.equal(after.foreignCash, 10001);
+        assert.equal(after.cash, start.cash - 10001);
+        assert.equal(after.savings, start.savings);
+        assert.equal(after.currencies[currency], 10001);
+        assert.equal(outlook(phase, false).opening, after.cash);
+        assert.equal(purposes(phase)[0].value, reserve);
+        assert.equal(
+          family(phase).reduce((total, item) => total + item.value, 0),
+          start.total,
+        );
+        assert.equal(attribution(1, phase).delta, -1609);
+        assert.equal(statement("Current account", phase, true).end, after.cash);
+        assert.ok(
+          cashActivity("Current account", phase).posted[0].reference.includes(
+            foreign(currency, 10001),
+          ),
+        );
+        assert.equal(canMove(phase, log, { ...sell, amount: 10002 }), false);
+        assert.ok(canMove(phase, log, sell));
+        log.push(sell);
+        assert.deepEqual(ledger(phase), start);
+        assert.equal(statement("Current account", phase, true).end, start.cash);
+      }
+    }
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "localStorage", prior);
+    else delete globalThis.localStorage;
+  }
+});

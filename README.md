@@ -40,3 +40,7 @@ Map uses the area of each particle world to show its share of gross assets. Sele
 Banking → Pay someone opens a synthetic sterling payment from the current account. Use fictional names and references only. The demo assigns payee identifiers locally. Immediate payments update account activity, statements, wealth attribution and the forecast. Payment history opens receipts linked to Eleanor’s conversation threads.
 
 Choose a future date or a fixed weekly or monthly standing order within 16 December 2026 to 15 March 2027. Upcoming payments lets you skip a date or cancel an order. The simulated date stays at 15 December, so scheduled payments affect only the forecast.
+
+## Currency accounts
+
+Open Banking → Currency accounts or Transfer → Currency accounts. The euro and US dollar accounts start empty. Choose an account and enter a whole sterling amount to exchange from the current account. Reverse direction to sell the equivalent back. Fixed illustrative rates of €1.15 and US$1.25 per pound apply with no fee. Exchange history and current account entries share a receipt ID. Only sterling current account cash funds the 90-day forecast.

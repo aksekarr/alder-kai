@@ -356,6 +356,11 @@ export function Payments({
               {row("Flexi Saver", "Deposit or withdraw", () =>
                 open("Flexi Saver"),
               )}
+              {row(
+                "Currency accounts",
+                "Exchange sterling, euros or US dollars",
+                () => open("Currency accounts"),
+              )}
               {row("Credit card", "Make a repayment", () =>
                 open("Credit account"),
               )}

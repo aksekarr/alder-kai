@@ -40,9 +40,10 @@ export function Products({
     debit ? "debitContactless" : "contactless",
     true,
   );
-  const [kind, choose] = useState<Exclude<Movement["kind"], "Pay"> | null>(
-    null,
-  );
+  const [kind, choose] = useState<Exclude<
+    Movement["kind"],
+    "Pay" | "Exchange"
+  > | null>(null);
   const [input, enter] = useState("");
   const [review, check] = useState(false);
   const [notice, say] = useState("");
@@ -312,7 +313,9 @@ export function Products({
                 .reverse()
                 .filter(
                   ({ m }) =>
-                    m.kind !== "Pay" && credit === (m.kind === "Repay"),
+                    m.kind !== "Exchange" &&
+                    m.kind !== "Pay" &&
+                    credit === (m.kind === "Repay"),
                 )
                 .map(({ m, i }) => (
                   <div className="row" key={i}>

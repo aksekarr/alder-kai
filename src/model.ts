@@ -16,7 +16,31 @@ export const money = (n: number, hidden: boolean) =>
     ? "£ ••••••"
     : (n < 0 ? "−" : "") + "£" + Math.abs(n).toLocaleString("en-GB");
 export type Payee = { name: string; ending: string };
+// Fixed demo rates in foreign minor units per pound. The ledger keeps
+// whole sterling equivalents so reversing an exchange restores every penny.
+export const fxRates = { EUR: 115, USD: 125 } as const;
+export type Currency = keyof typeof fxRates;
+export type Exchange = {
+  kind: "Exchange";
+  currency: Currency;
+  amount: number;
+  buy: boolean;
+};
+export function foreign(code: Currency, gbp: number) {
+  return ((gbp * fxRates[code]) / 100).toLocaleString("en-GB", {
+    style: "currency",
+    currency: code,
+  });
+}
+export function currencyBalances(moves = movements()) {
+  const result = { EUR: 0, USD: 0 };
+  for (const m of moves)
+    if (m.kind === "Exchange")
+      result[m.currency] += m.buy ? m.amount : -m.amount;
+  return result;
+}
 export type Movement =
+  | Exchange
   | { kind: "Save" | "Withdraw" | "Repay"; amount: number }
   | { kind: "Pay"; amount: number; payee: Payee; reference: string };
 export const cardLimit = 30000;
@@ -34,7 +58,9 @@ export function movements(): Movement[] {
   }
 }
 export function currentDelta(m: Movement) {
-  return m.kind === "Withdraw" ? m.amount : -m.amount;
+  return m.kind === "Withdraw" || (m.kind === "Exchange" && !m.buy)
+    ? m.amount
+    : -m.amount;
 }
 export function balances(phase: Phase, moves = movements()) {
   let cash = phase ? 100000 : 150000,
@@ -43,7 +69,8 @@ export function balances(phase: Phase, moves = movements()) {
   for (const m of moves) {
     cash += currentDelta(m);
     if (m.kind === "Repay") card -= m.amount;
-    else if (m.kind !== "Pay") savings -= currentDelta(m);
+    else if (m.kind === "Save" || m.kind === "Withdraw")
+      savings -= currentDelta(m);
   }
   return { cash, savings, card, availableCredit: cardLimit - card };
 }
@@ -51,12 +78,17 @@ export function canMove(phase: Phase, moves: Movement[], m: Movement) {
   const b = balances(phase, [...moves, m]);
   return (
     Number.isSafeInteger(m.amount) &&
+    (m.kind !== "Exchange" ||
+      m.buy ||
+      currencyBalances(moves)[m.currency] >= m.amount) &&
     m.amount > 0 &&
     Math.min(b.cash, b.savings, b.card) >= 0
   );
 }
 export const ledger = (phase: Phase, moves = movements()) => {
   const { cash, savings, card, availableCredit } = balances(phase, moves);
+  const currencies = currencyBalances(moves);
+  const foreignCash = currencies.EUR + currencies.USD;
   const transit = phase === 1 ? 50000 : 0,
     received = phase === 2 ? 50000 : 0;
   const holdings: Position[] = [
@@ -132,6 +164,13 @@ export const ledger = (phase: Phase, moves = movements()) => {
       "Your outstanding borrowing is deducted once from total wealth.",
     ],
   ];
+  if (foreignCash)
+    accounts.push([
+      "Currency accounts",
+      foreignCash,
+      "Sterling equivalent",
+      "Euro and US dollar balances at fixed demo rates.",
+    ]);
   if (transit)
     accounts.splice(1, 0, [
       "In transit",
@@ -141,6 +180,8 @@ export const ledger = (phase: Phase, moves = movements()) => {
     ]);
   return {
     cash,
+    foreignCash,
+    currencies,
     savings,
     card,
     availableCredit,
@@ -190,6 +231,7 @@ export function purposes(phase: Phase) {
       [
         position("Current account"),
         position("Flexi Saver"),
+        ...accounts.filter((a) => a[0] === "Currency accounts"),
         ...(phase === 1 ? [position("In transit")] : []),
         position("Portfolio cash"),
         portion(reserve),
@@ -370,7 +412,7 @@ export function family(phase: Phase) {
       role: "Account holder",
       value: own.reduce((n, a) => n + a[1], 0),
       explanation:
-        "Your current account, savings and portfolio, less card debt and borrowing. Any cash in transit is included once.",
+        "Your current account, currency accounts, savings and portfolio, less card debt and borrowing. Any cash in transit is included once.",
       viewer: "Maya Ashford",
       relationship: "Partner",
       scope: "Portfolio total",
@@ -468,17 +510,21 @@ export function cashActivity(book: CashBook, phase: Phase) {
       id: "AK-B" + (i + 1),
       date: "15 Dec",
       name:
-        m.kind === "Pay"
-          ? m.payee.name
-          : m.kind === "Repay"
-            ? "Credit card"
-            : "Flexi Saver",
+        m.kind === "Exchange"
+          ? m.currency + " account"
+          : m.kind === "Pay"
+            ? m.payee.name
+            : m.kind === "Repay"
+              ? "Credit card"
+              : "Flexi Saver",
       reference:
-        m.kind === "Pay"
-          ? m.reference || "Payment"
-          : m.kind === "Repay"
-            ? "Card repayment"
-            : "Internal transfer",
+        m.kind === "Exchange"
+          ? "Exchange · " + foreign(m.currency, m.amount)
+          : m.kind === "Pay"
+            ? m.reference || "Payment"
+            : m.kind === "Repay"
+              ? "Card repayment"
+              : "Internal transfer",
       amount,
       balance: (running += amount),
       status: "Completed",

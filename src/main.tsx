@@ -1,4 +1,5 @@
 import { Payments } from "./Payments";
+import { Currencies } from "./Currencies";
 import { Products } from "./Products";
 import { Banking, paymentRoutes } from "./Banking";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -59,6 +60,7 @@ function App() {
       [
         "Current account",
         "Flexi Saver",
+        "Currency accounts",
         "Credit card",
         "Debit card",
         "Credit account",
@@ -216,7 +218,9 @@ function App() {
           {hidden ? "A private note from Eleanor" : quotes[phase]}
         </button>
       </article>
-      {banking && paymentView ? (
+      {banking && view === "Currency accounts" ? (
+        <Currencies {...{ phase, hidden, open, ask }} />
+      ) : banking && paymentView ? (
         <Payments
           key={view}
           {...{ phase, hidden, theme, paused, open, ask }}
