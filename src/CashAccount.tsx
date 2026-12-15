@@ -111,14 +111,22 @@ function Statements({ book, phase }: { book: CashBook; phase: Phase }) {
   );
 }
 type Props = {
+  initialPage?: string;
   book: CashBook;
   phase: Phase;
   hidden: boolean;
   ask: (topic: string) => void;
   open: (name: string) => void;
 };
-export function CashAccount({ book, phase, hidden, ask, open }: Props) {
-  const [page, setPage] = useState("Activity");
+export function CashAccount({
+  book,
+  phase,
+  hidden,
+  ask,
+  open,
+  initialPage = "Activity",
+}: Props) {
+  const [page, setPage] = useState(initialPage);
   const [filter, setFilter] = useState("All");
   const [query, search] = useState("");
   const [id, select] = useState("");

@@ -9,6 +9,7 @@ import { PurposeMap } from "./PurposeMap";
 import { useStored } from "./storage";
 import { drawTransfer } from "./art/transfer";
 type Props = {
+  banking?: boolean;
   phase: Phase;
   change: (n: Phase) => void;
   theme: number;
@@ -94,10 +95,11 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
 }
 export function Wealth(props: Props) {
   const { phase, open, ask, view, hidden } = props;
-  const { accounts, holdings } = ledger(phase);
+  const { accounts, holdings, cash, transit } = ledger(phase);
+
   const groups = purposes(phase);
-  const [lens, setLens] = useState<"Accounts" | "Purpose" | "Family Atlas">(
-    "Accounts",
+  const [lens, setLens] = useState<"Holdings" | "Purpose" | "Family Atlas">(
+    "Holdings",
   );
   const [early, setEarly] = useState(false);
   const [period, setPeriod] = useState(0);
@@ -107,6 +109,7 @@ export function Wealth(props: Props) {
   const selected = groups.find((g) => g.name === view);
   const origin = groups.find((g) => g.name === from);
   const debt = accounts.find((a) => a[0] === "Lending facility")!;
+  const bankingTotal = cash + transit + debt[1];
   const position = [...accounts, ...holdings].find((a) => a[0] === view);
   const holding = position && holdings.includes(position);
   const move = (
@@ -138,15 +141,18 @@ export function Wealth(props: Props) {
       </span>
     </button>
   );
-  const back =
-    origin?.name ??
-    (holding
-      ? "Investment portfolio"
-      : lens === "Purpose"
-        ? "Purpose"
-        : "Wealth");
+  const back = props.banking
+    ? "Banking"
+    : (origin?.name ??
+      (holding
+        ? "Investment portfolio"
+        : lens === "Purpose"
+          ? "Purpose"
+          : "Wealth"));
 
-  const cashBook = view === "Current account" || view === "Portfolio cash";
+  const shortcut = ["Details", "Statements", "Upcoming"].includes(view);
+  const cashBook =
+    shortcut || view === "Current account" || view === "Portfolio cash";
   const atlas = lens === "Family Atlas";
   const byPurpose = lens === "Purpose";
   const overviewTopic = byPurpose ? "Wealth by purpose" : "Total wealth";
@@ -180,7 +186,7 @@ export function Wealth(props: Props) {
       {view === "overview" ? (
         <>
           <div className="lenses" role="group" aria-label="Group wealth by">
-            {(["Accounts", "Purpose", "Family Atlas"] as const).map((l) => (
+            {(["Holdings", "Purpose", "Family Atlas"] as const).map((l) => (
               <button
                 key={l}
                 aria-pressed={lens === l}
@@ -285,8 +291,37 @@ export function Wealth(props: Props) {
                   </>
                 ) : (
                   <>
-                    {move}
-                    {accounts.map(row)}
+                    {accounts
+                      .filter(
+                        (a) =>
+                          ![
+                            "Current account",
+                            "In transit",
+                            "Lending facility",
+                          ].includes(a[0]),
+                      )
+                      .map(row)}
+                    <details className="bank-net">
+                      <summary>
+                        <span>Cash less borrowing</span>
+                        <span className="money">
+                          {money(bankingTotal, hidden)} <b>⌄</b>
+                        </span>
+                      </summary>
+                      <small>
+                        Included in total wealth. Manage these accounts in
+                        Banking.
+                      </small>
+                      {accounts
+                        .filter((a) =>
+                          [
+                            "Current account",
+                            "In transit",
+                            "Lending facility",
+                          ].includes(a[0]),
+                        )
+                        .map(row)}
+                    </details>
                   </>
                 )}
               </div>
@@ -306,7 +341,8 @@ export function Wealth(props: Props) {
       ) : cashBook ? (
         <CashAccount
           key={view}
-          book={view}
+          book={view === "Portfolio cash" ? view : "Current account"}
+          initialPage={shortcut ? view : "Activity"}
           {...{ phase, hidden, ask }}
           open={(s) => {
             setFrom("");
@@ -354,7 +390,9 @@ export function Wealth(props: Props) {
       ) : (
         position && (
           <>
-            <div className="kicker">{holding ? "Holding" : "Wealth"}</div>
+            <div className="kicker">
+              {props.banking ? "Banking" : holding ? "Holding" : "Wealth"}
+            </div>
             <h1>{view}</h1>
             <div className="big">{money(position[1], hidden)}</div>
             <small>{position[2]}</small>

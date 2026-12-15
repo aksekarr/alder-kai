@@ -26,7 +26,11 @@ test("Wealth renders transfer, portfolio and holding details", () => {
   const Wealth = component("Wealth");
   const render = (view, phase = 0, hidden = false) =>
     renderToStaticMarkup(React.createElement(Wealth, { view, phase, hidden }));
-  assert.match(render("overview"), /Move money/);
+  assert.match(render("overview"), /Holdings/);
+  assert.doesNotMatch(
+    render("overview"),
+    /Move money|Upcoming payments|Statements/,
+  );
   assert.match(render("Investment portfolio"), /Global equities/);
   assert.match(render("Global equities"), /Discuss with Eleanor/);
   assert.match(render("move", 1), /Simulate receipt/);
@@ -168,4 +172,44 @@ test("Cash privacy masks identifiers, transaction details and exports", () => {
       /£\d|1234|AK-|Statements|Download|Sterling deposit|Internal transfer/,
     );
   }
+});
+test("Banking owns everyday actions and masks personal details", () => {
+  const Banking = component("Banking");
+  const render = (phase, hidden = false) =>
+    renderToStaticMarkup(React.createElement(Banking, { phase, hidden }));
+  for (const item of [
+    "Current account",
+    "Move money",
+    "Upcoming payments",
+    "Statements",
+    "Lending facility",
+  ])
+    assert.ok(render(0).includes(item));
+  assert.doesNotMatch(
+    render(0),
+    /Ashford Family Trust|Family Atlas|Rowan Holdings/,
+  );
+  assert.match(render(1), /Track transfer/);
+  assert.match(render(2), /Transfer receipt/);
+  assert.doesNotMatch(render(0, true), /1234|£[0-9]|School fees/);
+});
+test("Wealth includes cash in transit until portfolio receipt", () => {
+  const Wealth = component("Wealth");
+  for (const phase of [0, 1, 2]) {
+    const html = renderToStaticMarkup(
+      React.createElement(Wealth, { phase, view: "overview", hidden: false }),
+    );
+    assert.ok(html.includes(phase === 2 ? "−£150,000" : "−£100,000"));
+    assert.ok(html.includes(phase === 2 ? "£4,550,000" : "£4,500,000"));
+    assert.equal(html.includes("In transit"), phase === 1);
+  }
+  const statements = renderToStaticMarkup(
+    React.createElement(Wealth, {
+      phase: 0,
+      view: "Statements",
+      banking: true,
+    }),
+  );
+  assert.match(statements, /Banking/);
+  assert.match(statements, /Download statement/);
 });

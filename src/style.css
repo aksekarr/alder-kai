@@ -1304,3 +1304,69 @@ main.inner:has(.as-viewer) #intro,
 .pay p {
   line-height: 1.5;
 }
+nav button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  font-size: clamp(13px, 3.45vw, 15px);
+  white-space: nowrap;
+}
+nav button:last-child {
+  flex-grow: 1.25;
+}
+.bank-tools {
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0 0;
+}
+.bank-tools button {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.bank-tools svg {
+  color: var(--a);
+  width: 21px;
+}
+#personal h2 {
+  margin-top: 18px;
+}
+#personal .secondary {
+  margin-top: 19px;
+}
+.bank-net summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  gap: 4px;
+}
+.bank-net summary::-webkit-details-marker {
+  display: none;
+}
+.bank-net .money {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.bank-net b {
+  font-weight: 400;
+  margin-left: 4px;
+}
+.bank-net[open] b {
+  display: inline-block;
+  transform: rotate(180deg);
+}
+.bank-net[open] .row b {
+  transform: none;
+}
+@media (max-width: 360px) {
+  nav button {
+    font-size: 12px;
+  }
+  .bank-net summary,
+  .bank-net .money {
+    font-size: 14px;
+  }
+}

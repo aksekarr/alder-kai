@@ -14,7 +14,8 @@ Use Node 22.13 or newer. The local workspace has dependencies installed. For a f
 ## Source
 
 - src/main.tsx contains navigation, theme and privacy controls.
-- src/Wealth.tsx and src/model.ts handle holdings, borrowing and the simulated transfer.
+- src/Banking.tsx provides everyday account, payments and borrowing shortcuts.
+- src/Wealth.tsx and src/model.ts handle financial details, the consolidated breakdown and the shared transfer flow.
 - src/Office.tsx handles the contextual conversation with Eleanor.
 - src/art/particles.js preserves the original WebGL sculptures, sampling src/art/study.png.
 - src/art/transfer.js draws the two branches, travelling light and sparks.
@@ -22,7 +23,7 @@ Use Node 22.13 or newer. The local workspace has dependencies installed. For a f
 
 ## Walkthrough
 
-Select the three sculptures on Home. Open Wealth and Move money. Confirm the demo transfer, then simulate receipt. Total wealth remains £6,248,391. Reset the transfer from the receipt. Open Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
+Select the three sculptures on Home. Open Banking and select Move money. Confirm the demo transfer, then simulate receipt. Total wealth remains £6,248,391. Reset the transfer from the receipt. Open Wealth, then Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
 
 ## Product direction
 

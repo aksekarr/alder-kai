@@ -7,7 +7,7 @@ This private banking concept uses fictional data. It explores whether the care a
 
 ### Decisions to carry forward
 
-- Keep three destinations. Home gives a short briefing. Wealth supports exploration and action. Private Office keeps the people and the history of each decision close.
+- Keep four destinations. Home shows consolidated net wealth. Banking covers available cash, payments and personal borrowing. Wealth covers investments, portfolio-backed lending, purposes and family interests. The demo treats the existing facility as personal borrowing. Private Office keeps the people and the history of each decision close.
 - Keep Home quiet. A balance, its freshness, one timely note and personal art are enough. Let the client choose how deep to go.
 - Keep the approved Jellyfish, Atom and Lily. No nebula. Two procedural 3D atom studies lost the quality Avi preferred in the original. Preserve the image-sampled WebGL particles, colour, silhouette and collective movement. The sculpture is personal and never signals financial rank or deteriorates during a loss.
 - Use Newsreader for the name and editorial text, Albert Sans with lining numerals for figures. Keep amounts still and readable through transitions. Carry the selected theme into secondary pages through a small sculpture and restrained accents.

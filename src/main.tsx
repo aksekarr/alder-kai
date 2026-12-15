@@ -1,3 +1,4 @@
+import { Banking } from "./Banking";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useStored } from "./storage";
@@ -9,7 +10,8 @@ import { Welcome, Wordmark } from "./Brand";
 import "./style.css";
 
 const themes = ["Jellyfish", "Atom", "Lily"];
-const tabs = ["Home", "Wealth", "Private Office"];
+const tabs = ["Home", "Banking", "Wealth", "Private Office"] as const;
+type Tab = (typeof tabs)[number];
 function Icon({ d }: { d: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -19,8 +21,12 @@ function Icon({ d }: { d: string }) {
 }
 function App() {
   const [welcome, setWelcome] = useState(true);
-  const [page, setPage] = useState(0);
-  const [view, open] = useState("overview");
+  const [tab, setTab] = useState<Tab>("Home");
+  const page = tabs.indexOf(tab);
+  const banking = tab === "Banking",
+    office = tab === "Private Office",
+    finance = banking || tab === "Wealth";
+  const [view, setView] = useState("overview");
   const [phase, change] = useStored<Phase>("phase", 0);
   const [hidden, hide] = useStored("hide", false);
   const [theme, setTheme] = useStored<number>("theme", 1);
@@ -38,13 +44,32 @@ function App() {
     "Good " +
     (hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening") +
     ", Alexander";
-  function go(i: number) {
-    open("overview");
-    if (i === 2) setTopic("");
-    setPage(i);
+  function go(destination: Tab) {
+    setView("overview");
+    if (destination === "Private Office") setTopic("");
+    setTab(destination);
+  }
+  function open(next: string) {
+    if (
+      [
+        "Current account",
+        "Lending facility",
+        "move",
+        "Upcoming",
+        "Details",
+        "Statements",
+      ].includes(next)
+    )
+      setTab("Banking");
+    if (["Investment portfolio", "ahead"].includes(next)) setTab("Wealth");
+    setView(next);
+  }
+  function ask(s: string) {
+    go("Private Office");
+    setTopic(s);
   }
   function contact() {
-    go(2);
+    go("Private Office");
     setTopic(general);
   }
   useLayoutEffect(() => {
@@ -79,7 +104,7 @@ function App() {
         (welcome
           ? "arrival"
           : page
-            ? "inner" + (page === 1 && view !== "overview" ? " detail" : "")
+            ? "inner" + (finance && view !== "overview" ? " detail" : "")
             : "")
       }
     >
@@ -94,7 +119,7 @@ function App() {
           className="brand-return"
           aria-label="Return to Alder Kai welcome"
           onClick={() => {
-            go(0);
+            go("Home");
             setWelcome(true);
           }}
         >
@@ -114,24 +139,28 @@ function App() {
       </header>
       <div id="intro">
         <div id="hello">
-          {[greeting, "Total wealth", "Private Office"][page]}
+          {[greeting, "Available cash", "Total wealth", "Private Office"][page]}
         </div>
         <button
           id="amount"
-          hidden={page === 2}
-          onClick={() => go(page ? 0 : 1)}
+          hidden={office}
+          onClick={() =>
+            banking ? open("Current account") : go(page ? "Home" : "Wealth")
+          }
         >
-          {money(ledger(phase).total, hidden)}
+          {money(banking ? ledger(phase).cash : ledger(phase).total, hidden)}
         </button>
-        <button id="label" hidden={page !== 0} onClick={() => go(1)}>
+        <button id="label" hidden={page !== 0} onClick={() => go("Wealth")}>
           Total wealth ›
         </button>
-        <small id="stamp" hidden={page === 2}>
-          {phase === 1
-            ? "Includes " +
-              money(50000, hidden) +
-              " in transit · Investments at 14 Dec close"
-            : "Cash live · Investments valued 14 Dec"}
+        <small id="stamp" hidden={office}>
+          {banking
+            ? "Sterling · Current account · Live"
+            : phase === 1
+              ? "Includes " +
+                money(50000, hidden) +
+                " in transit · Investments at 14 Dec close"
+              : "Cash live · Investments valued 14 Dec"}
         </small>
       </div>
       <div id="art">
@@ -156,7 +185,7 @@ function App() {
       {welcome && (
         <Welcome greeting={greeting} enter={() => setWelcome(false)} />
       )}
-      <article hidden={page === 1}>
+      <article hidden={finance}>
         <button id="banker" onClick={contact}>
           <canvas id="portrait" ref={portrait} width="90" height="90" />
           <span>
@@ -169,32 +198,41 @@ function App() {
           id="quote"
           hidden={page !== 0}
           onClick={() => {
-            go(2);
+            go("Private Office");
             setTopic(meeting);
           }}
         >
           {hidden ? "A private note from Eleanor" : quotes[phase]}
         </button>
       </article>
-      {page === 1 && (
-        <Wealth
-          {...{ phase, change, hidden, view, open, paused, theme }}
-          ask={(s) => {
-            go(2);
-            setTopic(s);
-          }}
-        />
+      {banking && view === "overview" ? (
+        <Banking {...{ phase, hidden, open, ask }} />
+      ) : (
+        finance && (
+          <Wealth
+            key={tab}
+            {...{
+              phase,
+              change,
+              hidden,
+              view,
+              open,
+              paused,
+              theme,
+              ask,
+              banking,
+            }}
+          />
+        )
       )}
-      {page === 2 && (
-        <Office key={topic} {...{ phase, hidden, topic, setTopic }} />
-      )}
+      {office && <Office key={topic} {...{ phase, hidden, topic, setTopic }} />}
       <nav>
         {tabs.map((tab, i) => (
           <button
             key={tab}
             className={page === i ? "on" : ""}
             aria-current={page === i ? "page" : undefined}
-            onClick={() => go(i)}
+            onClick={() => go(tab)}
           >
             {tab}
           </button>
