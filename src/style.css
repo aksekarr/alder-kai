@@ -1879,3 +1879,140 @@ nav button:last-child {
 .lombard details + .line {
   margin: 20px 0 12px;
 }
+
+.art-slot {
+  float: right;
+  position: relative;
+  width: clamp(66px, 19vw, 88px);
+  aspect-ratio: 1;
+  margin: 2px 0 0 8px;
+  pointer-events: none;
+}
+.art-slot #sky {
+  filter: brightness(1.18);
+}
+#wealth:has(.banking) .art-slot,
+#wealth:has(.lombard) .art-slot,
+#wealth:has(.portfolio) .art-slot {
+  width: clamp(86px, 25vw, 120px);
+  margin-top: 26px;
+}
+#wealth:has(.portfolio) .art-slot {
+  width: clamp(66px, 18vw, 88px);
+}
+.art-slot ~ h1,
+.art-slot ~ div h1 {
+  overflow-wrap: break-word;
+}
+.art-slot ~ .options,
+.art-slot ~ .primary,
+.art-slot ~ .lenses,
+.art-slot ~ .pay {
+  clear: both;
+}
+#documents h1 {
+  font-size: clamp(24px, 7vw, 32px);
+}
+#documents .lenses {
+  clear: both;
+  max-width: none;
+  gap: 8px;
+  margin: 18px 0 6px;
+}
+#documents .lenses button {
+  flex: auto;
+  font-size: clamp(12px, 3.4vw, 14px);
+}
+#documents .row {
+  justify-content: flex-start;
+  gap: 14px;
+}
+#documents .row svg {
+  width: 24px;
+  color: var(--a);
+  stroke-width: 1.2;
+}
+#documents .row b {
+  margin-left: auto;
+}
+#documents .row small {
+  line-height: 1.45;
+}
+.document-open {
+  margin-top: 6px;
+}
+.document-meta {
+  clear: both;
+  display: flex;
+  justify-content: space-between;
+  color: var(--a);
+  margin: 20px 0 12px;
+  padding: 14px 0;
+  border-block: 1px solid #fff2;
+  font-size: 14px;
+}
+.paper .line {
+  padding: 14px 0;
+  border-bottom: 1px solid #fff2;
+  gap: 18px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.paper .line:last-of-type {
+  font-size: 17px;
+  color: var(--a);
+}
+.paper .money {
+  white-space: nowrap;
+}
+.paper p {
+  font: 20px/1.45 News;
+}
+.demo-stamp {
+  display: block;
+  margin: 24px 0 6px;
+  font-size: 12px;
+}
+@media print {
+  body:has(.paper) {
+    background: white;
+    color: #101522;
+    --a: #243c52;
+    color-scheme: light;
+  }
+  body:has(.paper):before,
+  main:has(.paper) > :not(#documents),
+  #documents > :not(.paper) {
+    display: none !important;
+  }
+  main:has(.paper),
+  #documents {
+    display: block;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    animation: none;
+    margin: 0;
+    padding: 0;
+  }
+  .paper small,
+  .paper p,
+  .paper .money {
+    color: inherit;
+  }
+  .paper .line,
+  .document-meta {
+    border-color: #ddd;
+    break-inside: avoid;
+  }
+}
+#wealth:has(.portfolio) h1 {
+  font-size: clamp(24px, 7.45vw, 34px);
+}
+#wealth:has(.lombard) h1 {
+  font-size: clamp(23px, 7.2vw, 34px);
+}
+#wealth:has(.banking) .big {
+  font-size: clamp(30px, 9.2vw, 36px);
+}

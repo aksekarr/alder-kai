@@ -74,6 +74,7 @@ export function Currencies({ phase, hidden, open, ask }: Props) {
   const home = step === "overview" || hidden;
   return (
     <section ref={section} className="product fx">
+      <div className="art-slot" aria-hidden="true" />
       <button
         className="back"
         onClick={() =>

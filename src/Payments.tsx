@@ -315,6 +315,7 @@ export function Payments({
   };
   return (
     <section className="product payments" ref={section}>
+      <div className="art-slot" aria-hidden="true" />
       <button
         className="back"
         onClick={() => (toBanking ? open("overview") : go(back))}

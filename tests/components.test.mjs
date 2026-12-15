@@ -357,3 +357,48 @@ test("Lombard monitoring distinguishes archived calls from current headroom and 
   assert.doesNotMatch(note(false), /£450,000/);
   assert.doesNotMatch(note(true), /Margin call|£35,000/);
 });
+
+test("The Document Centre has seven records and protects titles, references and downloads", () => {
+  const Documents = component("Documents");
+  const render = (hidden) =>
+    renderToStaticMarkup(React.createElement(Documents, { phase: 2, hidden }));
+  const html = render(false);
+  assert.match(html, /7 documents/);
+  assert.match(html, /Portfolio valuation/);
+  assert.match(html, /Consolidated tax certificate/);
+  assert.match(html, /Your December review/);
+  assert.doesNotMatch(
+    render(true),
+    /Alexander|December|2026|Portfolio|certificate|download|AK-/,
+  );
+});
+test("Eleanor’s document discussions retain the correct reporting date", () => {
+  const Office = component("Office");
+  const render = (hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Office, {
+        phase: 2,
+        hidden,
+        topic: "Portfolio valuation · AK-PV-1214",
+      }),
+    );
+  assert.match(render(false), /Document Centre · 14 Dec 2026 · Close/);
+  assert.doesNotMatch(render(true), /AK-PV|14 Dec 2026/);
+});
+test("Account, portfolio and conversation headers reserve space for the chosen sculpture", () => {
+  for (const [name, props] of [
+    ["Wealth", { view: "Current account" }],
+    ["Wealth", { view: "Investment portfolio" }],
+    ["Products", { view: "Debit card" }],
+    ["Office", { topic: "General enquiries" }],
+  ]) {
+    const html = renderToStaticMarkup(
+      React.createElement(component(name), {
+        phase: 0,
+        hidden: false,
+        ...props,
+      }),
+    );
+    assert.equal(html.match(/class="art-slot"/g)?.length, 1);
+  }
+});

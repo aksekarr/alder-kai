@@ -1,3 +1,4 @@
+import { DocumentNote } from "./Documents";
 import { LombardNote } from "./Lombard";
 import { activityContext } from "./model";
 import { ScenarioNote } from "./Ahead";
@@ -12,6 +13,7 @@ type Props = {
   hidden: boolean;
   topic: string;
   setTopic: (topic: string) => void;
+  documents: () => void;
 };
 function Brief({ phase }: { phase: Phase }) {
   const { cash, transit, holdings } = ledger(phase);
@@ -71,7 +73,7 @@ function Brief({ phase }: { phase: Phase }) {
     </div>
   );
 }
-export function Office({ phase, hidden, topic, setTopic }: Props) {
+export function Office({ phase, hidden, topic, setTopic, documents }: Props) {
   const [messages, update] = useStored<Message[]>("messages", []);
   const [subjects, register] = useStored<string[]>("subjects", []);
   const [agenda, setAgenda] = useStored<string[]>("agenda", []);
@@ -126,6 +128,7 @@ export function Office({ phase, hidden, topic, setTopic }: Props) {
   const date = "16 December · 10:30";
   return (
     <section id="office">
+      {topic && <div className="art-slot" aria-hidden="true" />}
       {!topic ? (
         <>
           <button className="invitation" onClick={() => setTopic(meeting)}>
@@ -140,6 +143,12 @@ export function Office({ phase, hidden, topic, setTopic }: Props) {
               View brief
               {agenda.length ? " · " + agenda.length + " added to agenda" : ""}
             </small>
+          </button>
+          <button className="row document-open" onClick={documents}>
+            <span>
+              Document Centre<small>Statements, reports, tax and letters</small>
+            </span>
+            <b>›</b>
           </button>
           <h2>Conversations</h2>
           {topics.map((name) => {
@@ -181,6 +190,7 @@ export function Office({ phase, hidden, topic, setTopic }: Props) {
           <h1>{topic}</h1>
           <ScenarioNote topic={topic} />
           <LombardNote topic={topic} />
+          <DocumentNote {...{ topic, phase }} />
           {activity && (
             <div className="transfer-note">
               <small>

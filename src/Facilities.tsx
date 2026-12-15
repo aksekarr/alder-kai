@@ -130,6 +130,7 @@ export function Lending({ phase, hidden, open, ask }: Props) {
   const home = hidden || step === "home";
   return (
     <section ref={ref} className="product pay facility">
+      <div className="art-slot" aria-hidden="true" />
       <button
         className="back"
         onClick={() =>
@@ -375,6 +376,7 @@ export function International({
         : "Send abroad";
   return (
     <section ref={ref} className="product pay facility">
+      <div className="art-slot" aria-hidden="true" />
       <button
         className="back"
         onClick={() =>

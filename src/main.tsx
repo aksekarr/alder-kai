@@ -1,3 +1,4 @@
+import { Documents } from "./Documents";
 import { Payments } from "./Payments";
 import { Lending, International } from "./Facilities";
 import { Currencies } from "./Currencies";
@@ -31,6 +32,7 @@ function App() {
     office = tab === "Private Office",
     finance = banking || tab === "Wealth";
   const [view, setView] = useState("overview");
+  const documents = office && view === "documents";
   const paymentView = Object.hasOwn(paymentRoutes, view)
     ? paymentRoutes[view as keyof typeof paymentRoutes]
     : undefined;
@@ -43,7 +45,12 @@ function App() {
     matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
 
-  const sky = useRef<HTMLCanvasElement>(null),
+  const [sky] = useState(() => {
+    const canvas = document.createElement("canvas");
+    canvas.id = "sky";
+    return canvas;
+  });
+  const root = useRef<HTMLElement>(null),
     portrait = useRef<HTMLCanvasElement>(null);
   const art = useRef<ReturnType<typeof mountArt> | null>(null);
   const hour = new Date().getHours();
@@ -99,9 +106,23 @@ function App() {
       ["#11284a", "#362034", "#331948"][theme],
     );
   }, [theme]);
+  // Keep one WebGL canvas alive as the sculpture moves between the hero
+  // and the scrolling detail header. React owns the slots, the engine owns the canvas.
+  useLayoutEffect(() => {
+    const main = root.current!;
+    const slot = main.querySelector(".art-slot");
+    const host = slot ?? main.querySelector("#art")!;
+    if (sky.parentElement !== host) host.prepend(sky);
+    if (slot) sky.removeAttribute("aria-label");
+    else
+      sky.setAttribute(
+        "aria-label",
+        themes[theme] + " particle sculpture." + (page ? "" : " Drag to turn."),
+      );
+  });
   useLayoutEffect(() => {
     const engine = mountArt(
-      sky.current!,
+      sky,
       portrait.current!,
       theme,
       paused,
@@ -113,15 +134,17 @@ function App() {
   }, []);
   useLayoutEffect(() => {
     art.current?.update(paused, page);
-  }, [paused, page, view]);
+  }, [paused, page, view, topic, hidden]);
   return (
     <main
+      ref={root}
       className={
         (paused ? "still " : "") +
         (welcome
           ? "arrival"
           : page
-            ? "inner" + (finance && view !== "overview" ? " detail" : "")
+            ? "inner" +
+              (documents || (finance && view !== "overview") ? " detail" : "")
             : "")
       }
     >
@@ -181,11 +204,6 @@ function App() {
         </small>
       </div>
       <div id="art">
-        <canvas
-          ref={sky}
-          id="sky"
-          aria-label={themes[theme] + " particle sculpture. Drag to turn."}
-        />
         <div id="choices" role="group" aria-label="Opening theme">
           {themes.map((name, i) => (
             <button
@@ -202,7 +220,7 @@ function App() {
       {welcome && (
         <Welcome greeting={greeting} enter={() => setWelcome(false)} />
       )}
-      <article hidden={finance}>
+      <article hidden={finance || documents}>
         <button id="banker" onClick={contact}>
           <canvas id="portrait" ref={portrait} width="90" height="90" />
           <span>
@@ -264,7 +282,20 @@ function App() {
           />
         )
       )}
-      {office && <Office key={topic} {...{ phase, hidden, topic, setTopic }} />}
+      {documents ? (
+        <Documents
+          {...{ phase, hidden, ask }}
+          back={() => go("Private Office")}
+        />
+      ) : (
+        office && (
+          <Office
+            key={topic}
+            documents={() => open("documents")}
+            {...{ phase, hidden, topic, setTopic }}
+          />
+        )
+      )}
       <nav>
         {tabs.map((tab, i) => (
           <button

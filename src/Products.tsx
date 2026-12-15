@@ -79,6 +79,7 @@ export function Products({
   }
   return (
     <section className="product">
+      <div className="art-slot" aria-hidden="true" />
       <button className="back" onClick={() => open("overview")}>
         ‹ &nbsp; Banking
       </button>

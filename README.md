@@ -60,3 +60,9 @@ In Wealth → Investment portfolio, expand an asset class and tap an investment 
 Wealth → Lombard lending shows a separate £750,000 secured liability already outstanding at both comparison dates. The four pledged lots are part of the existing portfolio. Their £1.2m lending value leaves £450,000 collateral headroom, while the £1m facility caps additional borrowing at £250,000.
 
 Notices contains the fictional October warning and resolved call. Each opens its own dated discussion with Eleanor. The latest position is a fixed bank snapshot. No live notifications, simulated market shocks or client-directed collateral changes are enabled.
+
+## Documents and visual continuity
+
+Private Office → Document Centre contains four statements, a close-of-day portfolio valuation, an illustrative tax certificate and Eleanor’s letter. Open a document to print or save it through the browser print dialogue. Statements also offer CSV exports. Discussions use the document reference and period.
+
+The same WebGL canvas moves from the overview to the upper right of detail screens. It inherits the selected sculpture and pause state, and scrolls with the heading.

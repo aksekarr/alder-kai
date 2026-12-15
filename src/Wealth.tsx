@@ -204,6 +204,7 @@ export function Wealth(props: Props) {
   }, [view, phase]);
   return (
     <section ref={ref} id="wealth">
+      {view !== "overview" && <div className="art-slot" aria-hidden="true" />}
       {view !== "overview" && (
         <button
           className="back"
