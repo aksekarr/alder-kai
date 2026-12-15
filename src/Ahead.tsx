@@ -1,3 +1,5 @@
+import { stored, save } from "./storage";
+import { defaultSchedule } from "./model";
 import { useState } from "react";
 import { money, outlook, type Phase } from "./model";
 
@@ -5,7 +7,7 @@ type Plan = ReturnType<typeof outlook>;
 const gbp = (n: number) => money(n, false);
 const x = (day: number) => 12 + (336 * day) / 90;
 // Fixed vertical scale so the two scenarios can be compared directly.
-const y = (value: number) => 112 - value / 2800;
+
 function Horizon({
   plan,
   active,
@@ -15,10 +17,12 @@ function Horizon({
   active: string;
   select: (s: string) => void;
 }) {
+  const y = (value: number) =>
+    112 - value / Math.max(2800, -plan.low.balance / 38);
   const points = [
-    { day: 0, balance: plan.opening, name: "Today" },
+    { day: 0, balance: plan.opening, key: "Today" },
     ...plan.events,
-    { day: 90, balance: plan.closing, name: "End" },
+    { day: 90, balance: plan.closing, key: "End" },
   ];
   const path = points
     .map(({ day, balance }, i) =>
@@ -62,7 +66,7 @@ function Horizon({
           const next = points[i + 1];
           return (
             <g
-              key={p.name}
+              key={p.key}
               style={{ color: p.balance < 0 ? "#ffb193" : undefined }}
             >
               {p.balance < 0 && (
@@ -99,25 +103,25 @@ function Horizon({
         })}
         {points.map((p) => (
           <g
-            key={p.name}
+            key={p.key}
             transform={"translate(" + x(p.day) + " " + y(p.balance) + ")"}
           >
             <circle
-              r={p.name === active ? 14 : 9}
+              r={p.key === active ? 14 : 9}
               style={{ fill: "url(#pearl)" }}
             />
-            <circle r={p.name === active ? 3.8 : 2.3} />
-            {p.name === active && <circle r="8" className="ring" />}
+            <circle r={p.key === active ? 3.8 : 2.3} />
+            {p.key === active && <circle r="8" className="ring" />}
           </g>
         ))}
       </svg>
       {plan.events.map((e) => (
         <button
-          key={e.name}
+          key={e.key}
           aria-label={e.name + " on " + e.date}
-          aria-pressed={active === e.name}
+          aria-pressed={active === e.key}
           style={{ left: x(e.day) / 3.6 + "%", top: y(e.balance) / 1.68 + "%" }}
-          onClick={() => select(e.name)}
+          onClick={() => select(e.key)}
         />
       ))}
     </div>
@@ -135,9 +139,11 @@ export function Ahead({
   hidden: boolean;
 }) {
   const [active, select] = useState("Capital call");
-  const plan = outlook(phase, early);
+  const schedule = stored("schedule", defaultSchedule);
+  const plan = outlook(phase, early, schedule);
+  const custom = JSON.stringify(schedule) !== JSON.stringify(defaultSchedule);
   const { opening, events, closing, low, gapDays } = plan;
-  const current = events.find((e) => e.name === active)!;
+  const current = events.find((e) => e.key === active)!;
   if (hidden)
     return (
       <>
@@ -152,12 +158,21 @@ export function Ahead({
       <div aria-live="polite">
         <div className="big">
           {gbp(Math.abs(low.balance))}{" "}
-          <span>{gapDays ? "shortfall" : "lowest balance"}</span>
+          <span>{low.balance < 0 ? "shortfall" : "lowest balance"}</span>
         </div>
         <p className="reading">
-          {gapDays
-            ? "The capital call falls seven days before the bond pays out. You’d need to cover the gap until 28 January."
-            : "The bond is due to pay out a week before the capital call. Cash reaches its low point on 3 March."}
+          {custom
+            ? "With the capital call on " +
+              plan.callDate +
+              ", cash reaches its lowest point on " +
+              low.date +
+              ". " +
+              (low.balance < 0
+                ? "The projected payments exceed available funds."
+                : "All scheduled payments are covered.")
+            : gapDays
+              ? "The capital call falls seven days before the bond pays out. You’d need to cover the gap until 28 January."
+              : "The bond is due to pay out a week before the capital call. Cash reaches its low point on 3 March."}
         </p>
       </div>
       <div className="options" role="group" aria-label="Capital call date">
@@ -194,10 +209,10 @@ export function Ahead({
       <div className="drivers">
         {events.map((e) => (
           <button
-            key={e.name}
+            key={e.key}
             className="row"
-            aria-pressed={active === e.name}
-            onClick={() => select(e.name)}
+            aria-pressed={active === e.key}
+            onClick={() => select(e.key)}
           >
             <span className="when">{e.date}</span>
             <span>
@@ -214,9 +229,10 @@ export function Ahead({
       <details>
         <summary>What’s included?</summary>
         <small>
-          15 Dec 2026 to 15 Mar 2027. Only the four payments shown are modelled.
-          The capital call is a request to pay into a fund. We assume the bond
-          proceeds reach this account on 28 January. Both dates could change.
+          15 Dec 2026 to 15 Mar 2027. Only the entries shown are modelled.
+          Payments are counted before same-day receipts. The capital call is a
+          request to pay into a fund. We assume the bond proceeds reach this
+          account on 28 January. Both dates could change.
         </small>
         <p>
           {phase ? "The £50,000 transfer has already left this account. " : ""}
@@ -227,7 +243,43 @@ export function Ahead({
     </div>
   );
 }
+export function scenarioSubject(phase: Phase, early: boolean) {
+  const schedule = stored("schedule", defaultSchedule);
+  const plan = outlook(phase, early, schedule);
+  if (JSON.stringify(schedule) === JSON.stringify(defaultSchedule))
+    return plan.topic;
+  const text = JSON.stringify(plan);
+  let id = 1;
+  while (
+    stored("scenario." + plan.topic + id, "") &&
+    stored("scenario." + plan.topic + id, "") !== text
+  )
+    id++;
+  const subject = plan.topic + " · Plan " + id;
+  return save("scenario." + plan.topic + id, text) ? subject : "Cash forecast";
+}
 export function ScenarioNote({ topic }: { topic: string }) {
+  const snapshot = stored("scenario." + topic.replace(" · Plan ", ""), "");
+  if (snapshot) {
+    const plan: Plan = JSON.parse(snapshot);
+    return (
+      <div className="transfer-note">
+        <small>90-day illustration · Starting cash {gbp(plan.opening)}</small>
+        {plan.events.map((e) => (
+          <div className="line" key={e.key}>
+            <span>
+              {e.date} · {e.name}
+            </span>
+            <span>{gbp(e.amount)}</span>
+          </div>
+        ))}
+        <p>
+          Lowest balance {gbp(plan.low.balance)} on {plan.low.date}. Projected
+          15 Mar balance {gbp(plan.closing)}.
+        </p>
+      </div>
+    );
+  }
   const p = [
     outlook(0, false),
     outlook(0, true),

@@ -154,3 +154,18 @@ test("Private Atlas omits relationships, branch values and access controls", () 
   assert.match(render(false), /View as Clara/);
   assert.doesNotMatch(render(true), /Clara|Maya|Jon|Ashford|£|Revoke|canvas/);
 });
+test("Cash privacy masks identifiers, transaction details and exports", () => {
+  const Wealth = component("Wealth");
+  for (const view of ["Current account", "Portfolio cash"]) {
+    const render = (hidden) =>
+      renderToStaticMarkup(
+        React.createElement(Wealth, { view, hidden, phase: 2 }),
+      );
+    assert.match(render(false), /Search transactions/);
+    assert.match(render(false), /Statements/);
+    assert.doesNotMatch(
+      render(true),
+      /£\d|1234|AK-|Statements|Download|Sterling deposit|Internal transfer/,
+    );
+  }
+});

@@ -193,23 +193,45 @@ export function attribution(period: number, phase: Phase) {
 }
 
 // Project only the personal current account. Day zero is 15 December 2026.
-export function outlook(phase: Phase, early: boolean) {
+export type Schedule = {
+  day: number;
+  name: string;
+  amount: number;
+  reference: string;
+}[];
+export const defaultSchedule: Schedule = [
+  { day: 22, name: "School fees", amount: -25000, reference: "" },
+  { day: 78, name: "Property costs", amount: -18000, reference: "" },
+];
+const base = Date.UTC(2026, 11, 15);
+export const paymentDay = (date: string) =>
+  (Date.parse(date) - base) / 86400000;
+export function outlook(
+  phase: Phase,
+  early: boolean,
+  schedule: Schedule = defaultSchedule,
+) {
   const opening = ledger(phase).cash;
   const callDate = early ? "21 Jan" : "4 Feb";
   const topic = "Capital call · " + callDate + (phase ? " · After debit" : "");
   let balance = opening;
   const events = [
-    {
-      day: 22,
-      date: "6 Jan",
-      name: "School fees",
+    ...schedule.map((e, i) => ({
+      ...e,
+      key: String(i),
+      date: new Date(base + e.day * 86400000).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      }),
       status: "Scheduled",
-      amount: -25000,
-    },
+    })),
     {
       day: early ? 37 : 51,
       date: callDate,
       name: "Capital call",
+      key: "Capital call",
+      reference: "",
       status: early ? "What if" : "Expected",
       amount: -185000,
     },
@@ -217,15 +239,10 @@ export function outlook(phase: Phase, early: boolean) {
       day: 44,
       date: "28 Jan",
       name: "Bond maturity",
+      key: "Bond maturity",
+      reference: "",
       status: "Expected",
       amount: 140000,
-    },
-    {
-      day: 78,
-      date: "3 Mar",
-      name: "Property costs",
-      status: "Scheduled",
-      amount: -18000,
     },
   ]
     .sort((a, b) => a.day - b.day)
@@ -292,4 +309,134 @@ export function visibleTo(
   return revoked.includes(branch.id)
     ? []
     : branch.shared.map(([name, value, stamp]) => ({ name, value, stamp }));
+}
+
+export type CashBook = "Current account" | "Portfolio cash";
+export const cashBooks: CashBook[] = ["Current account", "Portfolio cash"];
+export function cashActivity(book: CashBook, phase: Phase) {
+  const current = book === "Current account";
+  const november: [number, string, string, number][] = current
+    ? [
+        [3, "Hawthorn Estates", "Rental income", 8000],
+        [6, "Westmere School", "Music tuition", -740],
+        [12, "Northbank Insurance", "Home insurance", -1260],
+        [17, "Linden Architects", "Garden studio", -8500],
+        [20, "Ashford Consulting", "Salary", 12000],
+        [23, "Marley & Finch", "Legal fees", -3250],
+        [27, "Ashford Visa", "Card repayment", -4250],
+      ]
+    : [
+        [5, "Sterling bond", "Coupon", 3250],
+        [16, "Global equities", "Dividend", 4200],
+        [26, "Portfolio management", "November fee", -1231],
+      ];
+  const opening = current ? 108000 : 145000;
+  let running = opening;
+  const posted = november.map(([day, name, reference, amount]) => ({
+    id: "AK-" + (current ? "C" : "P") + "11" + String(day).padStart(2, "0"),
+    date: day + " Nov",
+    name,
+    reference,
+    amount,
+    balance: (running += amount),
+    status: "Completed",
+  }));
+  const decOpening = running;
+  const record = events.find(
+    (e) => e.kind === (current ? "External cash" : "Fees"),
+  )!;
+  posted.push({
+    id: current ? "AK-C1202" : "AK-P1210",
+    date: record.day + " Dec",
+    name: record.source,
+    reference: current ? "Ashford Consulting · Distribution" : "December fee",
+    amount: record.value,
+    balance: (running += record.value),
+    status: "Completed",
+  });
+  if (phase && (current || phase === 2)) {
+    const amount = current ? -50000 : 50000;
+    posted.push({
+      id: "AK-T1215",
+      date: "15 Dec",
+      name: current ? "Portfolio cash" : "Current account",
+      reference: "Internal transfer",
+      amount,
+      balance: (running += amount),
+      status: phase === 1 ? "In transit" : "Completed",
+    });
+  }
+  return { opening, decOpening, closing: running, posted: posted.reverse() };
+}
+export type Entry = ReturnType<typeof cashActivity>["posted"][number];
+export function findEntries(rows: Entry[], query: string, direction: string) {
+  const key = query
+    .trim()
+    .toLowerCase()
+    .replace(/[£,]/g, "")
+    .replace("−", "-")
+    .replace(/^\+/, "")
+    .replace(/\.00$/, "");
+  return rows.filter(
+    (r) =>
+      (direction === "All" ||
+        (direction === "Money in" ? r.amount > 0 : r.amount < 0)) &&
+      [r.name, r.reference, r.date, r.id, r.status, String(r.amount)].some(
+        (s) => s.toLowerCase().includes(key),
+      ),
+  );
+}
+export function statement(book: CashBook, phase: Phase, dec: boolean) {
+  const { opening, decOpening, posted } = cashActivity(book, phase);
+  const rows = posted
+    .filter((r) => r.date.endsWith(dec ? "Dec" : "Nov"))
+    .reverse();
+  const start = dec ? decOpening : opening;
+  const sum = (incoming: boolean) =>
+    rows
+      .filter((r) => r.amount > 0 === incoming)
+      .reduce((n, r) => n + r.amount, 0);
+  const incoming = sum(true),
+    outgoing = sum(false),
+    end = start + incoming + outgoing;
+  const period = dec ? "1–15 December 2026" : "1–30 November 2026";
+  const csv = [
+    ["Alder Kai", "Demo statement", book, period],
+    ["Opening GBP", start],
+    ["Money in GBP", incoming],
+    ["Money out GBP", -outgoing],
+    ["Closing GBP", end],
+    [],
+    ["Date", "Name", "Reference", "ID", "Status", "Amount GBP", "Balance GBP"],
+    ...rows.map((r) => [
+      r.date + " 2026",
+      r.name,
+      r.reference,
+      r.id,
+      r.status,
+      r.amount,
+      r.balance,
+    ]),
+  ]
+    .map((row) =>
+      row
+        .map((value) => '"' + String(value).replaceAll('"', '""') + '"')
+        .join(","),
+    )
+    .join("\r\n");
+  return { period, start, incoming, outgoing, end, rows, csv };
+}
+
+export function activitySubject(row: Entry) {
+  return (
+    (row.id === "AK-T1215" ? "Internal transfer" : row.name) + " · " + row.id
+  );
+}
+export function activityContext(topic: string, phase: Phase) {
+  for (const book of cashBooks) {
+    const row = cashActivity(book, phase).posted.find(
+      (r) => activitySubject(r) === topic,
+    );
+    if (row) return { book, row };
+  }
 }

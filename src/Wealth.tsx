@@ -1,5 +1,6 @@
+import { CashAccount } from "./CashAccount";
 import { Atlas } from "./Atlas";
-import { Ahead } from "./Ahead";
+import { Ahead, scenarioSubject } from "./Ahead";
 import { outlook } from "./model";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ledger, purposes, money, type Phase, type Position } from "./model";
@@ -145,6 +146,7 @@ export function Wealth(props: Props) {
         ? "Purpose"
         : "Wealth");
 
+  const cashBook = view === "Current account" || view === "Portfolio cash";
   const atlas = lens === "Family Atlas";
   const byPurpose = lens === "Purpose";
   const overviewTopic = byPurpose ? "Wealth by purpose" : "Total wealth";
@@ -301,6 +303,16 @@ export function Wealth(props: Props) {
             </>
           )}
         </>
+      ) : cashBook ? (
+        <CashAccount
+          key={view}
+          book={view}
+          {...{ phase, hidden, ask }}
+          open={(s) => {
+            setFrom("");
+            open(s);
+          }}
+        />
       ) : view === "ahead" ? (
         <Ahead {...{ phase, early, setEarly, hidden }} />
       ) : view === "changes" ? (
@@ -376,16 +388,17 @@ export function Wealth(props: Props) {
               </>
             )}
             {view === "Investment portfolio" && holdings.map(row)}
-            {[
-              "Current account",
-              "Investment portfolio",
-              "Portfolio cash",
-            ].includes(view) && move}
+            {view === "Investment portfolio" && move}
           </>
         )
       )}
-      {!atlas && (
-        <button className="secondary" onClick={() => ask(topic)}>
+      {!atlas && !cashBook && (
+        <button
+          className="secondary"
+          onClick={() =>
+            ask(view === "ahead" ? scenarioSubject(phase, early) : topic)
+          }
+        >
           Discuss with Eleanor ↗
         </button>
       )}

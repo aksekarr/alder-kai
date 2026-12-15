@@ -1,3 +1,4 @@
+import { activityContext } from "./model";
 import { ScenarioNote } from "./Ahead";
 import { useState, useRef } from "react";
 import { money, quotes, ledger, type Phase, type Message } from "./model";
@@ -116,6 +117,7 @@ export function Office({ phase, hidden, topic, setTopic }: Props) {
         <small>Use the eye above to view them.</small>
       </section>
     );
+  const activity = activityContext(topic, phase);
   const isBrief = topic === meeting;
   const date = "16 December · 10:30";
   return (
@@ -174,6 +176,19 @@ export function Office({ phase, hidden, topic, setTopic }: Props) {
           </button>
           <h1>{topic}</h1>
           <ScenarioNote topic={topic} />
+          {activity && (
+            <div className="transfer-note">
+              <small>
+                {activity.book} · {activity.row.date} · {activity.row.status}
+              </small>
+              <div className="line">
+                <span>{activity.row.reference}</span>
+                <span className="money">
+                  {money(activity.row.amount, false)}
+                </span>
+              </div>
+            </div>
+          )}
           {isBrief ? (
             <>
               <div className="line appointment">

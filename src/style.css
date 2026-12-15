@@ -1167,3 +1167,140 @@ main.inner:has(.as-viewer) #intro,
     font-size: 13px;
   }
 }
+.banking h1 {
+  font: 22px News;
+  margin: 10px 0 0;
+}
+.banking .big {
+  font-size: 38px;
+  margin: 5px 0;
+}
+.banking small {
+  line-height: 1.4;
+}
+.bank-tabs {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid #fff2;
+  margin: 14px 0 18px;
+}
+.bank-tabs button {
+  font-size: clamp(13px, 3.5vw, 15px);
+  color: #b5b5c2;
+  min-height: 44px;
+}
+.bank-tabs button[aria-pressed="true"] {
+  color: var(--a);
+  box-shadow: 0 1px var(--a);
+}
+.finder {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: #ffffff08;
+  border: 1px solid #fff2;
+  color: #b5b5c2;
+}
+.finder:focus-within {
+  border-color: var(--a);
+}
+.finder input {
+  color: inherit;
+  outline: none;
+  background: none;
+  font: 16px Albert;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+}
+.finder input::placeholder {
+  font-size: 14px;
+  color: #b5b5c2;
+}
+.finder svg {
+  width: 19px;
+  flex: none;
+}
+.banking .options {
+  margin: 12px 0 16px;
+}
+.transaction[aria-expanded="true"],
+.transaction .money {
+  color: var(--a);
+}
+.transaction .money {
+  letter-spacing: 0;
+}
+.transaction b {
+  display: inline-block;
+  width: 18px;
+}
+.receipt,
+.statement {
+  border-block: 1px solid #fff2;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--a) 7%, transparent),
+    transparent
+  );
+  padding: 14px;
+  font-size: 14px;
+}
+.receipt .line,
+.statement .line {
+  margin: 12px 0;
+}
+.statement .line:last-child {
+  border-top: 1px solid #fff2;
+  padding-top: 14px;
+  font-size: 17px;
+  margin-bottom: 0;
+}
+.download {
+  padding: 14px 0;
+  text-decoration: none;
+}
+@media (max-width: 360px) {
+  .bank-tabs button {
+    font-size: 12px;
+  }
+  .finder input::placeholder {
+    font-size: 12px;
+  }
+  .bank-tabs {
+    gap: 2px;
+  }
+}
+.pay label {
+  display: block;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.pay input,
+.pay select {
+  display: block;
+  background: #111421;
+  color: inherit;
+  font: 16px Albert;
+  border: 1px solid #fff3;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+.pay .statement {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.banking .row > span:first-child {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.pay p {
+  line-height: 1.5;
+}
