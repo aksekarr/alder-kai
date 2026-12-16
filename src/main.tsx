@@ -1,3 +1,5 @@
+import { offerTopic } from "./banker/Offer";
+import { seed } from "./banker/case";
 import { useLayout } from "./useLayout";
 import { SeniContext, Portrait } from "./Contacts";
 import { SeniChat } from "./SeniChat";
@@ -53,6 +55,8 @@ function App() {
   const [read, setRead] = useStored<string[]>("read", []);
   const [muted, setMuted] = useStored<string[]>("muted", []);
   const notices = tab === "Home" && !welcome ? notifications(phase, muted) : [];
+  const financeStage = stored("finance.v1", seed).stage;
+  const ready = !hidden && financeStage >= 6;
   const unread = !hidden && notices.some((n) => !read.includes(n.id));
   function visit(item: Link) {
     setDrawerOpen(false);
@@ -358,12 +362,25 @@ function App() {
             hidden={page !== 0}
             onClick={() => {
               go("Private Office");
-              setTopic(meeting);
+              setTopic(ready ? offerTopic : meeting);
             }}
           >
-            {hidden
-              ? "A private note from Eleanor"
-              : meetingNote(phase, stored("booking", originalBooking()))}
+            {hidden ? (
+              "A private note from Eleanor"
+            ) : ready ? (
+              <span className="offerNotice">
+                {financeStage === 7
+                  ? "Lending offer accepted"
+                  : "Your lending offer is ready"}{" "}
+                <span>
+                  {financeStage === 7
+                    ? "Awaiting documents · View progress ›"
+                    : "Review offer ›"}
+                </span>
+              </span>
+            ) : (
+              meetingNote(phase, stored("booking", originalBooking()))
+            )}
           </button>
         </article>
         {banking || (tab === "Wealth" && view === "move") ? (
@@ -461,8 +478,22 @@ function App() {
     </SeniContext.Provider>
   );
 }
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+import { Desk } from "./banker/desk";
+import deskCss from "./banker/desk.css?inline";
+const mount = document.getElementById("root")!;
+if (new URLSearchParams(location.search).has("banker")) {
+  document.body.classList.add("banker");
+  document.title = "Alder Kai · Eleanor’s desk";
+  const shadow = mount.attachShadow({ mode: "open" });
+  createRoot(shadow).render(
+    <>
+      <style>{deskCss}</style>
+      <Desk />
+    </>,
+  );
+} else
+  createRoot(mount).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );

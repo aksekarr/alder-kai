@@ -69,6 +69,9 @@ export function Showcase({ still, theme }: { still: boolean; theme: number }) {
             </a>
           ))}
         </div>
+        <a className="desk-switch" href="?banker">
+          Banker experience <span>↗</span>
+        </a>
         <div role="status">{feedback}</div>
       </aside>
       <details

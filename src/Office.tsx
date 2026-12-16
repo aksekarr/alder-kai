@@ -1,3 +1,6 @@
+import { Offer, offerTopic } from "./banker/Offer";
+import { seed } from "./banker/case";
+import { ClientCase } from "./banker/Finance";
 import { useLayout } from "./useLayout";
 import {
   Actions,
@@ -167,6 +170,8 @@ export function Office({
         <small>Use the eye above to view them.</small>
       </section>
     );
+  if (topic === offerTopic && stored("finance.v1", seed).stage >= 6)
+    return <Offer open={setTopic} />;
   const activity = activityContext(topic, phase);
   const isBrief = topic === meeting;
   const date = cancelled ? "Book a meeting" : "16 December · " + booking.time;
@@ -186,6 +191,7 @@ export function Office({
       {topic && <div className="art-slot" aria-hidden="true" />}
       {!topic ? (
         <>
+          <ClientCase open={setTopic} />
           <button className="invitation" onClick={() => setTopic(meeting)}>
             <span className="kicker">
               {cancelled

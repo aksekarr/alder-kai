@@ -61,7 +61,7 @@ export function LombardNote({ topic }: { topic: string }) {
     </div>
   );
 }
-function Tide() {
+export function Tide({ ratio = usage }: { ratio?: number }) {
   const { paused, theme } = useContext(SeniContext);
   const ref = useRef<HTMLCanvasElement>(null);
   const clock = useRef(0);
@@ -69,15 +69,15 @@ function Tide() {
     const canvas = ref.current!;
     if (!canvas.getContext("2d")) return;
     const accent = getComputedStyle(canvas).getPropertyValue("--a").trim();
-    return tide(canvas, accent, paused, clock, usage);
-  }, [paused, theme]);
+    return tide(canvas, accent, paused, clock, ratio);
+  }, [paused, theme, ratio]);
   return (
     <figure className="tide">
       <canvas ref={ref} aria-hidden="true" />
       <figcaption>
         Lending value used
         <strong>
-          {usage.toLocaleString("en-GB", {
+          {ratio.toLocaleString("en-GB", {
             style: "percent",
             maximumFractionDigits: 2,
           })}

@@ -15,12 +15,18 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. The app is designed for a phone. On desktop, try a viewport around 390 × 844.
+Open the local address printed by Vite. The client experience is designed for a phone. On desktop, choose Banker experience to open Eleanor’s desk.
 
 - `npm test` runs the model and component tests.
 - With the dev server running, open `/tests/browser.html` for the interaction checks. They use an isolated in-memory store and leave your saved demo untouched.
 - `npm run build` checks TypeScript, creates the static site in `dist/` and generates `Alder-Kai.html` for offline viewing. Open that file in a modern browser. The generated file is excluded from source control.
 - `npm run preview` serves the production build. The GitHub workflow checks changes and packages the offline file. GitHub Pages serves the standalone build from `docs/index.html`. Refresh it with `npm run pages` before publishing changes.
+
+## Follow a lending enquiry
+
+[Open Eleanor’s desk](https://aksekarr.github.io/alder-kai/?banker) on desktop and choose Property finance. Ask for details, then continue as Alexander. Send the sample reply and return to the banker view in the same browser. Compare the two dates for the capital call and check the repayment timing. Eleanor can ask when funds are expected to clear, refer the case and release a simulated Credit decision. Alexander can review and accept the offer from Home. Acceptance leaves documentation, collateral checks and activation outstanding. No funds move.
+
+The demo stores fictional records in the browser. Restart enquiry on the banker sidebar replays the case. Seni’s prompts and calculations are scripted. Use sample data only.
 
 ## Three moments to try
 
