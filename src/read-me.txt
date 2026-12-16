@@ -1,0 +1,15 @@
+What is the future of design, and what role does it actually play?
+
+In wealth management, those questions carry extra weight.
+
+In private banking, perceived value tends to sit with the relationship manager. The real decisions about portfolios, lending, succession, trusts and protection are made by teams of specialists, but the client never sees that work. What they see is their banker. That's why clients often follow their RM when they move to another firm.
+
+The app has to sit alongside that relationship as a second layer. Most of what separates one firm from another (the quality of the investment thinking, how a loan is structured, how well a trust is set up) happens where the client can't see it. So clients judge what they can see. If that's true, the digital journey isn't just something functional, built to perform tasks and actions. It IS a product in its own right, and it becomes part of how a client judges whether this firm is the right one to manage their wealth. For the next generation, who inherit the wealth but not the relationship with the banker, the app may be the first real impression of the firm at all.
+
+That makes design far more important.
+
+Revolut lets you change the theme of your account. It looks like a trivial feature, but the psychology behind it reveals something deeper. Humans are projection machines. Give someone room to make a choice and they'll pick whatever best reflects their personality and identity. It's why you wear the clothes you do, have the lock screen you do, choose the bedsheets you do, pick one hotel over another, and so on. And in making that choice, something happens: the app stops feeling like AN app they use and starts feeling like THEIR app. In a business where clients can't easily judge the quality of what they're buying, that feeling of ownership does real work.
+
+For a private client, that choice looks different. Nobody with £20m under management is asking for neon themes. But the instinct is the same: what they see first when they open the app, how they're spoken to, what's put in front of them and what's left quiet. Get those choices right and the app feels like it was made for them.
+
+And design can go one step further. If so much of a private bank's value happens out of sight, the app can bring some of it into view: why the portfolio moved, why the loan was structured the way it was, the trust review that happened in the background. The banker has always been the client's proxy for the work they never see. The app can be a second proxy, and maybe the first one that actually shows it.

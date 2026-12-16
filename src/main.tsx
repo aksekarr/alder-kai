@@ -14,6 +14,7 @@ import { Office, meeting, general } from "./Office";
 import { Welcome, Wordmark } from "./Brand";
 import "./style.css";
 import "./eclipse.css";
+import { Showcase } from "./Showcase";
 
 import { Drawer } from "./Drawer";
 import { themes, notifications, type Link } from "./quick";
@@ -423,6 +424,7 @@ function App() {
           ))}
         </nav>
       </main>
+      <Showcase still={paused} theme={theme} />
       {drawer && (
         <Drawer
           {...{

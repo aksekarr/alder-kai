@@ -533,8 +533,16 @@ section {
   padding: 0 0 clamp(24px, 6vh, 60px);
   position: relative;
 }
+.welcome .brand-descriptor {
+  margin-top: clamp(10px, 1.5dvh, 15px);
+  padding-left: 0.21em;
+  font-size: clamp(11px, 2.8vw, 12px);
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+  color: var(--a);
+}
 .welcome p {
-  margin: clamp(24px, 4vh, 44px) 0 clamp(36px, 7vh, 76px);
+  margin: clamp(22px, 3.6vh, 40px) 0 clamp(26px, 5vh, 56px);
   font-size: clamp(14px, 3.7vw, 17px);
   letter-spacing: 0.08em;
   color: inherit;

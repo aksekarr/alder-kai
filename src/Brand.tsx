@@ -24,6 +24,7 @@ export function Welcome({
       <h1>
         <Wordmark />
       </h1>
+      <small className="brand-descriptor">Wealth Management</small>
       <p>{greeting}</p>
       <button
         type="button"
