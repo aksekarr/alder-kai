@@ -174,7 +174,7 @@ export function BookingPanel({
               Confirm in demo
             </button>
           )}
-          <small>Demo only · No invitations sent</small>
+          <small>No invitations sent</small>
         </>
       )}
     </div>
@@ -283,7 +283,7 @@ export function ProposalPanel({
                 ? p.next + " · Eleanor by " + p.by
                 : "Eleanor will revise this proposal by " + p.by + "."}
           </p>
-          <small>Recorded in the demo only</small>
+          <small>Saved on this device</small>
         </div>
       ) : choice ? (
         <div className="booking">
@@ -301,7 +301,7 @@ export function ProposalPanel({
                 ? "This closes the proposal."
                 : "Eleanor will review this proposal. Add your comments in the conversation below."}
           </p>
-          <small>Demo only · No instruction will be sent</small>
+          <small>No instruction will be sent</small>
           <button className="primary" onClick={() => decide(choice)}>
             {choice === "Approved"
               ? "Confirm approval"
@@ -316,7 +316,7 @@ export function ProposalPanel({
       ) : (
         <>
           <p>{p.scope}</p>
-          <small>Respond by {p.due} · Demo only</small>
+          <small>Respond by {p.due}</small>
           <button className="primary" onClick={() => review("Approved")}>
             Review approval
           </button>

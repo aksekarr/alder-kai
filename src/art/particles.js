@@ -1,6 +1,33 @@
-import artwork from "./study.png";
+import artwork from "./samples.bin?url";
+// Three 512 × 500 particle colour fields and one 90 × 90 portrait, packed as RGB triples.
+async function readSamples() {
+  const response = await fetch(artwork);
+  if (!response.ok) throw Error("Cannot load sculpture samples");
+  const bytes = new Uint8Array(
+    await new Response(
+      response.body.pipeThrough(new DecompressionStream("gzip")),
+    ).arrayBuffer(),
+  );
+  if (bytes.length !== 3 * (3 * 512 * 500 + 90 * 90))
+    throw Error("Invalid sculpture samples");
+  let offset = 0;
+  function field(w, h) {
+    const frame = new ImageData(w, h);
+    for (let i = 0; i < frame.data.length; i += 4) {
+      frame.data[i] = bytes[offset++];
+      frame.data[i + 1] = bytes[offset++];
+      frame.data[i + 2] = bytes[offset++];
+      frame.data[i + 3] = 255;
+    }
+    return frame;
+  }
+  return {
+    tiles: Array.from({ length: 3 }, () => field(512, 500)),
+    face: field(90, 90),
+  };
+}
 export function mountArt(sky, portrait, theme, paused, page, onTheme) {
-  const img = new Image();
+  let disposed = false;
   let frameId = 0;
   const gl = sky.getContext("webgl", {
     alpha: true,
@@ -112,7 +139,7 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
       fallback();
       return;
     }
-    let pix = source.getImageData(theme * 512, 260, 512, 500).data,
+    let pix = source[theme].data,
       data = [];
     for (let i = 0; i < pix.length; i += 4) {
       let x = (((i / 4) % 512) - 256) / 512,
@@ -144,9 +171,7 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
     let tile = document.createElement("canvas");
     tile.width = 512;
     tile.height = 500;
-    tile
-      .getContext("2d")
-      .drawImage(img, theme * 512, 260, 512, 500, 0, 0, 512, 500);
+    tile.getContext("2d").putImageData(source[theme], 0, 0);
     sky.style.background =
       "url(" +
       tile.toDataURL() +
@@ -260,13 +285,10 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
       paint();
     }
   };
-  img.onload = () => {
-    let c = document.createElement("canvas");
-    c.width = 1536;
-    c.height = 1024;
-    source = c.getContext("2d", { willReadFrequently: true });
-    source.drawImage(img, 0, 0);
-    portrait.getContext("2d").drawImage(img, 28, 770, 90, 90, 0, 0, 90, 90);
+  function ready({ tiles, face }) {
+    if (disposed) return;
+    source = tiles;
+    portrait.getContext("2d").putImageData(face, 0, 0);
     try {
       if (gl) setup();
     } catch (e) {
@@ -275,10 +297,12 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
     resize();
     populate();
     frameId = requestAnimationFrame(loop);
-  };
+  }
   const observer = new ResizeObserver(resize);
   observer.observe(sky);
-  img.src = artwork;
+  readSamples()
+    .then(ready)
+    .catch((err) => console.warn("Artwork unavailable", err));
   return {
     select,
     update(nextPause, nextPage) {
@@ -287,7 +311,7 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
       resize();
     },
     dispose() {
-      img.onload = null;
+      disposed = true;
       observer.disconnect();
       cancelAnimationFrame(frameId);
       sky.onpointerdown =

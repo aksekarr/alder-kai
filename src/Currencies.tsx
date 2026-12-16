@@ -101,7 +101,7 @@ export function Currencies({ phase, hidden, open, ask }: Props) {
               : "Exchange money"}
       </h1>
       {hidden ? (
-        <p>Show balances to view your currency accounts.</p>
+        <p>Use the eye to reveal private details.</p>
       ) : home ? (
         <>
           <div className="big">{gbp(foreignCash)}</div>
@@ -122,7 +122,7 @@ export function Currencies({ phase, hidden, open, ask }: Props) {
               </button>
             ))}
           </div>
-          <small>Fixed demo rates · No exchange fee</small>
+          <small>Fixed rates · No exchange fee</small>
           <button
             className="primary"
             onClick={() => start(codes.find((c) => currencies[c] > 0) ?? "EUR")}
@@ -181,9 +181,7 @@ export function Currencies({ phase, hidden, open, ask }: Props) {
             </svg>
             <span>{buy ? code : "GBP"}</span>
           </div>
-          <div className="fx-caption">
-            £1 = {foreign(code, 1)} · Fixed demo rate
-          </div>
+          <div className="fx-caption">£1 = {foreign(code, 1)} · Fixed rate</div>
           {step === "quote" && (
             <>
               <button
@@ -267,7 +265,7 @@ export function Currencies({ phase, hidden, open, ask }: Props) {
           )}
           {done ? (
             <>
-              <p>15 Dec 2026 · AK-B{moves.length} · Demo</p>
+              <p>15 Dec 2026 · AK-B{moves.length}</p>
               <button className="primary" onClick={() => set("overview")}>
                 View currency accounts
               </button>

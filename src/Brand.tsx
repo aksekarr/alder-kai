@@ -21,7 +21,9 @@ export function Welcome({
 }) {
   return (
     <div className="welcome">
-      <Wordmark />
+      <h1>
+        <Wordmark />
+      </h1>
       <p>{greeting}</p>
       <button
         type="button"
@@ -31,6 +33,7 @@ export function Welcome({
         <img src={monogram} alt="" width={41} height={28} />
         <span>Enter</span>
       </button>
+      <small className="concept">Concept · Fictional data</small>
     </div>
   );
 }

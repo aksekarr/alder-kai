@@ -156,7 +156,7 @@ export function Ahead({
     return (
       <>
         <h1>Looking ahead</h1>
-        <p>Show balances to view your cash forecast.</p>
+        <p>Use the eye to reveal private details.</p>
       </>
     );
   return (

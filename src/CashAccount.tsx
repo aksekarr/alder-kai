@@ -68,7 +68,7 @@ function Statements({ book, phase }: { book: CashBook; phase: Phase }) {
         ))}
       </div>
       <div className="statement">
-        <small>{data.period} · Demo</small>
+        <small>{data.period}</small>
         {Object.entries({
           "Opening balance": data.start,
           "Money in": data.incoming,
@@ -142,7 +142,21 @@ export function CashAccount({
       <h1>{book}</h1>
       <div className="big">{money(closing, hidden)}</div>
       {hidden ? (
-        <p>Show balances to see your account and activity.</p>
+        <>
+          {" "}
+          <div className="bank-tabs" role="group" aria-label="Account tools">
+            {tabs.map((t) => (
+              <button
+                key={t}
+                aria-pressed={t === page}
+                onClick={() => setPage(t)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <p>Use the eye to reveal private details.</p>
+        </>
       ) : (
         <>
           <small>

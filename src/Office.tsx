@@ -159,6 +159,14 @@ export function Office({
   if (hidden)
     return (
       <section id="office">
+        {topic && (
+          <button className="back" onClick={() => setTopic("")}>
+            ‹ Private Office
+          </button>
+        )}
+        <button className="row" onClick={() => documents()}>
+          Document Centre <b>›</b>
+        </button>
         <p>Conversations and meeting notes are hidden.</p>
         <small>Use the eye above to view them.</small>
       </section>
@@ -350,7 +358,7 @@ export function Office({
               onChange={(e) => edit(e.target.value)}
             />
             <div className="line">
-              <small>Demo only · Stays on this device</small>
+              <small>Messages stay on this device</small>
               <small role="status">{status}</small>
             </div>
             <button className="primary" disabled={!draft.trim()} onClick={send}>

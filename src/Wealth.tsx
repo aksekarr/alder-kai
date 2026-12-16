@@ -1,17 +1,21 @@
+import { collateral, pledged } from "./investments";
 import { Contacts } from "./Contacts";
 import { Lombard } from "./Lombard";
 import { Portfolio, Positions, type PortfolioTab } from "./Portfolio";
 import { CashAccount } from "./CashAccount";
 import { Atlas } from "./Atlas";
 import { Ahead, scenarioSubject } from "./Ahead";
-import { outlook, movements } from "./model";
+import { outlook, movements, transferPhase } from "./model";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ledger, purposes, money, type Phase, type Position } from "./model";
 import { Changes } from "./Changes";
 import { PurposeMap } from "./PurposeMap";
-import { useStored } from "./storage";
+import { save, useStored } from "./storage";
 import { drawTransfer } from "./art/transfer";
+import type { Lens } from "./routes";
 type Props = {
+  lens?: Lens;
+  setLens?: (lens: Lens) => void;
   banking?: boolean;
   initialHolding?: string;
   phase: Phase;
@@ -42,24 +46,20 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
   const cashText = (v: number) => money(v, hidden);
   function next(p: Phase) {
     start.current = paused || !p ? null : performance.now();
-    if (p === 1) {
-      try {
-        localStorage.setItem(
-          "ak.main.transferIndex",
-          String(movements().length),
-        );
-      } catch {}
+    if (p === transferPhase.inTransit) {
+      save("transferIndex", movements().length);
     }
     change(p);
   }
   return (
     <>
-      <div className="kicker">Money in motion · Demo</div>
+      <div className="kicker">Money in motion</div>
       <h1 aria-live="polite">
         {["Review transfer", "In transit", "Cash received"][phase]}
       </h1>
       <div className="big">{cashText(50000)}</div>
       <small>Current account → Portfolio cash</small>
+      {phase === 0 && <small>Fixed amount for this simulation</small>}
       <canvas id="stream" ref={canvas} aria-label="Transfer progress" />
       <div className="endpoints">
         {[cash, transit, portfolio].map((n, i) => (
@@ -95,7 +95,7 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
           >
             View portfolio
           </button>
-          <button className="link" onClick={() => next(0)}>
+          <button className="link" onClick={() => next(transferPhase.idle)}>
             Reset transfer demo
           </button>
         </>
@@ -103,7 +103,9 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
         <button
           className="primary"
           disabled={!phase && cash < 50000}
-          onClick={() => next(phase ? 2 : 1)}
+          onClick={() =>
+            next(phase ? transferPhase.received : transferPhase.inTransit)
+          }
         >
           {phase ? "Simulate receipt" : "Confirm demo transfer"}
         </button>
@@ -113,22 +115,14 @@ function Transfer({ phase, change, paused, theme, hidden, open }: Props) {
 }
 export function Wealth(props: Props) {
   const { phase, open, ask, view, hidden } = props;
-  const {
-    accounts,
-    holdings,
-    portfolio,
-    cash,
-    foreignCash,
-    transit,
-    savings,
-    card,
-  } = ledger(phase);
+  const { accounts, holdings, portfolio, cash, foreignCash, savings, card } =
+    ledger(phase);
 
   const [portfolioTab, selectPortfolio] = useState<PortfolioTab>("Holdings");
   const groups = purposes(phase);
-  const [lens, setLens] = useState<"Holdings" | "Purpose" | "Family Atlas">(
-    "Holdings",
-  );
+  const [localLens, changeLens] = useState<Lens>("Holdings");
+  const lens = props.lens ?? localLens,
+    setLens = props.setLens ?? changeLens;
   const [early, setEarly] = useState(false);
   const [period, setPeriod] = useState(0);
   const [from, setFrom] = useState("");
@@ -137,7 +131,21 @@ export function Wealth(props: Props) {
   const selected = groups.find((g) => g.name === view);
   const origin = groups.find((g) => g.name === from);
   const debt = accounts.find((a) => a[0] === "Lending facility")!;
-  const bankingTotal = cash + foreignCash + savings + transit + debt[1] - card;
+  const bondsPledged = collateral
+    .filter((p) => p.group === "Fixed income")
+    .reduce((sum, p) => sum + p.market, 0);
+  const bankingGroups = [
+    {
+      label: "Everyday cash",
+      amount: cash + foreignCash + savings,
+      entries: ["Current account", "Flexi Saver", "Currency accounts"],
+    },
+    {
+      label: "Everyday borrowing",
+      amount: debt[1] - card,
+      entries: ["Credit card", "Lending facility"],
+    },
+  ];
   const position = [...accounts, ...holdings].find((a) => a[0] === view);
   const holding = position && holdings.includes(position);
   const move = (
@@ -328,6 +336,19 @@ export function Wealth(props: Props) {
                         </small>
                       </>
                     )}
+                    {!hidden && (
+                      <details className="pledge-note">
+                        <summary>
+                          {money(pledged, false)} pledged to Lombard lending
+                        </summary>
+                        <p>
+                          {money(pledged - bondsPledged, false)} in Growth and{" "}
+                          {money(bondsPledged, false)} in the bond fund shared
+                          by Security and Lifestyle. These holdings remain in
+                          your wealth and are restricted while pledged.
+                        </p>
+                      </details>
+                    )}
                     {row(accounts.find((a) => a[0] === "Credit card")!)}
                     {row(debt)}
                     {row(accounts.find((a) => a[0] === "Lombard lending")!)}
@@ -339,7 +360,6 @@ export function Wealth(props: Props) {
                         (a) =>
                           ![
                             "Current account",
-                            "In transit",
                             "Flexi Saver",
                             "Currency accounts",
                             "Credit card",
@@ -347,30 +367,19 @@ export function Wealth(props: Props) {
                           ].includes(a[0]),
                       )
                       .map(row)}
-                    <details className="bank-net">
-                      <summary>
-                        <span>Cash less borrowing</span>
-                        <span className="money">
-                          {money(bankingTotal, hidden)} <b>⌄</b>
-                        </span>
-                      </summary>
-                      <small>
-                        Included in total wealth. Manage these accounts in
-                        Banking.
-                      </small>
-                      {accounts
-                        .filter((a) =>
-                          [
-                            "Current account",
-                            "In transit",
-                            "Flexi Saver",
-                            "Currency accounts",
-                            "Credit card",
-                            "Lending facility",
-                          ].includes(a[0]),
-                        )
-                        .map(row)}
-                    </details>
+                    {bankingGroups.map((group) => (
+                      <details key={group.label} className="bank-net">
+                        <summary>
+                          <span>{group.label}</span>
+                          <span className="money">
+                            {money(group.amount, hidden)} <b>⌄</b>
+                          </span>
+                        </summary>
+                        {accounts
+                          .filter((a) => group.entries.includes(a[0]))
+                          .map(row)}
+                      </details>
+                    ))}
                   </>
                 )}
               </div>
@@ -382,7 +391,7 @@ export function Wealth(props: Props) {
                   transfer in transit. We deduct Lombard borrowing and everyday
                   debts once. Pledged investments remain in your portfolio.
                   Investment prices reflect the 14 December close. Cash and
-                  borrowing reflect the latest demo balances.
+                  borrowing reflect the latest balances.
                 </small>
               </details>
             </>
@@ -421,6 +430,28 @@ export function Wealth(props: Props) {
             </>
           )}
           <p>{selected.description}</p>
+          {!hidden && selected.name !== "Legacy" && (
+            <div className="transfer-note">
+              {selected.name === "Growth"
+                ? money(pledged - bondsPledged, false) +
+                  " of these investments secure your Lombard loan."
+                : "Security and Lifestyle share a bond fund with " +
+                  money(bondsPledged, false) +
+                  " pledged across both purposes. No separate split is recorded."}
+              <small>
+                Pledged investments are included here but restricted.
+              </small>
+              <button
+                className="link"
+                onClick={() => {
+                  setFrom(selected.name);
+                  open("Lombard lending");
+                }}
+              >
+                View Lombard lending ›
+              </button>
+            </div>
+          )}
           {selected.parts.map(row)}
           {selected.name === "Security" && phase > 0 && (
             <p className="info">
@@ -442,9 +473,6 @@ export function Wealth(props: Props) {
       ) : (
         position && (
           <>
-            <div className="kicker">
-              {props.banking ? "Banking" : holding ? "Holding" : "Wealth"}
-            </div>
             <h1>{view}</h1>
             <div className="big">{money(position[1], hidden)}</div>
             <small>{position[2]}</small>
@@ -491,9 +519,7 @@ export function Wealth(props: Props) {
             )}
             {view === "Investment portfolio" &&
               (hidden ? (
-                <p>
-                  Show balances to explore investments, performance and income.
-                </p>
+                <p>Use the eye to reveal private details.</p>
               ) : (
                 <Portfolio
                   tab={portfolioTab}

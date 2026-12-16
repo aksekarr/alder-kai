@@ -38,7 +38,7 @@ export function Atlas({ phase, paused, hidden, theme, ask }: Props) {
   if (hidden)
     return (
       <div className="atlas">
-        <p>Show balances to view relationships and access.</p>
+        <p>Use the eye to reveal private details.</p>
       </div>
     );
   if (mode === "preview")
@@ -48,7 +48,7 @@ export function Atlas({ phase, paused, hidden, theme, ask }: Props) {
           ‹ &nbsp; Return to Family Atlas
         </button>
         <div className="kicker">View-only preview</div>
-        <h1>{branch.viewer}</h1>
+        <h2>{branch.viewer}</h2>
         <small>{branch.relationship}</small>
         {visible.map((v) => (
           <div key={v.name} className="preview-sheet">

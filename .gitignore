@@ -5,3 +5,7 @@ dist/
 .env*
 
 Alder-Kai.html
+
+# Original visual studies are retained locally for reference.
+/brand/*.png
+/src/art/study.png

@@ -6,7 +6,7 @@ import { Payments } from "./Payments";
 import { Lending, International } from "./Facilities";
 import { Currencies } from "./Currencies";
 import { Products } from "./Products";
-import { Banking, paymentRoutes } from "./Banking";
+import { Banking } from "./Banking";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { stored, useStored } from "./storage";
@@ -19,8 +19,16 @@ import "./style.css";
 
 import { Drawer } from "./Drawer";
 import { themes, notifications, type Link } from "./quick";
-const tabs = ["Home", "Banking", "Wealth", "Private Office"] as const;
-type Tab = (typeof tabs)[number];
+import {
+  tabs,
+  owner,
+  products,
+  decodeRoute,
+  encodeRoute,
+  paymentRoutes,
+  type Tab,
+  type Lens,
+} from "./routes";
 function Icon({ d }: { d: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -29,37 +37,40 @@ function Icon({ d }: { d: string }) {
   );
 }
 function App() {
-  const [welcome, setWelcome] = useState(true);
-  const [tab, setTab] = useState<Tab>("Home");
+  const [initial] = useState(() => decodeRoute(location.hash));
+  const [welcome, setWelcome] = useState(!initial);
+  const [tab, setTab] = useState<Tab>(initial?.tab ?? "Home");
+  const [lens, setLens] = useState<Lens>(initial?.lens ?? "Holdings");
   const page = tabs.indexOf(tab);
   const banking = tab === "Banking",
     office = tab === "Private Office",
     finance = banking || tab === "Wealth";
-  const [view, setView] = useState("overview");
+  const [view, setView] = useState(initial?.view ?? "overview");
   const documents = office && view.startsWith("documents");
   const paperId = view.split(":")[1] || "";
   const paymentView = Object.hasOwn(paymentRoutes, view)
     ? paymentRoutes[view as keyof typeof paymentRoutes]
     : undefined;
-  const [phase, change] = useStored<Phase>("phase", 0);
-  const [hidden, hide] = useStored("hide", false);
-  const [drawer, toggle] = useState(false);
-  const [shortcut, jump] = useState<Link>();
+  const [phase, setTransferPhase] = useStored<Phase>("phase", 0);
+  const [hidden, setHidden] = useStored("hide", false);
+  const [drawer, setDrawerOpen] = useState(false);
+  const [shortcut, setShortcut] = useState<Link>();
   const [name, rename] = useStored("greeting", "Alexander");
-  const [read, mark] = useStored<string[]>("read", []);
-  const [muted, mute] = useStored<string[]>("muted", []);
+  const [read, setRead] = useStored<string[]>("read", []);
+  const [muted, setMuted] = useStored<string[]>("muted", []);
   const notices = tab === "Home" && !welcome ? notifications(phase, muted) : [];
   const unread = !hidden && notices.some((n) => !read.includes(n.id));
   function visit(item: Link) {
-    toggle(false);
-    jump(item);
+    setDrawerOpen(false);
+    setLens("Holdings");
+    setShortcut(item);
     setTab(item.view.startsWith("documents") ? "Private Office" : item.group);
     setView(item.view);
     setTopic(item.topic ?? "");
-    if (item.view === "International") returnTo("overview");
+    if (item.view === "International") setInternationalFrom("overview");
   }
   const [theme, setTheme] = useStored<number>("theme", 1);
-  const [seni, start] = useState("");
+  const [seni, openSeni] = useState("");
   const [handoff, setHandoff] = useState("");
   const [topic, setTopic] = useState("");
   const [paused, pause] = useStored(
@@ -67,6 +78,56 @@ function App() {
     matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
 
+  // URLs identify public screens only. Keep personal topics, payees and drafts out of the URL.
+  const trail = useRef(
+    new Map<
+      string,
+      {
+        topic: string;
+        shortcut?: Link;
+        view: string;
+        lens: Lens;
+        internationalFrom: string;
+      }
+    >(),
+  );
+  const restoring = useRef(false);
+  const position = useRef(0);
+  const [session] = useState(() => String(Date.now()));
+  const [restored, recordRestore] = useState(0);
+  useLayoutEffect(() => {
+    function restore() {
+      const route = decodeRoute(location.hash);
+      const saved = trail.current.get(history.state?.ak);
+      restoring.current = true;
+      recordRestore((n) => n + 1);
+      setWelcome(!route);
+      setTab(route?.tab ?? "Home");
+      setView(saved?.view ?? route?.view ?? "overview");
+      setLens(saved?.lens ?? route?.lens ?? "Holdings");
+      setTopic(saved?.topic ?? "");
+      setShortcut(saved?.shortcut);
+      setInternationalFrom(saved?.internationalFrom ?? "Currency accounts");
+      setDrawerOpen(false);
+      openSeni("");
+      setHandoff("");
+    }
+    window.addEventListener("popstate", restore);
+    if (initial && stored("privateStart", false)) setHidden(true);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  useLayoutEffect(() => {
+    if (restoring.current) {
+      restoring.current = false;
+      return;
+    }
+    const hash = welcome ? "" : encodeRoute(tab, view, lens);
+    const id = session + "-" + ++position.current;
+    trail.current.set(id, { topic, shortcut, view, lens, internationalFrom });
+    const url = location.href.split("#")[0] + hash;
+    if (position.current === 1) history.replaceState({ ak: id }, "", url);
+    else history.pushState({ ak: id }, "", url);
+  }, [tab, view, lens, topic, welcome, shortcut, restored]);
   const [sky] = useState(() => {
     const canvas = document.createElement("canvas");
     canvas.id = "sky";
@@ -82,35 +143,18 @@ function App() {
     ", " +
     name;
   function go(destination: Tab) {
-    jump(undefined);
+    setShortcut(undefined);
     setView("overview");
-    if (destination === "Private Office") setTopic("");
+    setLens("Holdings");
+    setTopic("");
     setTab(destination);
   }
-  const [internationalFrom, returnTo] = useState("Currency accounts");
+  const [internationalFrom, setInternationalFrom] =
+    useState("Currency accounts");
   function open(next: string) {
-    jump(undefined);
-    if (next === "International") returnTo(view);
-    if (
-      [
-        "Current account",
-        "Flexi Saver",
-        "Currency accounts",
-        "Credit card",
-        "Debit card",
-        "Credit account",
-        "Lending facility",
-        "International",
-        "move",
-        "Upcoming",
-        "Payments",
-        "Schedule",
-        "Details",
-        "Statements",
-      ].includes(next)
-    )
-      setTab("Banking");
-    if (["Investment portfolio", "ahead"].includes(next)) setTab("Wealth");
+    setShortcut(undefined);
+    if (next === "International") setInternationalFrom(view);
+    setTab(owner(next, tab));
     setView(next);
   }
   function ask(s: string) {
@@ -161,7 +205,7 @@ function App() {
     art.current?.update(paused || !!seni || drawer, page);
   }, [paused, page, view, topic, hidden, seni, drawer]);
   return (
-    <SeniContext.Provider value={{ start, paused, theme }}>
+    <SeniContext.Provider value={{ start: openSeni, paused, theme }}>
       <main
         ref={root}
         className={
@@ -170,7 +214,7 @@ function App() {
             ? "arrival"
             : page
               ? "inner" +
-                (documents || (finance && view !== "overview") ? " detail" : "")
+                (documents || (office && topic) || (finance && view !== "overview") ? " detail" : "")
               : "")
         }
       >
@@ -181,7 +225,7 @@ function App() {
               aria-label="Quick access"
               aria-haspopup="dialog"
               aria-expanded={drawer}
-              onClick={() => toggle(true)}
+              onClick={() => setDrawerOpen(true)}
             >
               <Icon d="M3 6h18M3 12h13M3 18h18" />
               {unread && (
@@ -208,7 +252,7 @@ function App() {
           </button>
           <button
             aria-label={hidden ? "Show balances" : "Hide balances"}
-            onClick={() => hide(!hidden)}
+            onClick={() => setHidden(!hidden)}
           >
             <Icon
               d={
@@ -218,6 +262,9 @@ function App() {
             />
           </button>
         </header>
+        {!welcome && view === "overview" && (!office || !topic || hidden) && (
+          <h1 className="visually-hidden">{tab}</h1>
+        )}
         <div id="intro">
           <div id="hello">
             {
@@ -250,6 +297,13 @@ function App() {
         </div>
         <div id="art">
           <div id="choices" role="group" aria-label="Opening theme">
+            <button
+              className="home-motion"
+              aria-label={paused ? "Play motion" : "Pause motion"}
+              onClick={() => pause(!paused)}
+            >
+              <Icon d={paused ? "M8 5L19 12L8 19Z" : "M9 6V18M15 6V18"} />
+            </button>
             {themes.map((name, i) => (
               <button
                 key={name}
@@ -266,12 +320,12 @@ function App() {
           <Welcome
             greeting={greeting}
             enter={() => {
-              if (stored("privateStart", false)) hide(true);
+              if (stored("privateStart", false)) setHidden(true);
               setWelcome(false);
             }}
           />
         )}
-        <article hidden={finance || documents}>
+        <article hidden={finance || documents || (office && !!topic)}>
           <div className="office-pair">
             <button aria-label="Speak to Eleanor" id="banker" onClick={contact}>
               <canvas id="portrait" ref={portrait} width="90" height="90" />
@@ -283,7 +337,7 @@ function App() {
             <button
               aria-label="Speak to Seni"
               onClick={() =>
-                start(office && topic && topic !== actions ? topic : general)
+                openSeni(office && topic && topic !== actions ? topic : general)
               }
             >
               <Portrait />
@@ -316,19 +370,13 @@ function App() {
           <Currencies {...{ phase, hidden, open, ask }} />
         ) : banking && paymentView ? (
           <Payments
-            key={view}
+            key={JSON.stringify([view, shortcut?.ending, shortcut?.receipt])}
             {...{ phase, hidden, theme, paused, open, ask }}
             initial={paymentView}
             initialEnding={shortcut?.ending}
             initialReceipt={shortcut?.receipt}
           />
-        ) : banking &&
-          [
-            "Flexi Saver",
-            "Credit card",
-            "Debit card",
-            "Credit account",
-          ].includes(view) ? (
+        ) : banking && products.includes(view) ? (
           <Products
             key={view}
             {...{ view, phase, hidden, ask, open, theme, paused }}
@@ -338,11 +386,13 @@ function App() {
         ) : (
           finance && (
             <Wealth
+              lens={lens}
+              setLens={setLens}
               initialHolding={shortcut?.holding}
               key={tab}
               {...{
                 phase,
-                change,
+                change: setTransferPhase,
                 hidden,
                 view,
                 open,
@@ -356,6 +406,7 @@ function App() {
         )}
         {documents ? (
           <Documents
+            key={paperId}
             {...{ phase, hidden, ask }}
             initial={paperId}
             fromInbox={!!shortcut}
@@ -396,12 +447,12 @@ function App() {
             pause,
             notices,
             read,
-            mark,
+            mark: setRead,
             muted,
-            mute,
+            mute: setMuted,
             visit,
           }}
-          close={() => toggle(false)}
+          close={() => setDrawerOpen(false)}
           choose={(i) => art.current?.select(i)}
         />
       )}
@@ -410,9 +461,9 @@ function App() {
           topic={seni}
           phase={phase}
           hidden={hidden}
-          close={() => start("")}
+          close={() => openSeni("")}
           forward={(text) => {
-            start("");
+            openSeni("");
             setHandoff(text);
             ask(seni);
           }}

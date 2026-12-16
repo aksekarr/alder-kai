@@ -2,15 +2,7 @@ import { Contacts } from "./Contacts";
 import { defaultSchedule, ledger, money, outlook, type Phase } from "./model";
 import { stored } from "./storage";
 
-export const paymentRoutes = {
-  "Pay someone": "form",
-  Transfer: "between",
-  Payees: "payees",
-  History: "history",
-  Payments: "home",
-  Schedule: "schedule",
-} as const;
-
+import { paymentRoutes } from "./routes";
 const shortcuts = [
   ["Pay someone", "M5 18 19 4M7 4h12v12M4 21h16"],
   ["Transfer", "M3 8h18l-5-5M21 16H3l5 5"],

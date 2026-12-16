@@ -1,72 +1,44 @@
 # Alder Kai
 
-A mobile private banking concept with synthetic data. Open Alder-Kai.html directly in a browser for the offline demo. The project has no backend. Messages, theme, demo transfer state and preferences use browser-local storage. Use fictional information only.
+What should a private bank feel like between conversations with your banker?
 
-## Development on Apple silicon
+Alder Kai is a mobile private banking concept built around one fictional client, Alexander Ashford, and his banker, Eleanor Shaw. The same portfolio can be explored by account, purpose or family interest. A change in wealth can be traced to the movements behind it. A question about a holding can follow the client into a conversation with Eleanor.
 
-Use Node 22.13 or newer. The local workspace has dependencies installed. For a fresh checkout or extracted ZIP, run `npm ci` once and then `npm run dev`. Open the address Vite prints. The lockfile was generated on macOS arm64. If moving to another architecture, run `npm install` to resolve platform-specific optional binaries.
+## Run the prototype
 
-- `npm test` checks reconciliation, masking and transfer animation behaviour.
-- `npm run build` checks TypeScript, writes the static site to dist and produces Alder-Kai.html for offline review.
-- `npm run preview` serves the production build locally.
-- For GitHub Pages the deployable folder is dist. Relative URLs support a repository subpath. No deployment is configured.
+Use Node.js 22.13 or newer. From a fresh checkout, run the following commands.
 
-## Source
+```sh
+npm ci
+npm run dev
+```
 
-- src/main.tsx contains navigation, theme and privacy controls.
-- src/Banking.tsx provides everyday account, payments and borrowing shortcuts.
-- src/Wealth.tsx and src/model.ts handle financial details, the consolidated breakdown and the shared transfer flow.
-- src/Office.tsx handles the contextual conversation with Eleanor.
-- src/art/particles.js preserves the original WebGL sculptures, sampling src/art/study.png.
-- src/art/transfer.js draws the two branches, travelling light and sparks.
-- src/style.css and src/fonts contain the visual system and font licences.
+Open the local address printed by Vite. The app is designed for a phone. On desktop, try a viewport around 390 × 844.
 
-## Walkthrough
+- `npm test` runs the test suite.
+- `npm run build` checks TypeScript, creates the static site in `dist/` and generates `Alder-Kai.html` for offline viewing. Open that file in a modern browser. The generated file is excluded from source control.
+- `npm run preview` serves the production build. The GitHub workflow checks changes and packages the offline file. It does not publish the site.
 
-Select the three sculptures on Home. Open Banking → Transfer → Portfolio cash. Confirm the demo transfer, then simulate receipt. With the original demo balances, total wealth remains £5,519,141. Reset the transfer from the receipt. Open Wealth, then Investment portfolio, then Global equities and Discuss with Eleanor. Check the subject, save a draft or send a local demo message. The eye hides financial figures and messages. Pause stops the artwork and skips the transfer animation.
+## Three moments to try
 
-## Product direction
+**What changed?** Open Wealth and choose What changed? The £58,391 increase includes an incoming £40,000 distribution. Tap the curve’s categories to see how markets, currency and fees account for the remaining £18,391. The curve connects contributions in sequence. Its horizontal axis represents categories.
 
-Read [Alder-Kai-Design.md](Alder-Kai-Design.md) for the approved visual decisions, research synthesis, next build and year-in-review concept.
+**Money in motion.** From Banking, choose Transfer and then Portfolio cash. The illustration moves £50,000 from the current account. Cash updates immediately while investments retain their dated valuation. The amount in transit counts once throughout, keeping initial net wealth at £5,519,141. Simulate receipt, then use the reset control to replay it.
 
-## Wealth by purpose
+**A question with context.** In Wealth, open Lombard lending. Ask Seni about headroom and continue with Eleanor. Review the editable draft in its own thread. The same question can go straight to Eleanor. In Family Atlas, inspect what a family member is allowed to see.
 
-Choose Wealth, then Purpose. Explore Security, Lifestyle, Growth and Legacy. Fixed income is allocated across Security and Lifestyle. Borrowing is deducted once. During a transfer, Security still includes the pending cash until it arrives. Select a purpose and use Discuss with Eleanor to carry its name into Private Office.
+## Design and product decisions
 
-Map uses the area of each particle world to show its share of gross assets. Select a world or its label to inspect the allocation. List shows the same breakdown in rows. Hiding amounts equalises all four worlds and removes the percentage indicators.
+A bank can show a precise number even when the data behind it arrives at different times. Alder Kai displays those times, separates money paid in from changes in value, and distinguishes wealth from cash available to spend. Pledged assets still count as wealth. A shared bond pledge is shown once because the model has no per-purpose split.
 
-## Payments
+The three moving sculptures are personal choices. Their appearance has no relationship to account size or investment outcomes. Home offers quick access to six customisable destinations, motion controls, a privacy switch and a short note from Eleanor.
 
-Banking → Pay someone opens a synthetic sterling payment from the current account. Use fictional names and references only. The demo assigns payee identifiers locally. Immediate payments update account activity, statements, wealth attribution and the forecast. Payment history opens receipts linked to Eleanor’s conversation threads.
+To share a view, append `#/wealth/changed`, `#/wealth/family-atlas`, `#/wealth/purpose` or `#/wealth/lombard-lending` to the running app’s base address. Personal drafts, payment details and private conversation subjects stay out of links.
 
-Choose a future date or a fixed weekly or monthly standing order within 16 December 2026 to 15 March 2027. Upcoming payments lets you skip a date or cancel an order. The simulated date stays at 15 December, so scheduled payments affect only the forecast.
+## Scope and provenance
 
-## Currency accounts
+All financial data is synthetic. The scenario is dated 15 December 2026. Payments use whole pounds and exchanges use illustrative fixed rates. Seni uses scripted answers. No bank, AI service or messaging backend is connected. Changes, messages and preferences are kept in browser storage on this device. Only enter fictional information. The eye conceals information on screen and is not a security lock.
 
-Open Banking → Currency accounts or Transfer → Currency accounts. The euro and US dollar accounts start empty. Choose an account and enter a whole sterling amount to exchange from the current account. Reverse direction to sell the equivalent back. Fixed illustrative rates of €1.15 and US$1.25 per pound apply with no fee. Exchange history and current account entries share a receipt ID. Only sterling current account cash funds the 90-day forecast.
+AI-assisted imagery includes the sculpture source studies and Eleanor’s portrait. Seni’s particle portrait uses data adapted from the earlier Seni prototype. The shipped artwork contains only the colour samples used by the renderer. See [the design guide](Alder-Kai-Design.md) for implementation choices.
 
-## Overseas payments and borrowing
-
-Banking → Pay someone → International payments lets you send to three fictional beneficiaries and advance delivery manually. Sterling funding adds a £5 demo fee. A matching currency balance has no fee. The debit is recorded once on sending. Reopen tracking from History.
-
-Banking → Lending facility shows a £500,000 illustrative limit, drawdowns and principal repayments. Daily interest is estimated at 5.25% per year over 365 days. It is excluded from actual balances and the forecast.
-
-## Investment portfolio
-
-In Wealth → Investment portfolio, expand an asset class and tap an investment to see its cost and unrealised gain or loss. Performance uses sampled fictional closing values with income retained and fees deducted. Drag the curve or use the arrow keys to inspect a date. There are no external portfolio flows within the history. The simulated transfer arrives after the final close. Income separates payments credited to portfolio cash from expected distributions.
-
-## Lombard lending
-
-Wealth → Lombard lending shows a separate £750,000 secured liability already outstanding at both comparison dates. The four pledged lots are part of the existing portfolio. Their £1.2m lending value leaves £450,000 collateral headroom, while the £1m facility caps additional borrowing at £250,000.
-
-Notices contains the fictional October warning and resolved call. Each opens its own dated discussion with Eleanor. The latest position is a fixed bank snapshot. No live notifications, simulated market shocks or client-directed collateral changes are enabled.
-
-## Documents and visual continuity
-
-Private Office → Document Centre contains four statements, a close-of-day portfolio valuation, an illustrative tax certificate and Eleanor’s letter. Open a document to print or save it through the browser print dialogue. Statements also offer CSV exports. Discussions use the document reference and period.
-
-The same WebGL canvas moves from the overview to the upper right of detail screens. It inherits the selected sculpture and pause state, and scrolls with the heading.
-
-## Private Office
-
-Choose a time and format for the 16 December review, reschedule it or cancel while retaining the agenda. Actions & proposals groups work by owner. Open a proposal to read its supporting document, discuss it with Eleanor, or review a decision. Approval assigns report preparation to Eleanor. A revision request and a decline have their own confirmation steps. Decisions and appointments are local demo records only. They never send instructions or invitations.
+All rights reserved for the original project materials. The bundled fonts retain their own licences for [Albert Sans](src/fonts/Albert-LICENSE) and [Newsreader](src/fonts/Newsreader-LICENSE).

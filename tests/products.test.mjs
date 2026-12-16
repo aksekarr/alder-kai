@@ -28,12 +28,12 @@ test("Saver and card movements preserve net wealth without including unused cred
   }
   assert.deepEqual(balances(0, log), {
     cash: 143250,
-    savings: 27500,
+    savings: 22500,
     card: 0,
     availableCredit: 30000,
   });
   assert.equal(canMove(0, log, { kind: "Repay", amount: 1 }), false);
-  assert.equal(canMove(0, log, { kind: "Withdraw", amount: 27501 }), false);
+  assert.equal(canMove(0, log, { kind: "Withdraw", amount: 22501 }), false);
   assert.equal(canMove(1, log, { kind: "Save", amount: 100000 }), false);
 });
 test("Paying the card early reduces both current cash and the forecast repayment", () => {
@@ -89,10 +89,13 @@ test("Currency exchanges reconcile statement, forecast, wealth and reverse limit
         log.push(buy);
         const after = ledger(phase);
         assert.equal(after.total, start.total);
-        assert.equal(after.foreignCash, 10001);
+        assert.equal(after.foreignCash, start.foreignCash + 10001);
         assert.equal(after.cash, start.cash - 10001);
         assert.equal(after.savings, start.savings);
-        assert.equal(after.currencies[currency], 10001);
+        assert.equal(
+          after.currencies[currency],
+          start.currencies[currency] + 10001,
+        );
         assert.equal(outlook(phase, false).opening, after.cash);
         assert.equal(purposes(phase)[0].value, reserve);
         assert.equal(
@@ -106,7 +109,13 @@ test("Currency exchanges reconcile statement, forecast, wealth and reverse limit
             foreign(currency, 10001),
           ),
         );
-        assert.equal(canMove(phase, log, { ...sell, amount: 10002 }), false);
+        assert.equal(
+          canMove(phase, log, {
+            ...sell,
+            amount: start.currencies[currency] + 10002,
+          }),
+          false,
+        );
         assert.ok(canMove(phase, log, sell));
         log.push(sell);
         assert.deepEqual(ledger(phase), start);

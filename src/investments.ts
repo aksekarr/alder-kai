@@ -136,6 +136,7 @@ export const collateral = lots.map(([name, units, rate]) => {
   const market = units * instrument.price;
   return {
     name,
+    group: instrument.group,
     units,
     rate,
     market,

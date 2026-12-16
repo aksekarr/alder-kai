@@ -1,3 +1,4 @@
+import { stored } from "./persistence.ts";
 // Existing sterling borrowing at all three demo valuations. The pledged
 // securities already belong to the investment portfolio.
 export const lombardDebt = 750000;
@@ -11,7 +12,8 @@ export function marginPosition(lendingValue: number) {
   };
 }
 
-export type Phase = 0 | 1 | 2;
+export const transferPhase = { idle: 0, inTransit: 1, received: 2 } as const;
+export type Phase = (typeof transferPhase)[keyof typeof transferPhase];
 export type Position = [
   name: string,
   value: number,
@@ -45,8 +47,20 @@ export function foreign(code: Currency, gbp: number) {
     currency: code,
   });
 }
+// Sterling equivalent carved out of the existing £25,000 savings allocation.
+// Keep the old split for local histories which already spent those savings.
+function initialEuroReserve() {
+  let saver = 25000;
+  for (const m of movements()) {
+    if (m.kind === "Save") saver += m.amount;
+    if (m.kind === "Withdraw") saver -= m.amount;
+    if (saver < 5000) return 0;
+  }
+  return 5000;
+}
+const euroReserve = initialEuroReserve();
 export function currencyBalances(moves = movements()) {
-  const result = { EUR: 0, USD: 0 };
+  const result = { EUR: euroReserve, USD: 0 };
   for (const m of moves)
     if (m.kind === "Exchange")
       result[m.currency] += m.buy ? m.amount : -m.amount;
@@ -88,11 +102,7 @@ export const cardPurchases = [
   ["28 Nov", "Linden Books", 420],
 ] as const;
 export function movements(): Movement[] {
-  try {
-    return JSON.parse(localStorage.getItem("ak.main.movements") || "[]") ?? [];
-  } catch {
-    return [];
-  }
+  return stored<Movement[]>("movements", []);
 }
 export function currentDelta(m: Movement) {
   if (m.kind === "Overseas") return m.local ? 0 : -m.amount - sendingFee(m);
@@ -104,7 +114,7 @@ export function currentDelta(m: Movement) {
 }
 export function balances(phase: Phase, moves = movements()) {
   let cash = phase ? 100000 : 150000,
-    savings = 25000,
+    savings = 25000 - euroReserve,
     card = cardPurchases.reduce((a, p) => a + p[2], 0);
   for (const m of moves) {
     cash += currentDelta(m);
@@ -137,8 +147,8 @@ export const ledger = (phase: Phase, moves = movements()) => {
   const { cash, savings, card, availableCredit } = balances(phase, moves);
   const currencies = currencyBalances(moves);
   const foreignCash = currencies.EUR + currencies.USD;
-  const transit = phase === 1 ? 50000 : 0,
-    received = phase === 2 ? 50000 : 0;
+  const transit = phase === transferPhase.inTransit ? 50000 : 0,
+    received = phase === transferPhase.received ? 50000 : 0;
   const holdings: Position[] = [
     [
       "Global equities",
@@ -319,11 +329,16 @@ export function purposes(phase: Phase) {
 // Synthetic contributions. FX is the residual after local price changes,
 // including the price/currency interaction. Internal cash movements net to zero.
 export const comparisons = [
-  { label: "Last review", date: "30 Nov", opening: 6210750 - lombardDebt },
-  { label: "Last check", date: "11 Dec", opening: 6270750 - lombardDebt },
+  { label: "Last review", date: "30 Nov", opening: 5460750 },
+  { label: "Last check", date: "11 Dec", opening: 5520750 },
 ] as const;
 const events = [
-  { day: 2, kind: "External cash", source: "Sterling deposit", value: 40000 },
+  {
+    day: 2,
+    kind: "External cash",
+    source: "Ashford Consulting distribution",
+    value: 40000,
+  },
   { day: 10, kind: "Fees", source: "Portfolio management", value: -1219 },
   { day: 11, kind: "Markets", source: "Global equities", value: 23100 },
   { day: 11, kind: "Markets", source: "Fixed income", value: 4810 },
@@ -332,10 +347,10 @@ const events = [
   { day: 14, kind: "Markets", source: "Fixed income", value: 850 },
   { day: 14, kind: "Currency", source: "US dollar exposure", value: 641 },
 ];
-export function attribution(period: number, phase: Phase) {
+export function attribution(period: number, phase: Phase, moves = movements()) {
   const start = comparisons[period];
   const records = events.filter((e) => e.day > (period ? 11 : 0));
-  for (const m of movements())
+  for (const m of moves)
     if (m.kind === "Pay")
       records.push({
         day: 15,
@@ -362,7 +377,7 @@ export function attribution(period: number, phase: Phase) {
     const entries = records.filter((e) => e.kind === name);
     return { name, entries, value: entries.reduce((s, e) => s + e.value, 0) };
   });
-  const close = ledger(phase).total;
+  const close = ledger(phase, moves).total;
   const delta = close - start.opening;
   return { start, parts, close, delta, afterFlows: delta - parts[0].value };
 }
@@ -526,7 +541,12 @@ export function visibleTo(
 
 export type CashBook = "Current account" | "Portfolio cash";
 export const cashBooks: CashBook[] = ["Current account", "Portfolio cash"];
-export function cashActivity(book: CashBook, phase: Phase) {
+export function cashActivity(
+  book: CashBook,
+  phase: Phase,
+  moves = movements(),
+  transferIndex = stored("transferIndex", 0),
+) {
   const current = book === "Current account";
   const november: [number, string, string, number][] = current
     ? [
@@ -535,8 +555,8 @@ export function cashActivity(book: CashBook, phase: Phase) {
         [12, "Northbank Insurance", "Home insurance", -1260],
         [17, "Linden Architects", "Garden studio", -8500],
         [20, "Ashford Consulting", "Salary", 12000],
-        [23, "Marley & Finch", "Legal fees", -3250],
-        [27, "Alder Kai credit card", "Card repayment", -4250],
+        [23, "Marley & Finch", "Legal fees", -3520],
+        [27, "Alder Kai credit card", "Card repayment", -3980],
       ]
     : [
         [5, "Sterling bond", "Coupon", 3250],
@@ -562,17 +582,16 @@ export function cashActivity(book: CashBook, phase: Phase) {
     id: current ? "AK-C1202" : "AK-P1210",
     date: record.day + " Dec",
     name: record.source,
-    reference: current ? "Ashford Consulting · Distribution" : "December fee",
+    reference: current ? "Distribution" : "December fee",
     amount: record.value,
     balance: (running += record.value),
     status: "Completed",
   });
-  const history = current ? movements() : [];
-  let split = history.length;
-  try {
-    if (phase && current)
-      split = Number(localStorage.getItem("ak.main.transferIndex") ?? 0);
-  } catch {}
+  const history = current ? moves : [];
+  const split =
+    phase && current && Number.isInteger(transferIndex)
+      ? Math.max(0, Math.min(history.length, transferIndex))
+      : history.length;
   const append = (m: Movement, i: number) => {
     const amount = currentDelta(m);
     if (!amount) return;

@@ -11,9 +11,9 @@ const html = read("dist/index.html")
       '<script type="module">' +
       read("dist/" + file)
         .replaceAll(
-          /study-[\w-]+\.png/g,
+          /samples-[\w-]+\.bin/g,
           (asset) =>
-            "data:image/png;base64," +
+            "data:application/octet-stream;base64," +
             fs.readFileSync("dist/assets/" + asset).toString("base64"),
         )
         .replaceAll("</script", "<\\/script") +
@@ -22,7 +22,7 @@ const html = read("dist/index.html")
 if (
   html.includes('src="./assets/') ||
   html.includes('href="./assets/') ||
-  !html.includes("data:image/png")
+  !html.includes("data:application/octet-stream")
 )
   throw Error("Incomplete offline bundle");
 fs.writeFileSync(

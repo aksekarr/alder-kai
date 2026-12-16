@@ -157,7 +157,7 @@ export function Lending({ phase, hidden, open, ask }: Props) {
               : "Repay borrowing"}
       </h1>
       {hidden ? (
-        <p>Show balances to view your facility.</p>
+        <p>Use the eye to reveal private details.</p>
       ) : home ? (
         <>
           <div className="big">{gbp(debt)}</div>
@@ -220,7 +220,7 @@ export function Lending({ phase, hidden, open, ask }: Props) {
       ) : step === "done" ? (
         <>
           <div className="big">{gbp(+input)}</div>
-          <small>15 Dec 2026 · AK-B{log.length} · Demo</small>
+          <small>15 Dec 2026 · AK-B{log.length}</small>
           <Line label="Outstanding" value={gbp(debt)} />
           <Line label="Available to draw" value={gbp(available)} />
           <Line label="Current account" value={gbp(cash)} />
@@ -393,10 +393,10 @@ export function International({
       </button>
       <h1>{title}</h1>
       {hidden ? (
-        <p>Show balances to view international payments.</p>
+        <p>Use the eye to reveal private details.</p>
       ) : home ? (
         <>
-          <small>Euro and US dollar payments · Demo</small>
+          <small>Euro and US dollar payments</small>
           <button
             className="primary"
             onClick={() => {
@@ -485,9 +485,7 @@ export function International({
                   ? "Enter the sterling equivalent. Funds come directly from your " +
                     currency +
                     " account."
-                  : "Fixed demo rate · £1 = " +
-                    foreign(currency, 1) +
-                    " · £5 fee"}
+                  : "Fixed rate · £1 = " + foreign(currency, 1) + " · £5 fee"}
               </small>
             </>
           ) : (

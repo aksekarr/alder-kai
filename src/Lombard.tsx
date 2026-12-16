@@ -108,16 +108,11 @@ export function Lombard({
     <div className="lombard">
       <h1>Lombard lending</h1>
       {hidden ? (
-        <p>
-          Show balances to view your facility, pledged holdings and notices.
-        </p>
+        <p>Use the eye to reveal private details.</p>
       ) : (
         <>
           <div className="big">{gbp(lombardDebt)}</div>
-          <small>
-            Outstanding · {(100 * lombardDebt) / lombardLimit}% of{" "}
-            {gbp(lombardLimit)} facility
-          </small>
+          <small>Borrowed against a {gbp(lombardLimit)} facility</small>
           <div className="lenses" role="group" aria-label="Lombard lending">
             {["Facility", "Collateral", "Notices"].map((t) => (
               <button
@@ -138,7 +133,7 @@ export function Lombard({
               <small>{stamp}</small>
               <Cover />
               <div className="line cover-label">
-                <small>{usage * 100}% of lending value used</small>
+                <small>{usage * 100}% of collateral lending value used</small>
                 <small>Headroom</small>
               </div>
               <div className="line">
@@ -151,8 +146,9 @@ export function Lombard({
                 <Line name="Available to draw" value={available} />
               </div>
               <p>
-                Your collateral covers {gbp(headroom)} more than you owe. Your
-                agreed facility limit leaves {gbp(available)} available to draw.
+                Your collateral supports another {gbp(headroom)}. You’ve used{" "}
+                {(100 * lombardDebt) / lombardLimit}% of your agreed credit
+                limit, leaving {gbp(available)} available to draw.
               </p>
               <Contacts ask={ask} subject={() => subject} />
             </>

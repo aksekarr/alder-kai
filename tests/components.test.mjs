@@ -169,7 +169,7 @@ test("Cash privacy masks identifiers, transaction details and exports", () => {
     assert.match(render(false), /Statements/);
     assert.doesNotMatch(
       render(true),
-      /£\d|1234|AK-|Statements|Download|Sterling deposit|Internal transfer/,
+      /£\d|1234|AK-|Download|Ashford Consulting distribution|Internal transfer/,
     );
   }
 });
@@ -204,7 +204,8 @@ test("Wealth includes cash in transit until portfolio receipt", () => {
     const html = renderToStaticMarkup(
       React.createElement(Wealth, { phase, view: "overview", hidden: false }),
     );
-    assert.ok(html.includes(phase === 2 ? "−£129,250" : "−£79,250"));
+    assert.ok(html.includes(phase ? "£125,000" : "£175,000"));
+    assert.ok(html.includes("−£254,250"));
     assert.ok(html.includes(phase === 2 ? "£4,550,000" : "£4,500,000"));
     assert.equal(html.includes("In transit"), phase === 1);
   }
@@ -224,7 +225,7 @@ test("Card and saver details honour privacy", () => {
     renderToStaticMarkup(
       React.createElement(Products, { view, hidden, phase: 0 }),
     );
-  assert.match(render("Flexi Saver", false), /812.50/);
+  assert.match(render("Flexi Saver", false), /650.00/);
   assert.match(render("Credit card", false), /25,750/);
   for (const view of [
     "Credit card",
@@ -595,4 +596,28 @@ test("Payment notifications link to the corresponding receipt", () => {
     if (prior) Object.defineProperty(globalThis, "localStorage", prior);
     else delete globalThis.localStorage;
   }
+});
+test("What changed separates cash from other changes and masks both", () => {
+  const Changes = component("Changes");
+  const render = (hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Changes, { phase: 0, period: 0, hidden }),
+    );
+  assert.match(
+    render(false),
+    /58,391.*18,391.*Markets, currency.*40,000.*Net external cash/s,
+  );
+  assert.doesNotMatch(render(true), /£[0-9]/);
+});
+test("Purpose identifies shared collateral without leaking it behind the eye", () => {
+  const Wealth = component("Wealth");
+  const render = (view, hidden) =>
+    renderToStaticMarkup(
+      React.createElement(Wealth, { phase: 0, view, hidden }),
+    );
+  for (const view of ["Security", "Lifestyle"])
+    assert.match(render(view, false), /570,000.*across both purposes/);
+  assert.match(render("Growth", false), /1,430,000/);
+  for (const view of ["Growth", "Security", "Lifestyle"])
+    assert.doesNotMatch(render(view, true), /£[0-9]/);
 });

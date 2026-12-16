@@ -51,12 +51,14 @@ export function briefing(topic: string, phase: Phase) {
     (e) => e.status === "Scheduled" && e.amount < 0,
   );
   const period = Number(topic.endsWith("11 Dec"));
-  const { parts, delta } = attribution(period, phase);
+  const { parts, delta, afterFlows } = attribution(period, phase);
   const change =
     "Since " +
     (period ? "11 Dec" : "30 Nov") +
     ", your wealth has changed by " +
     gbp(delta) +
+    ". Excluding net external cash, the change was " +
+    gbp(afterFlows) +
     ". " +
     parts.map((p) => p.name + " " + gbp(p.value)).join(" · ") +
     ".";

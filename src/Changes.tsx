@@ -53,7 +53,14 @@ function Bridge({
             y[i + 1];
           return (
             <g key={i} opacity={active < 0 || active === i ? 1 : 0.38}>
-              <path d={path} strokeWidth="1.2" />
+              {i > 0 && (
+                <path
+                  d={"M" + x(i) + " 8V87"}
+                  strokeDasharray="2 4"
+                  opacity=".22"
+                />
+              )}
+              <path d={path} strokeWidth={active === i ? "2" : "1.2"} />
               {Array.from({ length: 47 }, (_, j) => {
                 const t = j / 47;
                 const spread = Math.sin(Math.PI * t);
@@ -98,7 +105,7 @@ function Bridge({
           </g>
         ))}
       </svg>
-      {["Cash", "Markets", "FX", "Fees"].map((label, i) => (
+      {["Cash", "Markets", "Currency", "Fees"].map((label, i) => (
         <button
           key={label}
           aria-pressed={active === i}
@@ -144,36 +151,22 @@ export function Changes({
         ))}
       </div>
       {hidden ? (
-        <p>Show balances to see your breakdown.</p>
+        <p>Use the eye to reveal private details.</p>
       ) : (
         <>
           <div aria-live="polite">
+            <small>Change in total wealth</small>
             <div className="big">{signed(delta)}</div>
-            <p className="reading">
-              {period === 0 ? (
-                <>
-                  {parts[0].value === 0
-                    ? "Payments matched deposits."
-                    : money(Math.abs(parts[0].value), false) +
-                      (parts[0].value < 0
-                        ? " more went out than came in."
-                        : parts[0].entries.length === 1
-                          ? " came in."
-                          : " more came in than went out.")}{" "}
-                  Markets, currency and fees added {money(afterFlows, false)}.
-                </>
-              ) : (
-                <>
-                  Market prices reduced your wealth by{" "}
-                  {money(-parts[1].value, false)}. Currency movements offset{" "}
-                  {money(parts[2].value, false)} of that fall.{" "}
-                  {parts[0].value < 0 &&
-                    money(-parts[0].value, false) + " also left your account."}
-                  {parts[3].value < 0 &&
-                    " Fees came to " + money(-parts[3].value, false) + "."}
-                </>
-              )}
-            </p>
+            <div className="attribution-pair">
+              <div>
+                <strong>{signed(afterFlows)}</strong>
+                <small>Markets, currency &amp; fees</small>
+              </div>
+              <div>
+                <strong>{signed(parts[0].value)}</strong>
+                <small>Net external cash</small>
+              </div>
+            </div>
           </div>
           <div className="line bookends">
             <div>
@@ -191,7 +184,7 @@ export function Changes({
             active={active}
             select={select}
           />
-          <small>Tap a step to see what moved your balance.</small>
+          <small>Tap a category to see its contribution.</small>
           <div className="drivers">
             {parts.map(({ name, value, entries }, i) => (
               <div key={name}>

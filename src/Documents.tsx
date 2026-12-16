@@ -27,7 +27,7 @@ export function papers(phase: Phase): Paper[] {
           (book === "Current account" ? "CA" : "PC") +
           (dec ? "-2612" : "-2611"),
         summary: dec
-          ? "Interim statement · Updated with demo activity"
+          ? "Interim statement · Includes recent activity"
           : "Monthly statement · Final",
         lines: [
           ["Opening balance", data.start],
@@ -190,7 +190,20 @@ export function Documents({
         <>
           <h1>Document Centre</h1>
           {hidden ? (
-            <p>Show balances to view your documents.</p>
+            <>
+              <div className="lenses" role="group" aria-label="Document type">
+                {["All", "Statements", "Reports", "Tax", "Letters"].map((c) => (
+                  <button
+                    key={c}
+                    aria-pressed={filter === c}
+                    onClick={() => choose(c)}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+              <p>Use the eye to reveal private details.</p>
+            </>
           ) : (
             <>
               <small>Alexander Ashford · {list.length} documents</small>

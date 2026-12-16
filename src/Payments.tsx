@@ -48,7 +48,7 @@ export function Upcoming({ phase, open }: Base) {
   return (
     <>
       <h2>Upcoming payments</h2>
-      <small>Current account · Next 90 days · Demo</small>
+      <small>Current account · Next 90 days</small>
       <button className="secondary" onClick={() => open("Schedule")}>
         Schedule a payment
       </button>
@@ -233,7 +233,7 @@ export function Payments({
     rename("");
     pick(p.ending);
     go("form");
-    say("Demo payee saved.");
+    say("Payee saved.");
   }
   function review() {
     if (!recipient) return say("Choose a payee first.");
@@ -328,7 +328,10 @@ export function Payments({
         ‹ &nbsp; {toBanking ? "Banking" : titles[back]}
       </button>
       {hidden ? (
-        <p>Show balances to view payments and payees.</p>
+        <>
+          <h1>Payments</h1>
+          <p>Use the eye to reveal private details.</p>
+        </>
       ) : (
         <>
           <h1>{titles[step]}</h1>
@@ -394,7 +397,7 @@ export function Payments({
                   >
                     <span>
                       {p.name}
-                      <small>Demo account · •• {p.ending}</small>
+                      <small>Account · •• {p.ending}</small>
                     </span>
                     <b>{remove === p.ending ? "⌃" : "⌄"}</b>
                   </button>
@@ -472,13 +475,6 @@ export function Payments({
                 review();
               }}
             >
-              <button
-                className="row"
-                type="button"
-                onClick={() => open("International")}
-              >
-                International payments <b>↗</b>
-              </button>
               <small>
                 From current account · {gbp(plan.opening)} available
               </small>
@@ -563,8 +559,15 @@ export function Payments({
                   </select>
                 </label>
               )}
-              <small>Demo only · No money will be sent</small>
+              <small>No money will be sent</small>
               <button className="primary">Review payment</button>
+              <button
+                className="row"
+                type="button"
+                onClick={() => open("International")}
+              >
+                International payments <b>↗</b>
+              </button>
             </form>
           )}
           {(projected || step === "scheduled") && (

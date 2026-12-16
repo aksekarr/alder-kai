@@ -39,7 +39,7 @@ test("Search matches names, references, amounts and direction", () => {
   const rows = cashActivity("Current account", 1).posted;
   assert.equal(
     findEntries(rows, "£40,000.00", "Money in")[0].name,
-    "Sterling deposit",
+    "Ashford Consulting distribution",
   );
   assert.equal(findEntries(rows, "architects", "Money out").length, 1);
   assert.equal(findEntries(rows, "studio", "Money in").length, 0);

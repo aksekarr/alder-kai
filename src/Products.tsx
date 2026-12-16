@@ -84,9 +84,9 @@ export function Products({
       <button className="back" onClick={() => open("overview")}>
         ‹ &nbsp; Banking
       </button>
-      <h1>{view}</h1>
+      <h1>{summary ? "Credit card" : view}</h1>
       {hidden ? (
-        <p>Show balances to view details and controls.</p>
+        <p>Use the eye to reveal private details.</p>
       ) : kind ? (
         <div className="pay">
           <p className="reading">
@@ -134,7 +134,7 @@ export function Products({
               </div>
             </div>
           )}
-          <p>Demo only · Total wealth stays the same.</p>
+          <p>Total wealth stays the same.</p>
           <button
             className="primary"
             disabled={!valid}
@@ -223,7 +223,7 @@ export function Products({
               </div>
               {frozen && (
                 <p className="transfer-note">
-                  Frozen in demo · New purchases are paused.
+                  Frozen · New purchases are paused.
                   {credit && " You can still pay the balance."}
                 </p>
               )}
