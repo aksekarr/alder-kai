@@ -1,13 +1,10 @@
+import { useLayout } from "./useLayout";
 import { SeniContext, Portrait } from "./Contacts";
 import { SeniChat } from "./SeniChat";
 import { actions, meetingNote, originalBooking } from "./OfficeWork";
 import { Documents } from "./Documents";
-import { Payments } from "./Payments";
-import { Lending, International } from "./Facilities";
-import { Currencies } from "./Currencies";
-import { Products } from "./Products";
-import { Banking } from "./Banking";
-import { useLayoutEffect, useRef, useState } from "react";
+import { BankingRoute } from "./BankingRoute";
+import { StrictMode, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { stored, useStored } from "./storage";
 import { ledger, money, type Phase } from "./model";
@@ -16,16 +13,15 @@ import { Wealth } from "./Wealth";
 import { Office, meeting, general } from "./Office";
 import { Welcome, Wordmark } from "./Brand";
 import "./style.css";
+import "./eclipse.css";
 
 import { Drawer } from "./Drawer";
 import { themes, notifications, type Link } from "./quick";
 import {
   tabs,
   owner,
-  products,
   decodeRoute,
   encodeRoute,
-  paymentRoutes,
   type Tab,
   type Lens,
 } from "./routes";
@@ -48,9 +44,6 @@ function App() {
   const [view, setView] = useState(initial?.view ?? "overview");
   const documents = office && view.startsWith("documents");
   const paperId = view.split(":")[1] || "";
-  const paymentView = Object.hasOwn(paymentRoutes, view)
-    ? paymentRoutes[view as keyof typeof paymentRoutes]
-    : undefined;
   const [phase, setTransferPhase] = useStored<Phase>("phase", 0);
   const [hidden, setHidden] = useStored("hide", false);
   const [drawer, setDrawerOpen] = useState(false);
@@ -92,10 +85,11 @@ function App() {
     >(),
   );
   const restoring = useRef(false);
+  const previousRoute = useRef<string>();
   const position = useRef(0);
   const [session] = useState(() => String(Date.now()));
   const [restored, recordRestore] = useState(0);
-  useLayoutEffect(() => {
+  useLayout(() => {
     function restore() {
       const route = decodeRoute(location.hash);
       const saved = trail.current.get(history.state?.ak);
@@ -116,14 +110,20 @@ function App() {
     if (initial && stored("privateStart", false)) setHidden(true);
     return () => window.removeEventListener("popstate", restore);
   }, []);
-  useLayoutEffect(() => {
+  useLayout(() => {
+    const hash = welcome ? "" : encodeRoute(tab, view, lens);
+    const routeKey = JSON.stringify([hash, topic, shortcut, view, lens]);
     if (restoring.current) {
+      previousRoute.current = routeKey;
       restoring.current = false;
       return;
     }
-    const hash = welcome ? "" : encodeRoute(tab, view, lens);
+    if (previousRoute.current === routeKey) return;
+    previousRoute.current = routeKey;
     const id = session + "-" + ++position.current;
     trail.current.set(id, { topic, shortcut, view, lens, internationalFrom });
+    if (trail.current.size > 128)
+      trail.current.delete(trail.current.keys().next().value!);
     const url = location.href.split("#")[0] + hash;
     if (position.current === 1) history.replaceState({ ak: id }, "", url);
     else history.pushState({ ak: id }, "", url);
@@ -165,7 +165,7 @@ function App() {
     go("Private Office");
     setTopic(general);
   }
-  useLayoutEffect(() => {
+  useLayout(() => {
     document.body.style.setProperty(
       "--a",
       ["#9cdaff", "#ffd198", "#e5baff"][theme],
@@ -174,10 +174,11 @@ function App() {
       "--t",
       ["#11284a", "#362034", "#331948"][theme],
     );
+    art.current?.select(theme);
   }, [theme]);
   // Keep one WebGL canvas alive as the sculpture moves between the hero
   // and the scrolling detail header. React owns the slots, the engine owns the canvas.
-  useLayoutEffect(() => {
+  useLayout(() => {
     const main = root.current!;
     const slot = main.querySelector(".art-slot");
     const host = slot ?? main.querySelector("#art")!;
@@ -188,8 +189,8 @@ function App() {
         "aria-label",
         themes[theme] + " particle sculpture." + (page ? "" : " Drag to turn."),
       );
-  });
-  useLayoutEffect(() => {
+  }, [sky, tab, view, topic, hidden, theme, shortcut, welcome]);
+  useLayout(() => {
     const engine = mountArt(
       sky,
       portrait.current!,
@@ -201,7 +202,7 @@ function App() {
     art.current = engine;
     return () => engine.dispose();
   }, []);
-  useLayoutEffect(() => {
+  useLayout(() => {
     art.current?.update(paused || !!seni || drawer, page);
   }, [paused, page, view, topic, hidden, seni, drawer]);
   return (
@@ -214,7 +215,11 @@ function App() {
             ? "arrival"
             : page
               ? "inner" +
-                (documents || (office && topic) || (finance && view !== "overview") ? " detail" : "")
+                (documents ||
+                (office && topic) ||
+                (finance && view !== "overview")
+                  ? " detail"
+                  : "")
               : "")
         }
       >
@@ -360,47 +365,29 @@ function App() {
               : meetingNote(phase, stored("booking", originalBooking()))}
           </button>
         </article>
-        {banking && view === "Lending facility" ? (
-          <Lending {...{ phase, hidden, open, ask }} />
-        ) : banking && view === "International" ? (
-          <International
-            {...{ phase, hidden, open, ask, theme, paused, internationalFrom }}
+        {banking || (tab === "Wealth" && view === "move") ? (
+          <BankingRoute
+            {...{
+              phase,
+              hidden,
+              theme,
+              paused,
+              open,
+              ask,
+              view,
+              shortcut,
+              internationalFrom,
+            }}
+            change={setTransferPhase}
+            back={tab}
           />
-        ) : banking && view === "Currency accounts" ? (
-          <Currencies {...{ phase, hidden, open, ask }} />
-        ) : banking && paymentView ? (
-          <Payments
-            key={JSON.stringify([view, shortcut?.ending, shortcut?.receipt])}
-            {...{ phase, hidden, theme, paused, open, ask }}
-            initial={paymentView}
-            initialEnding={shortcut?.ending}
-            initialReceipt={shortcut?.receipt}
-          />
-        ) : banking && products.includes(view) ? (
-          <Products
-            key={view}
-            {...{ view, phase, hidden, ask, open, theme, paused }}
-          />
-        ) : banking && view === "overview" ? (
-          <Banking {...{ phase, hidden, open, ask }} />
         ) : (
-          finance && (
+          tab === "Wealth" && (
             <Wealth
               lens={lens}
               setLens={setLens}
               initialHolding={shortcut?.holding}
-              key={tab}
-              {...{
-                phase,
-                change: setTransferPhase,
-                hidden,
-                view,
-                open,
-                paused,
-                theme,
-                ask,
-                banking,
-              }}
+              {...{ phase, hidden, view, open, paused, theme, ask }}
             />
           )
         )}
@@ -472,4 +459,8 @@ function App() {
     </SeniContext.Provider>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

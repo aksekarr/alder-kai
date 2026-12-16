@@ -1,8 +1,8 @@
-import { Contacts } from "./Contacts";
-import { useState } from "react";
+import { Contacts, SeniContext } from "./Contacts";
+import { tide } from "./art/tide";
+import { useState, useRef, useEffect, useContext } from "react";
 import { collateral, lendingValue, pledged } from "./investments";
-import { money, lombardLimit, lombardDebt, marginPosition } from "./model";
-const gbp = (v: number) => money(v, false);
+import { gbp, lombardLimit, lombardDebt, marginPosition } from "./model";
 const { headroom, available, usage } = marginPosition(lendingValue);
 const subject = "Lombard lending · 15 Dec";
 const call = "Margin call · 8 Oct · Closed";
@@ -61,39 +61,33 @@ export function LombardNote({ topic }: { topic: string }) {
     </div>
   );
 }
-function Cover() {
-  const end = 14 + 292 * usage;
+function Tide() {
+  const { paused, theme } = useContext(SeniContext);
+  const ref = useRef<HTMLCanvasElement>(null);
+  const clock = useRef(0);
+  useEffect(() => {
+    const canvas = ref.current!;
+    if (!canvas.getContext("2d")) return;
+    const accent = getComputedStyle(canvas).getPropertyValue("--a").trim();
+    return tide(canvas, accent, paused, clock, usage);
+  }, [paused, theme]);
   return (
-    <svg className="cover" viewBox="0 0 320 62" aria-hidden="true">
-      {Array.from({ length: 96 }, (_, i) => {
-        const x = 14 + (292 * i) / 95;
-        const h = 9 + 12 * Math.sin((i * Math.PI) / 95) ** 2;
-        return (
-          <path
-            key={i}
-            d={`M${x} ${31 - h}v${2 * h}`}
-            opacity={x < end ? 0.28 : 0.95}
-            strokeDasharray="0.4 3.3"
-            strokeWidth="1.35"
-          />
-        );
-      })}
-      <path d={`M14 31H${end}`} opacity=".4" />
-      <path d={`M${end} 31H306`} />
-      {[14, end, 306].map((x) => (
-        <g key={x}>
-          <circle
-            cx={x}
-            cy="31"
-            r="8"
-            fill="currentColor"
-            stroke="none"
-            opacity=".12"
-          />
-          <circle cx={x} cy="31" r="2.7" fill="currentColor" />
-        </g>
-      ))}
-    </svg>
+    <figure className="tide">
+      <canvas ref={ref} aria-hidden="true" />
+      <figcaption>
+        Lending value used
+        <strong>
+          {usage.toLocaleString("en-GB", {
+            style: "percent",
+            maximumFractionDigits: 2,
+          })}
+        </strong>
+      </figcaption>
+      <div className="tide-scale">
+        <span>£0</span>
+        <span>{gbp(lendingValue)}</span>
+      </div>
+    </figure>
   );
 }
 export function Lombard({
@@ -111,8 +105,6 @@ export function Lombard({
         <p>Use the eye to reveal private details.</p>
       ) : (
         <>
-          <div className="big">{gbp(lombardDebt)}</div>
-          <small>Borrowed against a {gbp(lombardLimit)} facility</small>
           <div className="lenses" role="group" aria-label="Lombard lending">
             {["Facility", "Collateral", "Notices"].map((t) => (
               <button
@@ -126,30 +118,29 @@ export function Lombard({
           </div>
           {tab === "Facility" ? (
             <>
-              <div className="line">
-                <h2>Within limits</h2>
-                <span className="accent">No action required</span>
+              <Tide />
+              <div className="tide-status">
+                Within limits · No action required
               </div>
-              <small>{stamp}</small>
-              <Cover />
-              <div className="line cover-label">
-                <small>{usage * 100}% of collateral lending value used</small>
-                <small>Headroom</small>
-              </div>
-              <div className="line">
-                <span className="money">{gbp(lombardDebt)}</span>
-                <span className="money accent">{gbp(headroom)}</span>
-              </div>
-              <div className="statement">
-                <Line name="Pledged investments" value={pledged} />
-                <Line name="Lending value" value={lendingValue} />
+              <div className="tide-available">
                 <Line name="Available to draw" value={available} />
               </div>
-              <p>
-                Your collateral supports another {gbp(headroom)}. You’ve used{" "}
-                {(100 * lombardDebt) / lombardLimit}% of your agreed credit
-                limit, leaving {gbp(available)} available to draw.
-              </p>
+              <Line name="Borrowed" value={lombardDebt} />
+              <Line name="Facility limit" value={lombardLimit} />
+              <Line name="Lending value" value={lendingValue} />
+              <details className="headroom">
+                <summary>
+                  Collateral headroom{" "}
+                  <span className="money">{gbp(headroom)}</span>
+                </summary>
+                <p>
+                  Your {gbp(pledged)} of pledged investments support another{" "}
+                  {gbp(headroom)} of borrowing. You’ve used{" "}
+                  {(100 * lombardDebt) / lombardLimit}% of your agreed limit,
+                  leaving {gbp(available)} available to draw.
+                </p>
+              </details>
+              <small className="tide-stamp">{stamp}</small>
               <Contacts ask={ask} subject={() => subject} />
             </>
           ) : tab === "Collateral" ? (

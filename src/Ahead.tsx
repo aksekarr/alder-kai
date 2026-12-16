@@ -1,136 +1,58 @@
-import { stored, save } from "./storage";
+import { stored } from "./storage";
+import { resolveSubject } from "./subjects";
 import { defaultSchedule, movements } from "./model";
-import { useState } from "react";
-import { money, outlook, type Phase } from "./model";
+import { useLayout } from "./useLayout";
+import { drawAurora, scaleFor, x } from "./art/aurora";
+import { SeniContext } from "./Contacts";
+import { useState, useRef, useContext, useMemo } from "react";
+import { gbp, outlook, type Phase } from "./model";
 
 type Plan = ReturnType<typeof outlook>;
-const gbp = (n: number) => money(n, false);
-const x = (day: number) => 12 + (336 * day) / 90;
-// Fixed vertical scale so the two scenarios can be compared directly.
-
-function Horizon({
+function Aurora({
   plan,
+  y,
   active,
   select,
 }: {
   plan: Plan;
+  y: (value: number) => number;
   active: string;
   select: (s: string) => void;
 }) {
-  const y = (value: number) =>
-    112 -
-    value /
-      Math.max(
-        2800,
-        -plan.low.balance / 38,
-        ...plan.events.map((e) => e.balance / 96),
-      );
-  const points = [
-    { day: 0, balance: plan.opening, key: "Today" },
-    ...plan.events,
-    { day: 90, balance: plan.closing, key: "End" },
-  ];
-  const path = points
-    .map(({ day, balance }, i) =>
-      i === 0
-        ? "M12 " + y(balance)
-        : "H" +
-          (x(day) - 3) +
-          " Q" +
-          x(day) +
-          " " +
-          y(points[i - 1].balance) +
-          " " +
-          x(day) +
-          " " +
-          (y(points[i - 1].balance) +
-            (y(balance) - y(points[i - 1].balance)) * 0.12) +
-          " V" +
-          y(balance),
-    )
-    .join(" ");
+  const { theme, paused } = useContext(SeniContext);
+  const canvas = useRef<HTMLCanvasElement>(null),
+    clock = useRef(0);
+  useLayout(() => {
+    const el = canvas.current!;
+    if (!el.getContext("2d")) return;
+    const accent = getComputedStyle(document.body)
+      .getPropertyValue("--a")
+      .trim();
+    return drawAurora(el, plan, y, active, accent, paused, clock);
+  }, [theme, paused, plan, active, y]);
   return (
-    <div className="horizon">
-      <svg viewBox="0 0 360 168" aria-hidden="true">
-        <defs>
-          <linearGradient id="mist" x2="0" y2="1">
-            <stop stopColor="currentColor" stopOpacity=".18" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-          <radialGradient id="pearl">
-            <stop stopColor="currentColor" stopOpacity=".85" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <path d={path + " V112 H12 Z"} stroke="none" fill="url(#mist)" />
-        <path d="M12 112H348" strokeDasharray="2 4" opacity=".55" />
-        <text x="12" y="127" fill="currentColor" stroke="none" fontSize="12">
-          £0
-        </text>
-        <path d={path} strokeWidth="1.25" />
-        {points.slice(0, -1).map((p, i) => {
-          const next = points[i + 1];
-          return (
-            <g
-              key={p.key}
-              style={{ color: p.balance < 0 ? "#ffb193" : undefined }}
-            >
-              {p.balance < 0 && (
-                <path
-                  d={
-                    "M" +
-                    x(p.day) +
-                    " 112 V" +
-                    y(p.balance) +
-                    " H" +
-                    x(next.day) +
-                    " V112"
-                  }
-                  strokeWidth="1.6"
-                />
-              )}
-              {Array.from(
-                { length: Math.ceil((next.day - p.day) * 3) },
-                (_, j) => (
-                  <circle
-                    key={j}
-                    cx={x(p.day) + j * 1.23}
-                    cy={
-                      y(p.balance) +
-                      Math.sin(j * 13.35) * Math.cos(j * 0.21) * 8
-                    }
-                    r={0.46 + (j % 5) * 0.12}
-                    opacity={0.25 + (j % 4) * 0.13}
-                  />
-                ),
-              )}
-            </g>
-          );
-        })}
-        {points.map((p) => (
-          <g
-            key={p.key}
-            transform={"translate(" + x(p.day) + " " + y(p.balance) + ")"}
-          >
-            <circle
-              r={p.key === active ? 14 : 9}
-              style={{ fill: "url(#pearl)" }}
-            />
-            <circle r={p.key === active ? 3.8 : 2.3} />
-            {p.key === active && <circle r="8" className="ring" />}
-          </g>
-        ))}
-      </svg>
+    <figure className="aurora">
+      <figcaption>Projected balance</figcaption>
+      <canvas ref={canvas} aria-hidden="true" />
       {plan.events.map((e) => (
         <button
           key={e.key}
-          aria-label={e.name + " on " + e.date}
+          aria-label={e.name + " on " + e.date + ", balance " + gbp(e.balance)}
           aria-pressed={active === e.key}
-          style={{ left: x(e.day) / 3.6 + "%", top: y(e.balance) / 1.68 + "%" }}
           onClick={() => select(e.key)}
+          style={{
+            left: (x(e.day) + 170) / 3.4 + "%",
+            top: (y(e.balance) + 124) / 2.48 + "%",
+          }}
         />
       ))}
-    </div>
+      <div className="dates">
+        <span>15 Dec</span>
+        <span>Jan</span>
+        <span>Feb</span>
+        <span>15 Mar</span>
+      </div>
+    </figure>
   );
 }
 export function Ahead({
@@ -146,12 +68,19 @@ export function Ahead({
 }) {
   const [active, select] = useState("Capital call");
   const schedule = stored("schedule", defaultSchedule);
-  const plan = outlook(phase, early, schedule);
+  const history = movements();
+  const { plans, y } = useMemo(() => {
+    const plans = [false, true].map((v) =>
+      outlook(phase, v, schedule, 0, history),
+    );
+    return { plans, y: scaleFor(plans) };
+  }, [phase, schedule, history]);
+  const plan = plans[Number(early)];
   const custom =
-    plan.opening !== (phase ? 100000 : 150000) ||
+    history.length > 0 ||
     JSON.stringify(schedule) !== JSON.stringify(defaultSchedule);
   const { opening, events, closing, low, gapDays } = plan;
-  const current = events.find((e) => e.key === active)!;
+  const current = events.find((e) => e.key === active) ?? low;
   if (hidden)
     return (
       <>
@@ -163,6 +92,20 @@ export function Ahead({
     <div className="changes ahead">
       <h1>Looking ahead</h1>
       <small>Current account · Next 90 days · Illustration</small>
+      <div className="options" role="group" aria-label="Capital call date">
+        {[false, true].map((v) => (
+          <button
+            key={String(v)}
+            aria-pressed={early === v}
+            onClick={() => {
+              setEarly(v);
+              select("Capital call");
+            }}
+          >
+            {v ? "Early · 21 Jan" : "Planned · 4 Feb"}
+          </button>
+        ))}
+      </div>
       <div aria-live="polite">
         <div className="big">
           {gbp(Math.abs(low.balance))}{" "}
@@ -179,47 +122,26 @@ export function Ahead({
                 ? "The projected payments exceed available funds."
                 : "All scheduled payments are covered.")
             : gapDays
-              ? "The capital call falls seven days before the bond pays out. You’d need to cover the gap until 28 January."
+              ? "The capital call comes seven days before the bond is due to pay out on 28 January."
               : "The bond is due to pay out a week before the capital call. Cash reaches its low point on 3 March."}
         </p>
       </div>
-      <div className="options" role="group" aria-label="Capital call date">
-        {[false, true].map((v) => (
-          <button
-            key={String(v)}
-            aria-pressed={early === v}
-            onClick={() => {
-              setEarly(v);
-              select("Capital call");
-            }}
-          >
-            {v ? "Two weeks early · 21 Jan" : "As planned · 4 Feb"}
-          </button>
-        ))}
-      </div>
-      <div className="line bookends">
-        <div>
-          <small>15 Dec · Available</small>
-          <span className="money">{gbp(opening)}</span>
-        </div>
-        <div>
-          <small>15 Mar · Projected</small>
-          <span className="money">{gbp(closing)}</span>
-        </div>
-      </div>
-      <Horizon plan={plan} active={active} select={select} />
+      <Aurora y={y} plan={plan} active={current.key} select={select} />
       <div className="line checkpoint" aria-live="polite">
         <span>
-          {current.date} · After {current.name.toLowerCase()}
+          {current.date} · {current.name}
+          <small>Projected balance after</small>
         </span>
-        <span className="money">{gbp(current.balance)}</span>
+        <span className="money" data-negative={current.balance < 0}>
+          {gbp(current.balance)}
+        </span>
       </div>
       <div className="drivers">
         {events.map((e) => (
           <button
             key={e.key}
             className="row"
-            aria-pressed={active === e.key}
+            aria-pressed={current.key === e.key}
             onClick={() => select(e.key)}
           >
             <span className="when">{e.date}</span>
@@ -233,6 +155,16 @@ export function Ahead({
             </span>
           </button>
         ))}
+      </div>
+      <div className="line bookends">
+        <div>
+          <small>15 Dec · Available</small>
+          <span className="money">{gbp(opening)}</span>
+        </div>
+        <div>
+          <small>15 Mar · Projected</small>
+          <span className="money">{gbp(closing)}</span>
+        </div>
       </div>
       <details>
         <summary>What’s included?</summary>
@@ -253,28 +185,11 @@ export function Ahead({
     </div>
   );
 }
-export function scenarioSubject(phase: Phase, early: boolean) {
-  const schedule = stored("schedule", defaultSchedule);
-  const plan = outlook(phase, early, schedule);
-  if (
-    !movements().length &&
-    JSON.stringify(schedule) === JSON.stringify(defaultSchedule)
-  )
-    return plan.topic;
-  const text = JSON.stringify(plan);
-  let id = 1;
-  while (
-    stored("scenario." + plan.topic + id, "") &&
-    stored("scenario." + plan.topic + id, "") !== text
-  )
-    id++;
-  const subject = plan.topic + " · Plan " + id;
-  return save("scenario." + plan.topic + id, text) ? subject : "Cash forecast";
-}
 export function ScenarioNote({ topic }: { topic: string }) {
-  const snapshot = stored("scenario." + topic.replace(" · Plan ", ""), "");
-  if (snapshot) {
-    const plan: Plan = JSON.parse(snapshot);
+  const context = resolveSubject(topic);
+  if (context.kind !== "scenario") return null;
+  const plan = context.plan;
+  if (context.saved) {
     return (
       <div className="transfer-note">
         <small>90-day illustration · Starting cash {gbp(plan.opening)}</small>
@@ -293,13 +208,7 @@ export function ScenarioNote({ topic }: { topic: string }) {
       </div>
     );
   }
-  const p = [
-    outlook(0, false),
-    outlook(0, true),
-    outlook(1, false),
-    outlook(1, true),
-  ].find((v) => v.topic === topic);
-  if (!p) return null;
+  const p = plan;
   return (
     <div className="transfer-note">
       <small>Current account · 90-day illustration</small>

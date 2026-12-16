@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayout } from "./useLayout";
+import { useRef, useState } from "react";
 import {
   catalogue,
   keyOf,
@@ -112,13 +113,13 @@ export function Drawer({
   const home = page === "Quick access",
     editing = page === "Edit shortcuts",
     unread = notices.filter((n) => !read.includes(n.id));
-  useLayoutEffect(() => {
+  useLayout(() => {
     const el = dialog.current!;
     el.autofocus = true;
     el.showModal();
     return () => el.close();
   }, []);
-  useLayoutEffect(() => {
+  useLayout(() => {
     panel.current?.scrollTo(0, 0);
     dialog.current?.focus({ preventScroll: true });
   }, [page]);

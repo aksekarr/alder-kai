@@ -5,12 +5,12 @@ import {
   cashActivity,
   activitySubject,
   findEntries,
+  gbp,
   money,
   statement,
   type CashBook,
   type Phase,
 } from "./model";
-const gbp = (v: number) => money(v, false);
 const signed = (v: number) => (v > 0 ? "+" : "") + gbp(v);
 const details = [
   ["Account name", "Alexander Ashford"],

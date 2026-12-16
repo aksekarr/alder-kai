@@ -1,5 +1,7 @@
 # Alder Kai
 
+[Open the interactive prototype](https://aksekarr.github.io/alder-kai/) · Fictional data · Designed for mobile
+
 What should a private bank feel like between conversations with your banker?
 
 Alder Kai is a mobile private banking concept built around one fictional client, Alexander Ashford, and his banker, Eleanor Shaw. The same portfolio can be explored by account, purpose or family interest. A change in wealth can be traced to the movements behind it. A question about a holding can follow the client into a conversation with Eleanor.
@@ -15,9 +17,10 @@ npm run dev
 
 Open the local address printed by Vite. The app is designed for a phone. On desktop, try a viewport around 390 × 844.
 
-- `npm test` runs the test suite.
+- `npm test` runs the model and component tests.
+- With the dev server running, open `/tests/browser.html` for the interaction checks. They use an isolated in-memory store and leave your saved demo untouched.
 - `npm run build` checks TypeScript, creates the static site in `dist/` and generates `Alder-Kai.html` for offline viewing. Open that file in a modern browser. The generated file is excluded from source control.
-- `npm run preview` serves the production build. The GitHub workflow checks changes and packages the offline file. It does not publish the site.
+- `npm run preview` serves the production build. The GitHub workflow checks changes and packages the offline file. GitHub Pages serves the standalone build from `docs/index.html`. Refresh it with `npm run pages` before publishing changes.
 
 ## Three moments to try
 
@@ -26,6 +29,13 @@ Open the local address printed by Vite. The app is designed for a phone. On desk
 **Money in motion.** From Banking, choose Transfer and then Portfolio cash. The illustration moves £50,000 from the current account. Cash updates immediately while investments retain their dated valuation. The amount in transit counts once throughout, keeping initial net wealth at £5,519,141. Simulate receipt, then use the reset control to replay it.
 
 **A question with context.** In Wealth, open Lombard lending. Ask Seni about headroom and continue with Eleanor. Review the editable draft in its own thread. The same question can go straight to Eleanor. In Family Atlas, inspect what a family member is allowed to see.
+
+## Reading the motion
+
+- **Tide** shows how much of the Lombard facility is in use. The figures alongside it explain the remaining headroom.
+- **Aurora** lets you compare cash flow when a capital call moves forward. Only the selected date appears on the curve.
+- **Eclipse** shows portfolio weights. Larger allocations have longer arcs and faster particles. Tap an arc to inspect its holdings.
+- **Relay** follows a request through Private Office. Open Actions & proposals, approve the capital call comparison and choose Next update to see Eleanor’s response.
 
 ## Design and product decisions
 

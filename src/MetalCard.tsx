@@ -1,6 +1,8 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useLayout } from "./useLayout";
+import { useRef, useState, type PointerEvent } from "react";
 
 // Fixed grain, cut once per face. Reflections move independently of the metal.
+const faces = new Map<number, HTMLCanvasElement>();
 function engrave(canvas: HTMLCanvasElement, theme: number) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -109,8 +111,20 @@ export function MetalCard({
   const drag = useRef<{ x: number; y: number } | null>(null);
   const moved = useRef(false);
   const button = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => {
-    if (canvas.current) engrave(canvas.current, theme);
+  useLayout(() => {
+    const target = canvas.current;
+    if (!target) return;
+    let face = faces.get(theme);
+    if (!face) {
+      face = document.createElement("canvas");
+      face.width = target.width;
+      face.height = target.height;
+      engrave(face, theme);
+      faces.set(theme, face);
+    }
+    const ctx = target.getContext("2d");
+    ctx?.clearRect(0, 0, target.width, target.height);
+    ctx?.drawImage(face, 0, 0);
   }, [theme]);
   function settle() {
     const style = button.current?.style;
@@ -118,7 +132,7 @@ export function MetalCard({
       style?.removeProperty(key);
     drag.current = null;
   }
-  useLayoutEffect(settle, [paused, reverse]);
+  useLayout(settle, [paused, reverse]);
   function track(e: PointerEvent<HTMLButtonElement>) {
     if (
       drag.current &&

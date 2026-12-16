@@ -1,9 +1,10 @@
+import { useLayout } from "./useLayout";
 import { Contacts } from "./Contacts";
-import { useState, useRef, useLayoutEffect } from "react";
+import { useState, useRef } from "react";
 import { drawTransfer } from "./art/transfer";
 import {
   outlook,
-  money,
+  gbp,
   paymentDay,
   defaultSchedule,
   instalments,
@@ -17,7 +18,6 @@ import {
   type Movement,
 } from "./model";
 import { stored, save } from "./storage";
-const gbp = (v: number) => money(v, false);
 export const defaults: Payee[] = [
   "Linden Architects",
   "Westmere School",
@@ -41,7 +41,7 @@ export function Upcoming({ phase, open }: Base) {
     const next = schedule.filter((p, i) =>
       series ? p.series !== series : i !== index,
     );
-    if (!save("schedule", next)) return say("Couldn’t save changes.");
+    if (!save("schedule", next, schedule)) return say("Couldn’t save changes.");
     request("");
     say(series ? "Standing order cancelled." : "Payment cancelled.");
   }
@@ -113,7 +113,7 @@ export function Upcoming({ phase, open }: Base) {
 function PaymentLight({ theme, paused }: { theme: number; paused: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const origin = useRef({ start: null as number | null, held: 0 });
-  useLayoutEffect(
+  useLayout(
     () =>
       drawTransfer(canvas.current, 2, theme, paused, performance.now(), origin),
     [theme, paused],
@@ -197,7 +197,7 @@ export function Payments({
         )
       : null;
   const section = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
+  useLayout(() => {
     if (section.current) section.current.scrollTop = 0;
   }, [step]);
   function go(next: Step) {
@@ -228,16 +228,28 @@ export function Payments({
     )
       number++;
     const p = { name, ending: String(number) };
-    if (!save("payees", [...payees, p]))
+    if (!save("payees", [...payees, p], payees))
       return say("Couldn’t save this payee.");
     rename("");
     pick(p.ending);
     go("form");
     say("Payee saved.");
   }
+  const reviewed = useRef<{
+    history: typeof history;
+    schedule: Schedule;
+    phase: Phase;
+    recipient: Payee;
+  } | null>(null);
   function review() {
     if (!recipient) return say("Choose a payee first.");
-    if (!/^\d+$/.test(amount) || value < 1 || value > plan.opening)
+    if (
+      !/^\d+$/.test(amount) ||
+      value < 1 ||
+      !Number.isSafeInteger(value * days.length)
+    )
+      return say("Enter a valid amount in whole pounds from £1.");
+    if (now && value > plan.opening)
       return say("Enter whole pounds from £1 to " + gbp(plan.opening) + ".");
     if (!now && days.some((d) => !Number.isInteger(d) || d < 1 || d > 90))
       return say(
@@ -255,10 +267,24 @@ export function Payments({
       return say(
         "A payment with the same amount and payee is already scheduled on one of these dates.",
       );
+    reviewed.current = { history, schedule, phase, recipient };
     go("review");
   }
   function confirm() {
-    if (!recipient) return;
+    const prior = reviewed.current;
+    if (
+      !recipient ||
+      !prior ||
+      prior.history !== history ||
+      prior.schedule !== schedule ||
+      prior.phase !== phase ||
+      prior.recipient !== recipient
+    ) {
+      go("form");
+      return say(
+        "Your payment details or balance changed. Please review again.",
+      );
+    }
     if (now) {
       const move: Movement = {
         kind: "Pay",
@@ -268,7 +294,7 @@ export function Payments({
       };
       if (
         !canMove(phase, history, move) ||
-        !save("movements", [...history, move])
+        !save("movements", [...history, move], history)
       )
         return say("Payment could not be saved.");
       select("AK-B" + (history.length + 1));
@@ -277,10 +303,11 @@ export function Payments({
     } else {
       const series = repeat ? String(Date.now()) : undefined;
       if (
-        !save("schedule", [
-          ...schedule,
-          ...proposed.map((p) => ({ ...p, series })),
-        ])
+        !save(
+          "schedule",
+          [...schedule, ...proposed.map((p) => ({ ...p, series }))],
+          schedule,
+        )
       )
         return say("Schedule could not be saved.");
       go("scheduled");
@@ -416,6 +443,7 @@ export function Payments({
                               !save(
                                 "payees",
                                 payees.filter((other) => other !== p),
+                                payees,
                               )
                             )
                               return say("Couldn’t remove payee.");
@@ -600,7 +628,7 @@ export function Payments({
                   <p>
                     {now
                       ? "You’ll have " + gbp(projected.opening) + " left today."
-                      : "Today’s balance stays the same."}{" "}
+                      : "Today’s balance stays the same. Funds must be available on each payment date. Expected proceeds may arrive later."}{" "}
                     With the capital call on 4 February, your lowest projected
                     balance is {gbp(projected.low.balance)} on{" "}
                     {projected.low.date}.

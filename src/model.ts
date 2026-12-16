@@ -30,6 +30,7 @@ export const money = (n: number, hidden: boolean) =>
   hidden
     ? "£ ••••••"
     : (n < 0 ? "−" : "") + "£" + Math.abs(n).toLocaleString("en-GB");
+export const gbp = (amount: number) => money(amount, false);
 export type Payee = { name: string; ending: string };
 // Fixed demo rates in foreign minor units per pound. The ledger keeps
 // whole sterling equivalents so reversing an exchange restores every penny.
@@ -49,18 +50,20 @@ export function foreign(code: Currency, gbp: number) {
 }
 // Sterling equivalent carved out of the existing £25,000 savings allocation.
 // Keep the old split for local histories which already spent those savings.
-function initialEuroReserve() {
+function initialEuroReserve(moves: Movement[]) {
   let saver = 25000;
-  for (const m of movements()) {
+  for (const m of moves) {
     if (m.kind === "Save") saver += m.amount;
     if (m.kind === "Withdraw") saver -= m.amount;
     if (saver < 5000) return 0;
   }
   return 5000;
 }
-const euroReserve = initialEuroReserve();
+export function openingSavings(moves = movements()) {
+  return 25000 - initialEuroReserve(moves);
+}
 export function currencyBalances(moves = movements()) {
-  const result = { EUR: euroReserve, USD: 0 };
+  const result = { EUR: initialEuroReserve(moves), USD: 0 };
   for (const m of moves)
     if (m.kind === "Exchange")
       result[m.currency] += m.buy ? m.amount : -m.amount;
@@ -114,7 +117,7 @@ export function currentDelta(m: Movement) {
 }
 export function balances(phase: Phase, moves = movements()) {
   let cash = phase ? 100000 : 150000,
-    savings = 25000 - euroReserve,
+    savings = openingSavings(moves),
     card = cardPurchases.reduce((a, p) => a + p[2], 0);
   for (const m of moves) {
     cash += currentDelta(m);
@@ -125,6 +128,10 @@ export function balances(phase: Phase, moves = movements()) {
   return { cash, savings, card, availableCredit: cardLimit - card };
 }
 export function canMove(phase: Phase, moves: Movement[], m: Movement) {
+  // Only the existing history determines the opening split. A proposed
+  // withdrawal must never unlock the £5,000 already allocated to euros.
+  if (m.kind === "Withdraw" && m.amount > balances(phase, moves).savings)
+    return false;
   const b = balances(phase, [...moves, m]);
   const debt = outstanding([...moves, m]);
   if (debt < 0 || debt > facilityLimit) return false;
@@ -419,16 +426,24 @@ export function instalments(day: number, frequency: string, count: number) {
     );
   });
 }
+export function scenarioTitle(phase: Phase, early: boolean) {
+  return (
+    "Capital call · " +
+    (early ? "21 Jan" : "4 Feb") +
+    (phase ? " · After debit" : "")
+  );
+}
 export function outlook(
   phase: Phase,
   early: boolean,
   schedule: Schedule = defaultSchedule,
   paymentNow = 0,
+  moves = movements(),
 ) {
-  const { cash, card } = ledger(phase);
+  const { cash, card } = ledger(phase, moves);
   const opening = cash - paymentNow;
   const callDate = early ? "21 Jan" : "4 Feb";
-  const topic = "Capital call · " + callDate + (phase ? " · After debit" : "");
+  const topic = scenarioTitle(phase, early);
   let balance = opening;
   const events = [
     ...(card

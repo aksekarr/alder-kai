@@ -1,5 +1,6 @@
+import { useLayout } from "./useLayout";
 import { Contacts } from "./Contacts";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { family, money, visibleTo, type Phase } from "./model";
 import { colors, paintWorlds } from "./art/worlds";
 import { useStored } from "./storage";
@@ -27,11 +28,11 @@ export function Atlas({ phase, paused, hidden, theme, ask }: Props) {
   const palette = colors(theme);
   const shared = visible.length > 0;
   const section = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
+  useLayout(() => {
     if (canvas.current)
       return paintWorlds(canvas.current, spheres, theme, paused);
   }, [paused, theme, hidden, mode]);
-  useLayoutEffect(() => {
+  useLayout(() => {
     if (section.current && mode === "preview")
       section.current.closest("section")?.scrollTo(0, 0);
   }, [mode]);

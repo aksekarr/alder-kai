@@ -1,3 +1,4 @@
+import { resolveSubject } from "./subjects";
 import {
   activityContext,
   attribution,
@@ -9,7 +10,7 @@ import {
   lombardDebt,
   lombardLimit,
   marginPosition,
-  money,
+  gbp,
   movements,
   outlook,
   purposes,
@@ -22,7 +23,6 @@ import { papers, subject } from "./Documents";
 import { notices } from "./Lombard";
 import { originalBooking } from "./OfficeWork";
 
-const gbp = (n: number) => money(n, false);
 export function briefing(topic: string, phase: Phase) {
   const data = ledger(phase);
   const { cash, card, savings, portfolio, availableCredit, total, currencies } =
@@ -33,20 +33,18 @@ export function briefing(topic: string, phase: Phase) {
   const branch = family(phase).find(
     (b) => topic === "Access · " + b.title + " · " + b.viewer,
   );
-  const paper = topic.includes(" · AK-")
-    ? papers(phase).find((p) => subject(p) === topic)
-    : null;
+  const paper = papers(phase).find((p) => subject(p) === topic);
   const instrument = instruments.find((i) => i.name === topic);
   const allocation = purposes(phase).find((p) => p.name === topic);
   const position = [...data.accounts, ...data.holdings].find(
     (a) => a[0] === topic,
   );
   const booking = stored("booking", originalBooking());
-  const plan = outlook(
-    phase,
-    topic.startsWith("Capital call · 21 Jan"),
-    stored("schedule", defaultSchedule),
-  );
+  const context = resolveSubject(topic);
+  const plan =
+    context.kind === "scenario"
+      ? context.plan
+      : outlook(phase, false, stored("schedule", defaultSchedule));
   const next = plan.events.find(
     (e) => e.status === "Scheduled" && e.amount < 0,
   );
@@ -113,9 +111,8 @@ export function briefing(topic: string, phase: Phase) {
     " on " +
     plan.low.date +
     ". This is a 90-day illustration.";
-  const overseas = topic.startsWith("Overseas payment")
-    ? movements()[Number(topic.split("AK-B").pop()) - 1]
-    : null;
+  const overseas =
+    context.kind === "overseas" ? movements()[context.index] : null;
   function summary() {
     if (notice)
       return (
@@ -171,7 +168,7 @@ export function briefing(topic: string, phase: Phase) {
         " at the 14 Dec close."
       );
     if (topic.startsWith("Lombard")) return margin;
-    if (topic.startsWith("Capital call") || topic === "Cash forecast")
+    if (context.kind === "scenario" || topic === "Cash forecast")
       return forecast;
     if (topic === "Personal banking" || topic === "Debit card") return balance;
     if (topic === "Credit card") return credit;

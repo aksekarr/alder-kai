@@ -1,3 +1,4 @@
+import { useLayout } from "./useLayout";
 import {
   Actions,
   actions,
@@ -14,7 +15,7 @@ import { DocumentNote } from "./Documents";
 import { LombardNote } from "./Lombard";
 import { activityContext } from "./model";
 import { ScenarioNote } from "./Ahead";
-import { useLayoutEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { money, ledger, type Phase, type Message } from "./model";
 import { useStored, stored, save } from "./storage";
 
@@ -99,12 +100,8 @@ export function Office({
   const [messages, update] = useStored<Message[]>("messages", []);
   const [subjects, register] = useStored<string[]>("subjects", []);
   const [agenda, setAgenda] = useStored<string[]>("agenda", []);
-  const [booking, saveBooking] = useState(() =>
-    stored("booking", originalBooking()),
-  );
-  const [decisions, record] = useState(() =>
-    stored<Decisions>("officeDecisions", {}),
-  );
+  const booking = stored("booking", originalBooking());
+  const decisions = stored<Decisions>("officeDecisions", {});
   const proposal = proposals.find((p) => p.title === topic);
   const cancelled = booking.status === "Cancelled";
   const count =
@@ -138,7 +135,7 @@ export function Office({
     if (ok && topic === legacy) save("draft", "");
     statusTo(ok ? (value ? "Draft saved" : "") : "Storage unavailable");
   }
-  useLayoutEffect(() => {
+  useLayout(() => {
     if (!handoff || hidden) return;
     if (!draft.endsWith(handoff))
       edit([draft, handoff].filter(Boolean).join("\n\n"));
@@ -152,7 +149,6 @@ export function Office({
       statusTo("Couldn’t save message");
       return;
     }
-    update(next);
     edit("");
     area.current?.focus();
   }
@@ -269,6 +265,7 @@ export function Office({
           {proposal && (
             <ProposalPanel
               proposal={proposal}
+              phase={phase}
               decision={decisions[proposal.id]}
               documents={documents}
               decide={(d) => {
@@ -276,7 +273,6 @@ export function Office({
                 if (!save("officeDecisions", next))
                   return fail("Couldn’t save your decision. Try again.");
                 fail("");
-                record(next);
                 remember();
               }}
             />
@@ -306,7 +302,6 @@ export function Office({
                   if (!save("booking", b))
                     return fail("Couldn’t save this booking. Try again.");
                   fail("");
-                  saveBooking(b);
                 }}
               />
               <Brief phase={phase} booking={booking} />

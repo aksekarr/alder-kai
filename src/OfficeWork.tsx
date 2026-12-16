@@ -1,3 +1,4 @@
+import { Relay, requestStage, stages } from "./Relay";
 import { useState } from "react";
 import { stored } from "./storage";
 import { quotes, type Phase } from "./model";
@@ -198,20 +199,29 @@ export function Actions({
   const team = proposals.filter((p) =>
     ["Approved", "Changes requested"].includes(decisions[p.id]),
   );
+  const ready = team.filter((p) => requestStage(p.id) === 2);
+  const active = team.filter((p) => requestStage(p.id) !== 2);
   const declined = proposals.filter((p) => decisions[p.id] === "Declined");
   const item = (p: Proposal) => {
     const d = decisions[p.id];
+    const stage = requestStage(p.id);
     return (
       <button className="row" key={p.id} onClick={() => open(p.title)}>
         <span>
-          {d === "Approved" ? p.next : p.title}
+          {d === "Approved" && stage !== 2 ? p.next : p.title}
           <small>
             {d === "Declined"
               ? "Declined · 15 Dec"
               : d
-                ? "Eleanor · " +
-                  (d === "Approved" ? "Due " : "Revision due ") +
-                  p.by
+                ? stage === 2
+                  ? d === "Approved"
+                    ? "Ready"
+                    : "Revision ready"
+                  : "Eleanor · " +
+                    (d === "Approved" ? "Due " : "Revision due ") +
+                    p.by +
+                    " · " +
+                    stages[stage]
                 : "You · Respond by " + p.due}
           </small>
         </span>
@@ -235,10 +245,16 @@ export function Actions({
       {!waiting.length && booking.status !== "Proposed" && (
         <p>No decisions outstanding.</p>
       )}
-      {team.length > 0 && (
+      {active.length > 0 && (
         <>
           <h2>With Eleanor</h2>
-          {team.map(item)}
+          {active.map(item)}
+        </>
+      )}
+      {ready.length > 0 && (
+        <>
+          <h2>Ready</h2>
+          {ready.map(item)}
         </>
       )}
       {declined.length > 0 && (
@@ -252,11 +268,13 @@ export function Actions({
 }
 export function ProposalPanel({
   proposal: p,
+  phase,
   decision,
   decide,
   documents,
 }: {
   proposal: Proposal;
+  phase: Phase;
   decision?: Decision;
   decide: (d: Decision) => void;
   documents: (id: string) => void;
@@ -265,7 +283,17 @@ export function ProposalPanel({
   return (
     <div className="proposal">
       <small>{p.id} · Eleanor Shaw · 15 Dec 2026</small>
-      <p className="reading">{p.body}</p>
+      {decision && decision !== "Declined" ? (
+        <Relay
+          key={p.id}
+          id={p.id}
+          by={p.by}
+          decision={decision}
+          phase={phase}
+        />
+      ) : (
+        <p className="reading">{p.body}</p>
+      )}
       <button className="row" onClick={() => documents(p.paper)}>
         <span>
           {p.label}
@@ -273,19 +301,13 @@ export function ProposalPanel({
         </span>
         <b>›</b>
       </button>
-      {decision ? (
+      {decision === "Declined" ? (
         <div className="transfer-note" role="status">
-          <strong>{decision} · 15 Dec</strong>
-          <p>
-            {decision === "Declined"
-              ? "Closed. No further action."
-              : decision === "Approved"
-                ? p.next + " · Eleanor by " + p.by
-                : "Eleanor will revise this proposal by " + p.by + "."}
-          </p>
+          <strong>Declined · 15 Dec</strong>
+          <p>Closed. No further action.</p>
           <small>Saved on this device</small>
         </div>
-      ) : choice ? (
+      ) : decision ? null : choice ? (
         <div className="booking">
           <h2>
             {choice === "Approved"

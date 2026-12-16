@@ -22,10 +22,17 @@ function component(name, file = name + ".tsx") {
   );
   return mod.exports[name];
 }
-test("Wealth renders transfer, portfolio and holding details", () => {
+test("Banking and Wealth render transfer, portfolio and holding details", () => {
   const Wealth = component("Wealth");
+  const BankingRoute = component("BankingRoute");
   const render = (view, phase = 0, hidden = false) =>
-    renderToStaticMarkup(React.createElement(Wealth, { view, phase, hidden }));
+    renderToStaticMarkup(
+      React.createElement(view === "move" ? BankingRoute : Wealth, {
+        view,
+        phase,
+        hidden,
+      }),
+    );
   assert.match(render("overview"), /Holdings/);
   assert.doesNotMatch(
     render("overview"),
@@ -163,7 +170,10 @@ test("Cash privacy masks identifiers, transaction details and exports", () => {
   for (const view of ["Current account", "Portfolio cash"]) {
     const render = (hidden) =>
       renderToStaticMarkup(
-        React.createElement(Wealth, { view, hidden, phase: 2 }),
+        React.createElement(
+          view === "Current account" ? component("BankingRoute") : Wealth,
+          { view, hidden, phase: 2 },
+        ),
       );
     assert.match(render(false), /Search transactions/);
     assert.match(render(false), /Statements/);
@@ -210,10 +220,10 @@ test("Wealth includes cash in transit until portfolio receipt", () => {
     assert.equal(html.includes("In transit"), phase === 1);
   }
   const statements = renderToStaticMarkup(
-    React.createElement(Wealth, {
+    React.createElement(component("BankingRoute"), {
       phase: 0,
       view: "Statements",
-      banking: true,
+      back: "Banking",
     }),
   );
   assert.match(statements, /Banking/);
@@ -388,7 +398,7 @@ test("Eleanor’s document discussions retain the correct reporting date", () =>
 });
 test("Account, portfolio and conversation headers reserve space for the chosen sculpture", () => {
   for (const [name, props] of [
-    ["Wealth", { view: "Current account" }],
+    ["BankingRoute", { view: "Current account" }],
     ["Wealth", { view: "Investment portfolio" }],
     ["Products", { view: "Debit card" }],
     ["Office", { topic: "General enquiries" }],

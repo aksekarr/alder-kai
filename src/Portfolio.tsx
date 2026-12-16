@@ -1,8 +1,7 @@
 import { Contacts } from "./Contacts";
 import { useState } from "react";
-import { cashActivity, money, activitySubject, type Phase } from "./model";
+import { cashActivity, gbp, activitySubject, type Phase } from "./model";
 import { collateral, instruments, series, windows } from "./investments";
-const gbp = (n: number) => money(n, false);
 const signed = (n: number) => (n > 0 ? "+" : "") + gbp(n);
 const label = (s: string) =>
   new Date(s).toLocaleDateString("en-GB", {

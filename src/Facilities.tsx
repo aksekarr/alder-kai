@@ -1,5 +1,7 @@
+import { overseasSubject } from "./subjects";
+import { useLayout } from "./useLayout";
 import { Contacts } from "./Contacts";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   annualRate,
   canMove,
@@ -9,7 +11,7 @@ import {
   facilityLimit,
   foreign,
   ledger,
-  money,
+  gbp,
   movements,
   outlook,
   outstanding,
@@ -27,7 +29,6 @@ type Props = {
   open: (s: string) => void;
   ask: (s: string) => void;
 };
-const gbp = (n: number) => money(n, false);
 const daily = (n: number) => "£" + ((n * annualRate) / 365).toFixed(2);
 function Line({ label, value }: { label: string; value: string }) {
   return (
@@ -40,7 +41,7 @@ function Line({ label, value }: { label: string; value: string }) {
 function useBook(phase: Phase, step: string) {
   const ref = useRef<HTMLElement>(null);
   const [error, say] = useState("");
-  useLayoutEffect(() => {
+  useLayout(() => {
     if (ref.current) ref.current.scrollTop = 0;
     say("");
   }, [step]);
@@ -49,9 +50,8 @@ function useBook(phase: Phase, step: string) {
     const next = log.slice();
     next[index] = m;
     if (
-      JSON.stringify(movements()) !== JSON.stringify(log) ||
       (index === log.length && !canMove(phase, log, m)) ||
-      !save("movements", next)
+      !save("movements", next, log)
     ) {
       say("Your balances may have changed. Please review and try again.");
       return false;
@@ -299,7 +299,7 @@ function Journey({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const origin = useRef({ start: null as number | null, held: 0 });
-  useLayoutEffect(
+  useLayout(
     () =>
       drawTransfer(
         canvas.current,
@@ -342,7 +342,6 @@ export function International({
   const [local, source] = useState(false);
   const [input, enter] = useState("");
   const [id, track] = useState(-1);
-  const [, sayUpdated] = useState(0);
   const { log, ref, cash, currencies, commit, error } = useBook(phase, step);
   const current = log[id];
   const move: Overseas =
@@ -540,8 +539,7 @@ export function International({
                 <button
                   className="primary"
                   onClick={() => {
-                    if (commit({ ...move, stage: stage === 0 ? 1 : 2 }, id))
-                      sayUpdated((n) => n + 1);
+                    commit({ ...move, stage: stage === 0 ? 1 : 2 }, id);
                   }}
                 >
                   {stage === 0
@@ -551,9 +549,7 @@ export function International({
               )}
               <Contacts
                 ask={ask}
-                subject={() =>
-                  "Overseas payment · " + recipient + " · AK-B" + (id + 1)
-                }
+                subject={() => overseasSubject(recipient, id)}
               />
             </>
           ) : (

@@ -28,7 +28,9 @@ async function readSamples() {
 }
 export function mountArt(sky, portrait, theme, paused, page, onTheme) {
   let disposed = false;
-  let frameId = 0;
+  let frameId = null;
+  let buffer;
+  const locations = {};
   const gl = sky.getContext("webgl", {
     alpha: true,
     antialias: false,
@@ -55,11 +57,15 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
     hitY = 0;
   function shader(type, code) {
     const s = gl.createShader(type);
-    gl.shaderSource(s, code);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
-      throw Error(gl.getShaderInfoLog(s));
-    gl.attachShader(program, s);
+    try {
+      gl.shaderSource(s, code);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+        throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(program, s);
+    } finally {
+      gl.deleteShader(s);
+    }
   }
   function setup() {
     program = gl.createProgram();
@@ -116,7 +122,21 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS))
       throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (const name of [
+      "size",
+      "time",
+      "k",
+      "angle",
+      "scale",
+      "cy",
+      "veil",
+      "age",
+      "hx",
+      "hy",
+    ])
+      locations[name] = gl.getUniformLocation(program, name);
     for (let [n, len, off] of [
       ["pos", 3, 0],
       ["tint", 3, 12],
@@ -131,7 +151,7 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
     active = true;
   }
   function uniform(n, v) {
-    gl.uniform1f(gl.getUniformLocation(program, n), v);
+    gl.uniform1f(locations[n], v);
   }
   function populate() {
     if (!source) return;
@@ -139,6 +159,9 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
       fallback();
       return;
     }
+    let seed = 4831 + theme;
+    const random = () =>
+      (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
     let pix = source[theme].data,
       data = [];
     for (let i = 0; i < pix.length; i += 4) {
@@ -148,8 +171,8 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
         Math.max(0, v / 240),
       );
       let m = Math.max(...c);
-      if (m < 0.062 || Math.random() > Math.min(1, 0.15 + 1.8 * m)) continue;
-      let z = (Math.random() - 0.5) * 0.085;
+      if (m < 0.062 || random() > Math.min(1, 0.15 + 1.8 * m)) continue;
+      let z = (random() - 0.5) * 0.085;
       if (theme === 0)
         z +=
           y < -0.14
@@ -161,7 +184,7 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
         z += 0.17 * Math.sin(Math.atan2(y, x) * 2 + 8 * Math.hypot(x, y));
       if (theme === 2) z += 0.12 * Math.sin(x * 16 + y * 5);
       let power = 1.45 / Math.min(1, 0.15 + 1.8 * m);
-      data.push(x, y, z, ...c.map((v) => v * power), Math.random());
+      data.push(x, y, z, ...c.map((v) => v * power), random());
     }
     count = data.length / 7;
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
@@ -196,7 +219,7 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
   function paint() {
     if (!active || !count) return;
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(gl.getUniformLocation(program, "size"), sky.width, sky.height);
+    gl.uniform2f(locations.size, sky.width, sky.height);
     uniform("veil", veil);
     uniform("age", rippleStart < 0 ? 10 : clock - rippleStart);
     uniform("hx", hitX);
@@ -226,7 +249,14 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
     populate();
     resize();
   }
-  function loop(now) {
+  function syncMotion() {
+    if (disposed || !active) return;
+    if (paused || document.hidden) {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      frameId = null;
+    } else if (frameId === null) {
+      frameId = requestAnimationFrame(loop);
+    }
     if (paused && transitionStart >= 0) {
       transitionStart = -1;
       veil = 0;
@@ -237,7 +267,11 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
       }
       paint();
     }
-    if (active && !paused && !document.hidden && now - last > 31) {
+  }
+  function loop(now) {
+    frameId = null;
+    if (disposed || paused || document.hidden) return;
+    if (now - last > 31) {
       clock += Math.min(0.07, (now - last) / 1000);
       last = now;
       if (transitionStart >= 0) {
@@ -257,7 +291,7 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
       turn += velocity;
       paint();
     }
-    frameId = requestAnimationFrame(loop);
+    syncMotion();
   }
   sky.onpointerdown = (e) => {
     down = e.clientX;
@@ -296,8 +330,9 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
     }
     resize();
     populate();
-    frameId = requestAnimationFrame(loop);
+    syncMotion();
   }
+  document.addEventListener("visibilitychange", syncMotion);
   const observer = new ResizeObserver(resize);
   observer.observe(sky);
   readSamples()
@@ -308,18 +343,24 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
     update(nextPause, nextPage) {
       paused = nextPause;
       page = nextPage;
+      syncMotion();
       resize();
     },
     dispose() {
       disposed = true;
       observer.disconnect();
-      cancelAnimationFrame(frameId);
+      document.removeEventListener("visibilitychange", syncMotion);
+      if (frameId !== null) cancelAnimationFrame(frameId);
       sky.onpointerdown =
         sky.onpointermove =
         sky.onpointerup =
         sky.onpointercancel =
           null;
-      if (program) gl.deleteProgram(program);
+      if (buffer) gl.deleteBuffer(buffer);
+      if (program) {
+        gl.useProgram(null);
+        gl.deleteProgram(program);
+      }
     },
   };
 }

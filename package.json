@@ -7,7 +7,8 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build && node scripts/standalone.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "pages": "npm run build && mkdir -p docs && cp Alder-Kai.html docs/index.html"
   },
   "engines": {
     "node": ">=22.13"
@@ -19,8 +20,8 @@
   "devDependencies": {
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
+    "esbuild": "0.25.12",
     "typescript": "5.9.3",
-    "vite": "6.4.4",
-    "esbuild": "0.25.12"
+    "vite": "6.4.4"
   }
 }

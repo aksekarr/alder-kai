@@ -1,4 +1,6 @@
-import { useMemo, useLayoutEffect, useRef, useState } from "react";
+import { useDemoStore } from "./storage";
+import { useLayout } from "./useLayout";
+import { useMemo, useRef, useState } from "react";
 import { Portrait } from "./Contacts";
 import { briefing } from "./seni";
 import type { Phase } from "./model";
@@ -11,23 +13,24 @@ type Props = {
   forward: (s: string) => void;
 };
 export function SeniChat({ topic, phase, hidden, close, forward }: Props) {
+  const revision = useDemoStore();
   const modal = useRef<HTMLDialogElement>(null),
     log = useRef<HTMLDivElement>(null);
   const [input, type] = useState("");
   const [turns, update] = useState<{ question: string; reply: string }[]>([]);
-  useLayoutEffect(() => {
+  useLayout(() => {
     const el = modal.current!;
     // Focus the conversation on entry. Back is the first Tab stop.
     el.autofocus = true;
     el.showModal();
     return () => el.close();
   }, []);
-  useLayoutEffect(() => {
+  useLayout(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns]);
   const { suggestions, answer } = useMemo(
     () => briefing(topic, phase),
-    [topic, phase],
+    [topic, phase, revision],
   );
   function send(question: string) {
     if (!question.trim() || hidden) return;

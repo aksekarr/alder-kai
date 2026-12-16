@@ -1,10 +1,11 @@
+import { useLayout } from "./useLayout";
 import { Contacts } from "./Contacts";
-import { useState, useRef, useLayoutEffect } from "react";
+import { useState, useRef } from "react";
 import {
   canMove,
   foreign,
   ledger,
-  money,
+  gbp,
   movements,
   outlook,
   defaultSchedule,
@@ -15,7 +16,6 @@ import {
 import { save, stored } from "./storage";
 const names = { EUR: "Euro", USD: "US dollar" };
 const codes = ["EUR", "USD"] as const;
-const gbp = (amount: number) => money(amount, false);
 type Props = {
   phase: Phase;
   hidden: boolean;
@@ -31,7 +31,7 @@ export function Currencies({ phase, hidden, open, ask }: Props) {
   );
   const [error, say] = useState("");
   const section = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
+  useLayout(() => {
     if (section.current) section.current.scrollTop = 0;
   }, [step]);
   const moves = movements();
@@ -59,11 +59,7 @@ export function Currencies({ phase, hidden, open, ask }: Props) {
     set("quote");
   }
   function confirm() {
-    if (
-      !valid ||
-      JSON.stringify(moves) !== JSON.stringify(movements()) ||
-      !save("movements", [...moves, move])
-    ) {
+    if (!valid || !save("movements", [...moves, move], moves)) {
       say(
         "Couldn’t complete this exchange. Check your balances and try again.",
       );

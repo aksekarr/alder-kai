@@ -21,3 +21,19 @@ test("Timing changes the funding gap, never the closing cash or current wealth",
     assert.notEqual(early.topic, planned.topic);
   }
 });
+test("Aurora keeps both dates inside the same plot after a large future payment", async () => {
+  const { scaleFor } = await import("../src/art/aurora.ts");
+  const plans = [false, true].map((early) =>
+    outlook(1, early, [
+      { day: 29, amount: -900000, name: "Test payment", reference: "" },
+    ]),
+  );
+  const y = scaleFor(plans);
+  for (const plan of plans) {
+    for (const e of plan.events) {
+      assert.ok(y(e.balance) >= -87.001 && y(e.balance) <= 85.001);
+      assert.equal(y(e.balance) > y(0), e.balance < 0);
+    }
+  }
+  assert.equal(y(plans[0].closing), y(plans[1].closing));
+});

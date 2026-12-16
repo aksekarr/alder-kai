@@ -1,4 +1,6 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useDemoStore } from "./storage";
+import { useLayout } from "./useLayout";
+import { useMemo, useRef } from "react";
 import { purposes, money, type Phase } from "./model";
 import { layout, paintWorlds, colors } from "./art/worlds";
 
@@ -10,7 +12,8 @@ type Props = {
   open: (name: string) => void;
 };
 export function PurposeMap({ phase, theme, hidden, paused, open }: Props) {
-  const groups = useMemo(() => purposes(phase), [phase]);
+  const revision = useDemoStore();
+  const groups = useMemo(() => purposes(phase), [phase, revision]);
   const worlds = useMemo(
     () =>
       layout(
@@ -20,7 +23,7 @@ export function PurposeMap({ phase, theme, hidden, paused, open }: Props) {
     [groups, hidden],
   );
   const canvas = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(
+  useLayout(
     () => paintWorlds(canvas.current!, worlds, theme, paused),
     [worlds, theme, paused],
   );

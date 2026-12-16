@@ -1,9 +1,9 @@
+import { useLayout } from "./useLayout";
 import { Contacts } from "./Contacts";
-import { useLayoutEffect, useRef, useState } from "react";
-import { cashBooks, ledger, money, statement, type Phase } from "./model";
+import { useRef, useState } from "react";
+import { cashBooks, ledger, gbp, statement, type Phase } from "./model";
 import { instruments } from "./investments";
 
-const gbp = (n: number) => money(n, false);
 type Paper = {
   title: string;
   category: string;
@@ -98,7 +98,6 @@ export function DocumentNote({
   topic: string;
   phase: Phase;
 }) {
-  if (!topic.includes(" · AK-")) return null;
   const paper = papers(phase).find((p) => subject(p) === topic);
   return paper ? (
     <div className="transfer-note">
@@ -126,7 +125,7 @@ export function Documents({
   const [filter, choose] = useState("All");
   const [active, select] = useState(initial);
   const section = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
+  useLayout(() => {
     if (section.current) section.current.scrollTop = 0;
   }, [active, filter, hidden]);
   const list = hidden ? [] : papers(phase);

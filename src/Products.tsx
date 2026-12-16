@@ -7,14 +7,14 @@ import {
   cardLimit,
   cardPurchases,
   currentDelta,
-  money,
+  gbp,
   movements,
   saverRate,
+  openingSavings,
   type Movement,
   type Phase,
 } from "./model";
 import { save, useStored } from "./storage";
-const gbp = (v: number) => money(v, false);
 type Props = {
   theme?: number;
   paused?: boolean;
@@ -66,7 +66,7 @@ export function Products({
   }
   function confirm() {
     if (!valid) return;
-    if (!save("movements", [...history, action]))
+    if (!save("movements", [...history, action], history))
       return say("Couldn’t save the demo. No balances changed.");
     start(null);
     say(
@@ -348,7 +348,7 @@ export function Products({
                   <span>
                     Opening balance<small>1 Dec</small>
                   </span>
-                  <span className="money">£25,000</span>
+                  <span className="money">{gbp(openingSavings(history))}</span>
                 </div>
               )}
             </>
