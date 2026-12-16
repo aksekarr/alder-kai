@@ -173,13 +173,15 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
       let m = Math.max(...c);
       if (m < 0.062 || random() > Math.min(1, 0.15 + 1.8 * m)) continue;
       let z = (random() - 0.5) * 0.085;
-      if (theme === 0)
-        z +=
-          y < -0.14
-            ? Math.sqrt(
-                Math.max(0, 0.054 - (x + 0.16) ** 2 - (y + 0.23) ** 2),
-              ) * 0.6
-            : 0.08 * Math.sin(y * 8 + x * 6);
+      if (theme === 0) {
+        // Blend the bell into the tentacles so perspective can't open a seam.
+        const bell = 0.6 * Math.sqrt(
+          Math.max(0, 0.054 - (x + 0.16) ** 2 - (y + 0.23) ** 2),
+        );
+        const strands = 0.08 * Math.sin(y * 8 + x * 6);
+        const u = Math.max(0, Math.min(1, (y + 0.2) / 0.12));
+        z += bell + (strands - bell) * u * u * (3 - 2 * u);
+      }
       if (theme === 1)
         z += 0.17 * Math.sin(Math.atan2(y, x) * 2 + 8 * Math.hypot(x, y));
       if (theme === 2) z += 0.12 * Math.sin(x * 16 + y * 5);

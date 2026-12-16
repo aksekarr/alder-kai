@@ -180,6 +180,7 @@
     position: absolute;
     top: 0;
     right: 0;
+    transform: scaleX(-1);
   }
   .project-notes summary {
     font-size: 15px;
