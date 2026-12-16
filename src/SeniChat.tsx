@@ -17,6 +17,8 @@ export function SeniChat({ topic, phase, hidden, close, forward }: Props) {
   const [turns, update] = useState<{ question: string; reply: string }[]>([]);
   useLayoutEffect(() => {
     const el = modal.current!;
+    // Focus the conversation on entry. Back is the first Tab stop.
+    el.autofocus = true;
     el.showModal();
     return () => el.close();
   }, []);

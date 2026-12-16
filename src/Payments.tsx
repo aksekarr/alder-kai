@@ -18,7 +18,7 @@ import {
 } from "./model";
 import { stored, save } from "./storage";
 const gbp = (v: number) => money(v, false);
-const defaults: Payee[] = [
+export const defaults: Payee[] = [
   "Linden Architects",
   "Westmere School",
   "Marley & Finch",
@@ -131,6 +131,8 @@ type Step =
   | "between"
   | "scheduled";
 type Props = Base & {
+  initialEnding?: string;
+  initialReceipt?: string;
   hidden: boolean;
   theme: number;
   paused: boolean;
@@ -145,9 +147,11 @@ export function Payments({
   paused,
   ask,
   initial,
+  initialEnding,
+  initialReceipt,
 }: Props) {
   const [step, show] = useState<Step>(
-    initial === "schedule" ? "form" : initial,
+    initialReceipt ? "receipt" : initial === "schedule" ? "form" : initial,
   );
   const [timing, when] = useState(initial === "schedule" ? "Once" : "Now");
   const [date, setDate] = useState("2026-12-21");
@@ -155,12 +159,12 @@ export function Payments({
   const [amount, enter] = useState("");
   const [reference, write] = useState("");
   const [notice, say] = useState("");
-  const [id, select] = useState("");
+  const [id, select] = useState(initialReceipt ?? "");
   const [fresh, animate] = useState(false);
   const [newName, rename] = useState("");
   const [remove, confirmRemove] = useState("");
   const payees = stored("payees", defaults);
-  const [ending, pick] = useState(payees[0]?.ending ?? "");
+  const [ending, pick] = useState(initialEnding ?? payees[0]?.ending ?? "");
   const recipient = payees.find((p) => p.ending === ending);
   const schedule = stored("schedule", defaultSchedule);
   const history = movements();

@@ -111,10 +111,18 @@ type Props = {
   phase: Phase;
   hidden: boolean;
   initial?: string;
+  fromInbox?: boolean;
   back: () => void;
   ask: (topic: string) => void;
 };
-export function Documents({ phase, hidden, back, ask, initial = "" }: Props) {
+export function Documents({
+  phase,
+  hidden,
+  back,
+  ask,
+  fromInbox,
+  initial = "",
+}: Props) {
   const [filter, choose] = useState("All");
   const [active, select] = useState(initial);
   const section = useRef<HTMLElement>(null);
@@ -128,10 +136,14 @@ export function Documents({ phase, hidden, back, ask, initial = "" }: Props) {
       <div className="art-slot" aria-hidden="true" />
       <button
         className="back"
-        onClick={() => (paper && !initial ? select("") : back())}
+        onClick={() => (paper && (!initial || fromInbox) ? select("") : back())}
       >
         ‹ &nbsp;
-        {initial ? "Proposal" : paper ? "Document Centre" : "Private Office"}
+        {initial && !fromInbox
+          ? "Proposal"
+          : paper
+            ? "Document Centre"
+            : "Private Office"}
       </button>
       {paper ? (
         <>

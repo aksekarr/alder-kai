@@ -13,6 +13,7 @@ import { useStored } from "./storage";
 import { drawTransfer } from "./art/transfer";
 type Props = {
   banking?: boolean;
+  initialHolding?: string;
   phase: Phase;
   change: (n: Phase) => void;
   theme: number;
@@ -201,7 +202,13 @@ export function Wealth(props: Props) {
             : selected?.name || position?.[0] || overviewTopic;
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    if (ref.current) ref.current.scrollTop = 0;
+    if (ref.current) {
+      ref.current.scrollTop = 0;
+      if (props.initialHolding && !hidden)
+        ref.current
+          .querySelector(".positions [aria-expanded=true]")
+          ?.parentElement?.scrollIntoView({ block: "nearest" });
+    }
   }, [view, phase]);
   return (
     <section ref={ref} id="wealth">
@@ -452,6 +459,7 @@ export function Wealth(props: Props) {
               <Positions
                 key={view}
                 group={view}
+                initialHolding={props.initialHolding}
                 total={portfolio}
                 ask={ask}
                 open={open}

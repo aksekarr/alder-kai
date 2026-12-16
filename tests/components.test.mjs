@@ -511,3 +511,88 @@ test("Direct banker access, AI access and hidden chats", () => {
   );
   assert.doesNotMatch(chat, /Ask Seni|£|Current account|Continue with Eleanor/);
 });
+test("Six quick slots support replacing, swapping and clearing independently", () => {
+  const { initial } = component("catalogue", "quick.ts")();
+  const replace = component("replaceSlot", "quick.ts");
+  assert.equal(new Set(initial).size, 6);
+  const swapped = replace(initial, 1, initial[4]);
+  assert.equal(swapped[4], initial[1]);
+  assert.equal(swapped[1], initial[4]);
+  const removed = replace(replace(swapped, 1, ""), 4, "");
+  assert.equal(removed.filter(Boolean).length, 4);
+  assert.equal(replace(removed, 4, initial[1])[1], "");
+});
+test("Quick access opens a particular holding and payee with no payment amount", () => {
+  const Wealth = component("Wealth"),
+    Payments = component("Payments");
+  const detail = renderToStaticMarkup(
+    React.createElement(Wealth, {
+      phase: 0,
+      view: "Fixed income",
+      initialHolding: "January gilt",
+    }),
+  );
+  assert.match(detail, /aria-expanded="true"[^>]*><span>January gilt/);
+  const form = renderToStaticMarkup(
+    React.createElement(Payments, {
+      phase: 0,
+      initial: "form",
+      initialEnding: "4441",
+    }),
+  );
+  assert.match(form, /value="4441" selected="">Westmere School/);
+  assert.match(form, /placeholder="£0"[^>]*value=""/);
+});
+test("Notifications track transfer phases and respect muted categories", () => {
+  const feed = component("notifications", "quick.ts");
+  assert.equal(feed(1).find((n) => n.id === "transfer-1").target.view, "move");
+  assert.equal(
+    feed(2).some((n) => n.id === "transfer-1"),
+    false,
+  );
+  assert.equal(
+    feed(2, ["Wealth"]).some((n) => n.target.group === "Wealth"),
+    false,
+  );
+  assert.deepEqual(feed(0, ["Wealth", "Banking", "Private Office"]), []);
+});
+test("Payment notifications link to the corresponding receipt", () => {
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const moves = [
+    { kind: "Save", amount: 100 },
+    {
+      kind: "Pay",
+      payee: { ending: "4441", name: "Westmere School" },
+      amount: 123,
+      reference: "Demo payment",
+    },
+  ];
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (k) =>
+        k === "ak.main.movements" ? JSON.stringify(moves) : null,
+    },
+  });
+  try {
+    const link = component(
+      "notifications",
+      "quick.ts",
+    )(0).find((n) => n.title === "Payment sent").target;
+    assert.equal(link.receipt, "AK-B2");
+    const markup = renderToStaticMarkup(
+      React.createElement(component("Payments"), {
+        phase: 0,
+        initial: "history",
+        initialReceipt: link.receipt,
+      }),
+    );
+    assert.match(
+      markup,
+      /Payment receipt.*Westmere School.*Demo payment.*AK-B2/,
+    );
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "localStorage", prior);
+    else delete globalThis.localStorage;
+  }
+});

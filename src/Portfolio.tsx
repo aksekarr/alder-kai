@@ -12,11 +12,17 @@ const label = (s: string) =>
 type Ask = { ask: (s: string) => void };
 export function Positions({
   group,
+  initialHolding,
   total,
   ask,
   open,
-}: { group: string; total: number; open: (s: string) => void } & Ask) {
-  const [active, toggle] = useState("");
+}: {
+  initialHolding?: string;
+  group: string;
+  total: number;
+  open: (s: string) => void;
+} & Ask) {
+  const [active, toggle] = useState(initialHolding ?? "");
   return (
     <div className="positions">
       <h2>Investments</h2>

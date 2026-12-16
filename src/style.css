@@ -200,6 +200,9 @@ section {
   flex: 1;
   overflow: auto;
   padding: 8px 0;
+  /* Keep overlay scrollbars in the outer margin, clear of the controls. */
+  margin-inline-end: calc(5% - 12px);
+  padding-inline-end: 12px;
 }
 h1,
 h2 {
@@ -2205,4 +2208,213 @@ body:has(.seni[open]) {
 }
 .seni > small {
   font-size: 12px;
+}
+
+/* Home drawer */
+.quick-trigger {
+  position: relative;
+}
+.unread-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--a);
+  border-radius: 50%;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--a) 50%, transparent);
+}
+.quick-trigger .unread-dot {
+  position: absolute;
+  top: 7px;
+  right: 4px;
+}
+.quick-drawer[open] {
+  position: fixed;
+  inset: 0;
+  width: min(100%, 496px);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  padding: 0;
+  margin: auto;
+  color: inherit;
+  background: transparent;
+  overflow: hidden;
+}
+.quick-drawer::backdrop {
+  background: #02030aba;
+  backdrop-filter: blur(5px);
+}
+body:has(.quick-drawer[open]) {
+  overflow: hidden;
+}
+.drawer-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(91%, 386px);
+  height: 100%;
+  padding: max(22px, env(safe-area-inset-top)) clamp(18px, 5vw, 28px)
+    max(20px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at -15% -10%, var(--t), transparent 56%), #080a16;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid #fff2;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff2b transparent;
+}
+.drawer-panel > * {
+  flex-shrink: 0;
+}
+.quick-drawer:not(.still) .drawer-panel {
+  animation: slide-quick 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes slide-quick {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.drawer-bar button,
+.drawer-title button,
+.drawer-panel .line button,
+.drawer-panel form button {
+  color: var(--a);
+  font-size: 14px;
+}
+.drawer-panel .drawer-bar button:last-child {
+  font: 26px/1 Albert;
+  width: 36px;
+  color: inherit;
+}
+.drawer-panel .line .identity {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+  color: inherit;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--a);
+  background: linear-gradient(135deg, #ffffff1a, transparent);
+  border: 1px solid color-mix(in srgb, var(--a) 50%, transparent);
+  font: 20px News;
+  letter-spacing: -0.08em;
+}
+.drawer-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: clamp(16px, 4vh, 40px) 0 10px;
+}
+.drawer-panel h1 {
+  font: clamp(26px, 7vw, 32px)/1.16 News;
+  margin: 0;
+}
+.drawer-panel h2 {
+  font-size: 21px;
+  margin: 24px 0 8px;
+}
+.drawer-panel small {
+  font: 13px/1.4 Albert;
+  color: #bbbccc;
+  display: block;
+  margin: 3px 0;
+}
+.drawer-row {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  width: 100%;
+  min-height: clamp(51px, 7.4dvh, 66px);
+  padding: 11px 0;
+  border-bottom: 1px solid #ffffff16;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.drawer-row span {
+  flex: 1;
+}
+.drawer-row b,
+.drawer-row svg,
+.drawer-row > small {
+  color: var(--a);
+  flex: none;
+  font-weight: 400;
+}
+.drawer-row svg {
+  width: 21px;
+}
+.drawer-row b {
+  font-size: 19px;
+  opacity: 0.8;
+  margin-left: auto;
+}
+.drawer-bottom {
+  margin-top: auto;
+  padding-top: 30px;
+}
+.drawer-bottom .drawer-row {
+  min-height: 49px;
+  border: 0;
+}
+.drawer-panel form {
+  display: flex;
+  align-items: end;
+  gap: 15px;
+  margin: 24px 0 6px;
+}
+.drawer-panel label {
+  font-size: 14px;
+  flex: 1;
+  min-width: 0;
+}
+.drawer-panel input {
+  display: block;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #fff3;
+  background: none;
+  color: inherit;
+  font: 18px Albert;
+}
+.drawer-panel .options {
+  margin: 5px 0 20px;
+}
+.drawer-panel [role="switch"] i {
+  display: block;
+  width: 40px;
+  height: 24px;
+  border-radius: 24px;
+  background: #ffffff24;
+  padding: 4px;
+}
+.drawer-panel [role="switch"] i:after {
+  content: "";
+  display: block;
+  background: #eee;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.drawer-panel [aria-checked="true"] i {
+  background: var(--a);
+}
+.drawer-panel [aria-checked="true"] i:after {
+  background: #080a16;
+  transform: translateX(16px);
+}
+.drawer-panel > .drawer-row + small {
+  margin-top: 18px;
 }

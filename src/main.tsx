@@ -17,7 +17,8 @@ import { Office, meeting, general } from "./Office";
 import { Welcome, Wordmark } from "./Brand";
 import "./style.css";
 
-const themes = ["Jellyfish", "Atom", "Lily"];
+import { Drawer } from "./Drawer";
+import { themes, notifications, type Link } from "./quick";
 const tabs = ["Home", "Banking", "Wealth", "Private Office"] as const;
 type Tab = (typeof tabs)[number];
 function Icon({ d }: { d: string }) {
@@ -42,6 +43,21 @@ function App() {
     : undefined;
   const [phase, change] = useStored<Phase>("phase", 0);
   const [hidden, hide] = useStored("hide", false);
+  const [drawer, toggle] = useState(false);
+  const [shortcut, jump] = useState<Link>();
+  const [name, rename] = useStored("greeting", "Alexander");
+  const [read, mark] = useStored<string[]>("read", []);
+  const [muted, mute] = useStored<string[]>("muted", []);
+  const notices = tab === "Home" && !welcome ? notifications(phase, muted) : [];
+  const unread = !hidden && notices.some((n) => !read.includes(n.id));
+  function visit(item: Link) {
+    toggle(false);
+    jump(item);
+    setTab(item.view.startsWith("documents") ? "Private Office" : item.group);
+    setView(item.view);
+    setTopic(item.topic ?? "");
+    if (item.view === "International") returnTo("overview");
+  }
   const [theme, setTheme] = useStored<number>("theme", 1);
   const [seni, start] = useState("");
   const [handoff, setHandoff] = useState("");
@@ -63,14 +79,17 @@ function App() {
   const greeting =
     "Good " +
     (hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening") +
-    ", Alexander";
+    ", " +
+    name;
   function go(destination: Tab) {
+    jump(undefined);
     setView("overview");
     if (destination === "Private Office") setTopic("");
     setTab(destination);
   }
   const [internationalFrom, returnTo] = useState("Currency accounts");
   function open(next: string) {
+    jump(undefined);
     if (next === "International") returnTo(view);
     if (
       [
@@ -139,8 +158,8 @@ function App() {
     return () => engine.dispose();
   }, []);
   useLayoutEffect(() => {
-    art.current?.update(paused || !!seni, page);
-  }, [paused, page, view, topic, hidden, seni]);
+    art.current?.update(paused || !!seni || drawer, page);
+  }, [paused, page, view, topic, hidden, seni, drawer]);
   return (
     <SeniContext.Provider value={{ start, paused, theme }}>
       <main
@@ -156,12 +175,27 @@ function App() {
         }
       >
         <header>
-          <button
-            aria-label={paused ? "Play motion" : "Pause motion"}
-            onClick={() => pause(!paused)}
-          >
-            <Icon d={paused ? "M8 5L19 12L8 19Z" : "M9 6V18M15 6V18"} />
-          </button>
+          {!welcome && page === 0 ? (
+            <button
+              className="quick-trigger"
+              aria-label="Quick access"
+              aria-haspopup="dialog"
+              aria-expanded={drawer}
+              onClick={() => toggle(true)}
+            >
+              <Icon d="M3 6h18M3 12h13M3 18h18" />
+              {unread && (
+                <i className="unread-dot" aria-label="Unread notifications" />
+              )}
+            </button>
+          ) : (
+            <button
+              aria-label={paused ? "Play motion" : "Pause motion"}
+              onClick={() => pause(!paused)}
+            >
+              <Icon d={paused ? "M8 5L19 12L8 19Z" : "M9 6V18M15 6V18"} />
+            </button>
+          )}
           <button
             className="brand-return"
             aria-label="Return to Alder Kai welcome"
@@ -229,7 +263,13 @@ function App() {
           </div>
         </div>
         {welcome && (
-          <Welcome greeting={greeting} enter={() => setWelcome(false)} />
+          <Welcome
+            greeting={greeting}
+            enter={() => {
+              if (stored("privateStart", false)) hide(true);
+              setWelcome(false);
+            }}
+          />
         )}
         <article hidden={finance || documents}>
           <div className="office-pair">
@@ -279,6 +319,8 @@ function App() {
             key={view}
             {...{ phase, hidden, theme, paused, open, ask }}
             initial={paymentView}
+            initialEnding={shortcut?.ending}
+            initialReceipt={shortcut?.receipt}
           />
         ) : banking &&
           [
@@ -296,6 +338,7 @@ function App() {
         ) : (
           finance && (
             <Wealth
+              initialHolding={shortcut?.holding}
               key={tab}
               {...{
                 phase,
@@ -315,6 +358,7 @@ function App() {
           <Documents
             {...{ phase, hidden, ask }}
             initial={paperId}
+            fromInbox={!!shortcut}
             back={() => setView("overview")}
           />
         ) : (
@@ -341,6 +385,26 @@ function App() {
           ))}
         </nav>
       </main>
+      {drawer && (
+        <Drawer
+          {...{
+            name,
+            rename,
+            hidden,
+            theme,
+            paused,
+            pause,
+            notices,
+            read,
+            mark,
+            muted,
+            mute,
+            visit,
+          }}
+          close={() => toggle(false)}
+          choose={(i) => art.current?.select(i)}
+        />
+      )}
       {seni && (
         <SeniChat
           topic={seni}
