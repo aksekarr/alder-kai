@@ -1,0 +1,162 @@
+.ahead h1 {
+  margin: 14px 0 4px;
+}
+.choice {
+  display: flex;
+  border: 1px solid #ffffff24;
+  border-radius: 30px;
+  padding: 3px;
+  margin: 16px 0 18px;
+}
+.choice button {
+  border-radius: 24px;
+  flex: 1;
+  min-height: 34px;
+  font-size: 14px;
+  color: #c4c8d9;
+}
+.choice [aria-pressed="true"] {
+  color: var(--a);
+  background: color-mix(in srgb, var(--a) 13%, transparent);
+}
+.reading,
+.checkpoint,
+.ends,
+.dates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.reading {
+  justify-content: flex-start;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.reading strong {
+  font-size: clamp(29px, 3.35vw, 38px);
+  margin: 0;
+}
+.reading span {
+  font: 19px News;
+}
+.explain {
+  margin: 5px 0 0;
+  min-height: 3em;
+  text-wrap: pretty;
+}
+.plot {
+  position: relative;
+  margin: 10px -3% 12px;
+}
+.caption,
+.dates {
+  position: absolute;
+  font-size: 12px;
+  left: 4%;
+  right: 4%;
+  color: #c4c8d9;
+}
+.caption {
+  text-align: center;
+  white-space: pre;
+  top: 1%;
+}
+.dates {
+  bottom: 0;
+}
+.dates span:nth-child(2),
+.dates span:nth-child(3) {
+  position: absolute;
+  transform: translateX(-50%);
+  left: 19%;
+}
+.dates span:nth-child(3) {
+  left: 53%;
+}
+.point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 25px;
+  height: 28px;
+  min-height: 0;
+  border-radius: 50%;
+}
+.point:focus-visible,
+.point:hover {
+  outline: 1px solid var(--a);
+}
+.checkpoint {
+  border-block: 1px solid #ffffff26;
+  padding: 10px 0;
+  font-size: 14px;
+  gap: 5px;
+}
+.checkpoint span + span {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+}
+.checkpoint small {
+  font-size: 12px;
+  color: #b2b7c8;
+  margin-top: 3px;
+}
+.negative {
+  color: #ffac8e;
+}
+.items {
+  padding: 7px 0;
+}
+.items button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 58px 1fr auto;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+  min-height: 35px;
+}
+.items span:first-child {
+  font-size: 12px;
+  color: #afb3c6;
+}
+.items button[aria-pressed="true"],
+.items button[aria-pressed="true"] span {
+  color: var(--a);
+}
+.items button[aria-pressed="true"] span:nth-child(2) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.ends {
+  padding: 12px 0;
+  border-top: 1px solid #ffffff24;
+  font-size: 17px;
+}
+.ends div + div {
+  text-align: right;
+}
+.ends small {
+  font-size: 12px;
+}
+.ahead details {
+  padding: 6px 0;
+  border: 0;
+  font-size: 13px;
+}
+@media (max-width: 1040px) {
+  .choice button,
+  .items button {
+    font-size: 13px;
+  }
+  .reading span {
+    font-size: 16px;
+  }
+  .items button {
+    grid-template-columns: 50px 1fr auto;
+  }
+  .explain {
+    min-height: 4.5em;
+  }
+}

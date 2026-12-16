@@ -1,0 +1,16 @@
+@import "../src/eclipse.css";
+.allocation {
+  container-type: inline-size;
+}
+.allocation h1 {
+  margin: 16px 0 7px;
+  font-size: clamp(23px, 8.8cqw, 29px);
+}
+.balance {
+  font-size: clamp(33px, 11.7cqw, 42px);
+  margin: 0 0 4px;
+}
+
+.allocation .drawing {
+  margin: 7px -4% 0;
+}
