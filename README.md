@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. The client experience is designed for a phone. On desktop, choose Banker experience to open Eleanor’s desk.
+Open the local address printed by Vite. The client experience is designed for a phone. On desktop, choose Relationship Manager View to open Eleanor’s desk.
 
 - `npm test` runs the model and component tests.
 - With the dev server running, open `/tests/browser.html` for the interaction checks. They use an isolated in-memory store and leave your saved demo untouched.

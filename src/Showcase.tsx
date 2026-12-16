@@ -69,33 +69,37 @@ export function Showcase({ still, theme }: { still: boolean; theme: number }) {
             </a>
           ))}
         </div>
-        <a className="desk-switch" href="?banker">
-          Banker experience <span>↗</span>
-        </a>
         <div role="status">{feedback}</div>
       </aside>
-      <details
-        ref={panel}
-        onToggle={(event) => setOpen(event.currentTarget.open)}
-        className="project-notes"
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && panel.current?.open) {
-            panel.current.open = false;
-            panel.current.querySelector("summary")?.focus();
-          }
-        }}
-      >
-        <summary>
-          <span className="flourish" aria-hidden="true">
-            <canvas ref={twin} />
-          </span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4Q16 3 12 6v15" />
+      <aside className="project-notes" aria-label="Explore Alder Kai">
+        <span className="flourish" aria-hidden="true">
+          <canvas ref={twin} />
+        </span>
+        <a className="desk-switch" href="?banker">
+          Relationship Manager View
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 13 13 3M4 3h9v9" />
           </svg>
-          Read Me <span aria-hidden="true" />
-        </summary>
-        {open && <Essay still={still} />}
-      </details>
+        </a>
+        <details
+          ref={panel}
+          onToggle={(event) => setOpen(event.currentTarget.open)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && panel.current?.open) {
+              panel.current.open = false;
+              panel.current.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4Q16 3 12 6v15" />
+            </svg>
+            Read Me <span aria-hidden="true" />
+          </summary>
+          {open && <Essay still={still} />}
+        </details>
+      </aside>
     </div>
   );
 }

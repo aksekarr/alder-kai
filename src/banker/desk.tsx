@@ -496,7 +496,7 @@ export function Desk({ studio = false }: { studio?: boolean }) {
           <>
             <span>Portfolio demo</span>
             <a href="?client#/private-office">Client experience</a>
-            <b>Banker experience</b>
+            <b>Relationship Manager View</b>
           </>
         )}
         {studio &&

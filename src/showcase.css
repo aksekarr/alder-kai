@@ -77,14 +77,34 @@
   }
   .project-notes {
     right: var(--inset);
+    --action-width: min(100%, 245px);
+    max-height: calc(100dvh - var(--baseline) - 20px);
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
+  .desk-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--a);
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+  .desk-switch svg {
+    width: 14px;
+    flex: none;
+  }
+  .project-notes details {
+    position: relative;
+  }
+  .desk-switch,
   .project-notes summary {
     cursor: pointer;
-    width: fit-content;
+    width: var(--action-width);
     margin-left: auto;
     gap: 12px;
     min-height: 46px;
-    padding: 0 19px;
+    padding: 0 clamp(10px, 4%, 18px);
     list-style: none;
     border: 1px solid color-mix(in srgb, var(--a) 38%, transparent);
     border-radius: 30px;
@@ -93,8 +113,9 @@
   .project-notes summary::-webkit-details-marker {
     display: none;
   }
+  .desk-switch:hover,
   .project-notes summary:hover,
-  .project-notes[open] summary {
+  .project-notes details[open] summary {
     color: var(--a);
     border-color: var(--a);
   }
@@ -102,13 +123,13 @@
     width: 19px;
     color: var(--a);
   }
-  .project-notes summary span:not(.flourish) {
+  .project-notes summary span {
     width: 12px;
     height: 1px;
     background: var(--a);
-    margin-left: 6px;
+    margin-left: auto;
   }
-  .project-notes:not([open]) summary span:not(.flourish):after {
+  .project-notes details:not([open]) summary span:after {
     content: "";
     display: block;
     width: 100%;
@@ -118,7 +139,7 @@
   }
   .notes-text {
     margin-top: 22px;
-    max-height: calc(100dvh - var(--baseline) - 96px);
+    height: max(150px, 100dvh - var(--baseline) - var(--height) - 164px);
     overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: #ffffff38 transparent;
@@ -186,8 +207,6 @@
     font-size: 15px;
   }
   .notes-text {
-    height: calc(100dvh - var(--baseline) - var(--height) - 106px);
-    max-height: none;
     scrollbar-gutter: stable;
     padding-right: clamp(8px, 1vw, 18px);
     font-size: clamp(14px, 1.05vw, 16px);
@@ -215,8 +234,8 @@
   }
   .essay-skip {
     position: absolute;
-    top: calc(var(--height) + 13px);
-    left: 0;
+    top: 2px;
+    right: 42px;
     font-size: 13px;
     color: var(--a);
   }
@@ -231,20 +250,6 @@
     vertical-align: middle;
     margin-left: 5px;
   }
-}
-.desk-switch {
-  display: inline-flex;
-  gap: 12px;
-  align-items: center;
-  color: var(--a);
-  text-decoration: none;
-  border: 1px solid #ffffff35;
-  padding: 11px 16px;
-  border-radius: 28px;
-  margin-top: 18px;
-}
-.desk-switch:hover {
-  border-color: var(--a);
 }
 body.banker:before {
   display: none;
