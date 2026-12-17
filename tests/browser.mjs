@@ -197,6 +197,22 @@ try {
   await click("‹ Back");
   check(!get(".seni") && location.hash === "#/home", "Seni returns to Home");
   await click("Speak to Seni");
+  await enter('[aria-label="Ask Seni"]', "I think I have been scammed");
+  await click("Send to Seni");
+  await click("Call the fraud team");
+  check(
+    get(".urgent-help").textContent.includes("No real call"),
+    "Simulated specialist handoff",
+  );
+  await enter('[aria-label="Ask Seni"]', "I have lost my card");
+  await click("Send to Seni");
+  await click("Debit card controls");
+  check(
+    location.hash === "#/banking/debit-card",
+    "Lost card opens card controls",
+  );
+  await click("Home");
+  await click("Speak to Seni");
   await enter('[aria-label="Ask Seni"]', "Check the transfer please");
   await click("Continue with Eleanor");
   check(

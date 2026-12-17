@@ -1,3 +1,4 @@
+import { callNote } from "./Timing";
 import { useContext, useState, useRef, useEffect } from "react";
 import { SeniContext } from "../Contacts";
 import { Tide } from "../Lombard";
@@ -150,6 +151,22 @@ export function Offer({ open }: { open: (s: string) => void }) {
         below your borrowing, you may need to add collateral or repay at short
         notice. Pledged investments could be sold.
       </p>
+      <h2>Before you draw the funds</h2>
+      <p>
+        {callNote("your current account")} Your £140,000 gilt pays out on 28
+        Jan. Before we release the loan, let’s confirm how you’d cover the
+        earlier payment.
+      </p>
+      <small>
+        Eleanor Shaw · Current account forecast only. Excludes savings,
+        portfolio cash and the property transaction.
+      </small>
+      <button
+        className="secondary"
+        onClick={() => open("Property finance · Early capital call")}
+      >
+        Discuss the capital call with Eleanor
+      </button>
       <h2>Borrowing terms</h2>
       <Terms c={c} />
       <small>
@@ -164,8 +181,8 @@ export function Offer({ open }: { open: (s: string) => void }) {
           The £1,100,000 limit is secured against eligible investments. Before
           activation, Lending must receive signed facility documents and confirm
           sufficient collateral at a fresh valuation. Lending must also verify
-          how repayment will be funded on time. Acceptance alone does not
-          release funds.
+          how repayment and any early capital call will be funded on time.
+          Acceptance alone does not release funds.
         </p>
         <p>
           The additional advance is repayable in full with accrued interest at

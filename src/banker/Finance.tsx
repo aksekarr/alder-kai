@@ -1,5 +1,5 @@
 import { clientLink } from "./guide";
-import { Timing } from "./Timing";
+import { Timing, callNote } from "./Timing";
 import { Terms, offerTopic } from "./Offer";
 import { progress, stepFor, formatDay } from "./case";
 import { useState } from "react";
@@ -17,11 +17,11 @@ import {
 import { gbp, lombardLimit, lombardDebt } from "../model";
 import { lendingValue } from "../investments";
 const decision =
-  "Credit has approved a conditional increase to £1,100,000. Activation requires signed facility documents and a fresh collateral check. Lending must verify the repayment plan before activation.";
+  "Credit has approved a conditional increase to £1,100,000. Activation requires signed facility documents and a fresh collateral check. Before drawdown, Lending must verify repayment and confirm how the client would fund an early capital call on 21 Jan.";
 const details =
   "I plan to repay from the sale of my existing property in April.";
 const summary =
-  "Please assess a £100,000 limit increase for a £350,000 property draw. Check repayment timing, collateral cover and the February capital call before issuing terms.";
+  "Please assess a £100,000 limit increase for a £350,000 property draw. Check collateral cover and confirm funding for an early capital call.";
 const promise =
   "I’ve referred your request to Lending. I’ll update you by Thursday 17 December, even if the review is still underway.";
 export function ClientCase({ open }: { open: (topic: string) => void }) {
@@ -216,10 +216,13 @@ export function Assessment({
 }) {
   const { c, next, commit, error } = useCase();
   const [q, Q] = useState(c.question),
-    [ref, R] = useState(() => summary + " " + settlementNote(c)),
+    [edited, R] = useState<string>(),
     [ack, A] = useState(promise);
   const s = c.stage;
   const step = stepFor[s];
+  const ref =
+    edited ??
+    [callNote("the current account"), summary, settlementNote(c)].join(" ");
   return (
     <div className="assessment">
       <button className="back" onClick={back}>
@@ -447,8 +450,8 @@ export function Assessment({
           )}
           {s === 7 && (
             <p>
-              Client accepted. Arrange issue of documents for signature. No
-              funds drawn.
+              Client accepted. Confirm funding for the early capital call and
+              arrange documents for signature. No funds drawn.
             </p>
           )}
           {error && <p role="alert">{error}</p>}

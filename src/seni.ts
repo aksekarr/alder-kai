@@ -23,6 +23,22 @@ import { papers, subject } from "./Documents";
 import { notices } from "./Lombard";
 import { originalBooking } from "./OfficeWork";
 
+export function urgentIssue(question: string) {
+  const q = question.toLowerCase();
+  if (
+    /scam|fraud|phish|hacked|unauthori[sz]ed|don.t recogni[sz]e|do not recogni[sz]e|not my (payment|transaction)/.test(
+      q,
+    )
+  )
+    return "fraud";
+  if (
+    /card/.test(q) &&
+    /lost|missing|stolen|stole|misplaced|can.t find|cannot find/.test(q)
+  )
+    return "card";
+  return null;
+}
+
 export function briefing(topic: string, phase: Phase) {
   const data = ledger(phase);
   const { cash, card, savings, portfolio, availableCredit, total, currencies } =
@@ -212,7 +228,15 @@ export function briefing(topic: string, phase: Phase) {
     "When’s my meeting with Eleanor?",
   ];
   function answer(question: string) {
-    const q = question.toLowerCase();
+    const q = question.trim().toLowerCase();
+    const issue = urgentIssue(q);
+    if (issue)
+      return (
+        (issue === "card"
+          ? "A missing card needs immediate attention."
+          : "If you suspect fraud, don’t wait for a reply here.") +
+        " Contact your bank now using its official app or a trusted number. This is a simulation. It can’t file a report or freeze a real card."
+      );
     if (
       /should i|recommend|advi[cs]e|best way|is it safe|can i afford|would you|what if/.test(
         q,
@@ -221,6 +245,31 @@ export function briefing(topic: string, phase: Phase) {
       return "That needs personal judgement. I can include your question in a draft for Eleanor to review with you.";
     if (q === primary.toLowerCase() || /explain this|summarise this/.test(q))
       return summary();
+    if (
+      /\b(borrow|borrowing|loan|borrowings|draw down)\b|available credit|credit limit/.test(
+        q,
+      ) &&
+      !/credit card/.test(q)
+    ) {
+      const amount = q.match(
+        /\b(?:borrow|borrowing|loan(?: of)?|draw down)\s+(?:(?:another|an additional|a further|up to)\s+)?£?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(k|m)?\b/,
+      );
+      const requested = amount
+        ? Number(amount[1].replaceAll(",", "")) *
+          (amount[2] === "k" ? 1000 : amount[2] === "m" ? 1000000 : 1)
+        : 0;
+      if (Number.isSafeInteger(requested) && requested > available)
+        return (
+          "Your current facility has " +
+          gbp(available) +
+          " available. An additional " +
+          gbp(requested) +
+          " would exceed that by " +
+          gbp(requested - available) +
+          ". Eleanor can refer a limit increase to Credit for review. Approval is required."
+        );
+      return margin;
+    }
     if (/meeting|appointment/.test(q))
       return booking.status === "Cancelled"
         ? "Your meeting was cancelled. You can rebook in Private Office."
@@ -247,7 +296,7 @@ export function briefing(topic: string, phase: Phase) {
     if (/margin|lombard|headroom|collateral/.test(q))
       return notice && !/current|today|now/.test(q) ? summary() : margin;
     if (
-      /50,?000|50k|transit|portfolio transfer/.test(q) ||
+      /\b(?:50,?000|50k)\b|transit|portfolio transfer/.test(q) ||
       (topic === "Transfer to portfolio cash" && q.includes("transfer"))
     )
       return transfer;

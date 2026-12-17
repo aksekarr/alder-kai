@@ -3,6 +3,28 @@ import { useState } from "react";
 import { gbp, defaultSchedule, movements, type Phase } from "../model";
 import { stored } from "../storage";
 import { callForecast, scaleDates, type Case, timing } from "./case";
+function capitalCall(early = true) {
+  return callForecast(
+    early,
+    stored<Phase>("phase", 0),
+    stored("schedule", defaultSchedule),
+    movements(),
+  );
+}
+export function callNote(account: string) {
+  const cash = capitalCall();
+  const outcome = cash.gap ? gbp(cash.gap) + " short" : "at " + gbp(cash.after);
+  return (
+    "If the £185,000 capital call moves from 4 Feb to " +
+    cash.date +
+    ", our forecast puts " +
+    account +
+    " " +
+    outcome +
+    "."
+  );
+}
+
 export function Timing({ c }: { c: Case }) {
   const [early, setEarly] = useState(true);
   const info = timing(c);
@@ -35,12 +57,7 @@ export function Timing({ c }: { c: Case }) {
     },
   ].sort((a, b) => a.date.localeCompare(b.date));
   const scale = scaleDates(events.map((e) => e.date));
-  const cash = callForecast(
-    early,
-    stored<Phase>("phase", 0),
-    stored("schedule", defaultSchedule),
-    movements(),
-  );
+  const cash = capitalCall(early);
   const n = Math.abs(info.days);
   const gapLabel = n === 1 ? "one day" : n === 6 ? "six days" : n + " days";
   return (

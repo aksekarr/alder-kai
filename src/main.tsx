@@ -515,6 +515,11 @@ function App() {
             phase={phase}
             hidden={hidden}
             close={() => history.back()}
+            card={(view) => {
+              openSeni("");
+              go("Banking");
+              setView(view);
+            }}
             forward={(text) => {
               openSeni("");
               setHandoff(text);

@@ -1,3 +1,4 @@
+import { Credit } from "../Credit";
 import { useState } from "react";
 import { Wordmark } from "../Brand";
 import { FullEssay } from "../Essay";
@@ -40,6 +41,7 @@ export function Recap() {
       </details>
       <a href="?client#/home">Explore the client app ↗</a>
       <a href="?banker">Return to the relationship manager ↗</a>
+      <Credit />
       <button onClick={() => pause(!still)}>
         {still ? "Play" : "Pause"} motion
       </button>

@@ -1256,3 +1256,36 @@ textarea {
   margin: 6px 0;
   font-size: 14px;
 }
+
+.live .studio .project-credit {
+  position: absolute;
+  left: 2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--sub);
+  font-size: 12px;
+}
+.project-credit strong {
+  font-weight: 500;
+}
+.live .studio .project-credit a {
+  padding: 8px 0;
+  color: var(--a);
+}
+.live .studio .project-credit a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1340px) {
+  .live .studio {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  .live .studio .project-credit {
+    position: static;
+    flex-basis: 100%;
+    order: 2;
+  }
+}

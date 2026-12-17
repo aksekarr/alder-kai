@@ -1,3 +1,4 @@
+import { Credit } from "../Credit";
 import { guided, clientLink, type Cue } from "./guide";
 import { Guide, GuideStart } from "./Walkthrough";
 import { useState, useRef, useEffect } from "react";
@@ -530,6 +531,7 @@ export function Desk({ studio = false }: { studio?: boolean }) {
       }
     >
       <div className="studio">
+        {!studio && <Credit />}
         {studio ? (
           <span>Banker studio</span>
         ) : (

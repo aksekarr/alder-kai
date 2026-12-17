@@ -651,3 +651,88 @@ test("The AI showcase opens an illustrative advice handoff only in example mode"
   assert.doesNotMatch(render(false), /Should I borrow/);
   assert.doesNotMatch(render(true, true), /Should I borrow|£350,000/);
 });
+
+test("Seni separates credit capacity from transfers, advice and urgent support", () => {
+  const briefing = component("briefing", "seni.ts");
+  for (const topic of ["General enquiries", "Lombard lending · 15 Dec"]) {
+    const { answer } = briefing(topic, 0);
+    for (const amount of ["£350,000", "350k", "350000"]) {
+      assert.match(
+        answer("Can I borrow " + amount + "?"),
+        /250,000.*350,000.*100,000.*Credit/,
+      );
+    }
+    assert.match(answer("How much can I borrow?"), /450,000.*250,000/);
+    assert.match(answer("Should I borrow £350,000?"), /personal judgement/);
+    assert.doesNotMatch(answer("Where is £350,000?"), /transfer/);
+    assert.match(answer("Where is £50k?"), /transfer/);
+    for (const message of [
+      "I have lost my card",
+      "I think I have been scammed",
+      "Should I freeze my stolen credit card?",
+    ]) {
+      assert.match(answer(message), /Contact your bank now.*simulation/);
+    }
+  }
+});
+
+test("Referral and offer reflect the same early call forecast and protect internal notes", () => {
+  const Assessment = component("Assessment", "banker/Finance.tsx");
+  const Offer = component("Offer", "banker/Offer.tsx");
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const record = {
+    stage: 3,
+    completion: "2027-01-22",
+    reply: "22 January",
+    referral: "Internal only",
+  };
+  let phase = 0;
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) =>
+        key === "ak.main.finance.v1"
+          ? JSON.stringify(record)
+          : key === "ak.main.phase"
+            ? String(phase)
+            : null,
+    },
+  });
+  try {
+    for (const [state, gap] of [
+      [0, "£64,250"],
+      [1, "£114,250"],
+    ]) {
+      phase = state;
+      record.stage = 3;
+      const referral = renderToStaticMarkup(React.createElement(Assessment))
+        .split("Private referral")[1]
+        .split("</textarea>")[0];
+      assert.ok(referral.includes("21 Jan") && referral.includes(gap));
+      record.stage = 5;
+      assert.match(
+        renderToStaticMarkup(React.createElement(Assessment)),
+        /Before drawdown.*early capital call/,
+      );
+      record.stage = 6;
+      const offer = renderToStaticMarkup(React.createElement(Offer));
+      assert.ok(offer.includes(gap) && offer.includes("21 Jan"));
+      assert.match(
+        offer,
+        /Discuss the capital call with Eleanor.*Accept demo offer/,
+      );
+      assert.doesNotMatch(offer, /Internal only/);
+    }
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "localStorage", prior);
+    else delete globalThis.localStorage;
+  }
+});
+
+test("Project credit links to the creator across phone, desk and recap", () => {
+  const credit = renderToStaticMarkup(React.createElement(component("Credit")));
+  assert.match(
+    credit,
+    /Avi Ravisekara.*mailto:avi.sekarr@outlook.com.*linkedin.com.*github.com/,
+  );
+});

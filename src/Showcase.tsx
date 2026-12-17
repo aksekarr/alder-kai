@@ -3,11 +3,7 @@ import { Essay } from "./Essay";
 import { Flourish } from "./Flourish";
 import "./showcase.css";
 
-const email = "avi.sekarr@outlook.com";
-const profiles = [
-  ["LinkedIn", "https://www.linkedin.com/in/avi-ravisekara-99123784/"],
-  ["GitHub", "https://github.com/aksekarr"],
-];
+import { email, profiles } from "./Credit";
 
 const examples = [
   ["changes", "What actually changed?", "Cash flows and investment returns"],

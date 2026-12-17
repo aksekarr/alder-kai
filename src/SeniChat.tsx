@@ -2,7 +2,7 @@ import { useDemoStore } from "./storage";
 import { useLayout } from "./useLayout";
 import { useMemo, useRef, useState } from "react";
 import { Portrait } from "./Contacts";
-import { briefing } from "./seni";
+import { briefing, urgentIssue } from "./seni";
 import type { Phase } from "./model";
 
 type Props = {
@@ -12,6 +12,7 @@ type Props = {
   hidden: boolean;
   close: () => void;
   forward: (s: string) => void;
+  card: (view: "Debit card" | "Credit card") => void;
 };
 export function SeniChat({
   topic,
@@ -19,11 +20,13 @@ export function SeniChat({
   hidden,
   close,
   forward,
+  card,
   example,
 }: Props) {
   const revision = useDemoStore();
   const screen = useRef<HTMLElement>(null),
     log = useRef<HTMLDivElement>(null);
+  const [connected, connect] = useState(false);
   const [input, type] = useState("");
   const { suggestions, answer } = useMemo(
     () => briefing(topic, phase),
@@ -36,6 +39,7 @@ export function SeniChat({
       return [{ question, reply: answer(question) }];
     },
   );
+  const issue = urgentIssue(turns.at(-1)?.question ?? "");
   useLayout(() => {
     screen.current?.focus({ preventScroll: true });
   }, [topic, example]);
@@ -49,9 +53,10 @@ export function SeniChat({
   useLayout(() => {
     if (log.current && (!example || turns.length > 1))
       log.current.scrollTop = log.current.scrollHeight;
-  }, [turns, example]);
+  }, [turns, example, connected]);
   function send(question: string) {
     if (!question.trim() || hidden) return;
+    connect(false);
     update([
       ...turns,
       { question: question.trim(), reply: answer(question.trim()) },
@@ -97,15 +102,48 @@ export function SeniChat({
                 </div>
               ))}
             </div>
-            <div className="prompts">
-              {suggestions
-                .filter((q) => !turns.some((t) => t.question === q))
-                .map((q) => (
-                  <button key={q} onClick={() => send(q)}>
-                    {q}
+            {issue ? (
+              <div className="urgent-help">
+                {connected ? (
+                  <div role="status">
+                    <strong>
+                      Priya · {issue === "card" ? "Card support" : "Fraud team"}{" "}
+                      · Simulation
+                    </strong>
+                    <p>
+                      This is a sample handoff. No real call has been placed.
+                      For a real incident, contact your bank directly now. Don’t
+                      enter personal details here.
+                    </p>
+                  </div>
+                ) : (
+                  <button className="primary" onClick={() => connect(true)}>
+                    {issue === "card"
+                      ? "Call card support"
+                      : "Call the fraud team"}{" "}
+                    · Demo
                   </button>
-                ))}
-            </div>
+                )}
+                <div className="prompts">
+                  <button onClick={() => card("Debit card")}>
+                    Debit card controls
+                  </button>
+                  <button onClick={() => card("Credit card")}>
+                    Credit card controls
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="prompts">
+                {suggestions
+                  .filter((q) => !turns.some((t) => t.question === q))
+                  .map((q) => (
+                    <button key={q} onClick={() => send(q)}>
+                      {q}
+                    </button>
+                  ))}
+              </div>
+            )}
           </div>
           <form
             onSubmit={(e) => {
@@ -123,13 +161,17 @@ export function SeniChat({
               ↑
             </button>
           </form>
-          <button className="link" onClick={handoff}>
-            Continue with Eleanor ↗
-          </button>
+          {!issue && (
+            <button className="link" onClick={handoff}>
+              Continue with Eleanor ↗
+            </button>
+          )}
           <small>
-            {turns.length || input.trim()
-              ? "Review the conversation in a draft before sending."
-              : "Closing this chat clears it."}
+            {issue
+              ? "Demo only · No report has been filed."
+              : turns.length || input.trim()
+                ? "Review the conversation in a draft before sending."
+                : "Closing this chat clears it."}
           </small>
         </>
       )}

@@ -643,3 +643,44 @@ body.banker:before {
     padding-block: 8px;
   }
 }
+
+.project-credit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: #bec9db;
+  font:
+    12px/1.45 Albert,
+    sans-serif;
+}
+.project-credit strong {
+  font-weight: 500;
+}
+.project-credit a {
+  margin: 0;
+  padding: 10px 0;
+  color: var(--a);
+  text-decoration: none;
+}
+.project-credit a:hover {
+  text-decoration: underline;
+}
+.recap .project-credit {
+  margin-top: 14px;
+  border-top: 1px solid #ffffff24;
+  padding-top: 12px;
+}
+@media (min-width: 1024px) {
+  .welcome .project-credit {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .welcome .project-credit strong {
+    width: 100%;
+    text-align: center;
+    margin-top: 10px;
+  }
+}

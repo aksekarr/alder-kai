@@ -1,3 +1,4 @@
+import { Credit } from "./Credit";
 import display from "./marks/Alder-Kai.svg";
 import compact from "./marks/Alder-Kai-Compact.svg";
 import monogram from "./marks/AK.svg";
@@ -38,6 +39,7 @@ export function Welcome({
         Guided demo · 2 min <span aria-hidden="true">↗</span>
       </a>
       <small className="concept">Concept · Fictional data</small>
+      <Credit />
     </div>
   );
 }
