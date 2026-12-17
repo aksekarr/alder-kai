@@ -631,3 +631,22 @@ test("Purpose identifies shared collateral without leaking it behind the eye", (
   for (const view of ["Growth", "Security", "Lifestyle"])
     assert.doesNotMatch(render(view, true), /£[0-9]/);
 });
+
+test("The AI showcase opens an illustrative advice handoff only in example mode", () => {
+  const Chat = component("SeniChat");
+  const render = (example, hidden = false) =>
+    renderToStaticMarkup(
+      React.createElement(Chat, {
+        topic: "Lombard lending · 15 Dec",
+        phase: 0,
+        hidden,
+        example,
+      }),
+    );
+  assert.match(
+    render(true),
+    /Should I borrow £350,000.*personal judgement.*Continue with Eleanor/,
+  );
+  assert.doesNotMatch(render(false), /Should I borrow/);
+  assert.doesNotMatch(render(true, true), /Should I borrow|£350,000/);
+});

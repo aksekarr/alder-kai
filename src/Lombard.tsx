@@ -5,6 +5,7 @@ import { collateral, lendingValue, pledged } from "./investments";
 import { gbp, lombardLimit, lombardDebt, marginPosition } from "./model";
 const { headroom, available, usage } = marginPosition(lendingValue);
 const subject = "Lombard lending · 15 Dec";
+export { subject as lombardSubject };
 const call = "Margin call · 8 Oct · Closed";
 const warning = "Margin warning · 7 Oct · Closed";
 const stamp =

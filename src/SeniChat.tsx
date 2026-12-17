@@ -7,17 +7,35 @@ import type { Phase } from "./model";
 
 type Props = {
   topic: string;
+  example?: boolean;
   phase: Phase;
   hidden: boolean;
   close: () => void;
   forward: (s: string) => void;
 };
-export function SeniChat({ topic, phase, hidden, close, forward }: Props) {
+export function SeniChat({
+  topic,
+  phase,
+  hidden,
+  close,
+  forward,
+  example,
+}: Props) {
   const revision = useDemoStore();
   const modal = useRef<HTMLDialogElement>(null),
     log = useRef<HTMLDivElement>(null);
   const [input, type] = useState("");
-  const [turns, update] = useState<{ question: string; reply: string }[]>([]);
+  const { suggestions, answer } = useMemo(
+    () => briefing(topic, phase),
+    [topic, phase, revision],
+  );
+  const [turns, update] = useState<{ question: string; reply: string }[]>(
+    () => {
+      if (!example || hidden) return [];
+      const question = "Should I borrow £350,000 against my portfolio?";
+      return [{ question, reply: answer(question) }];
+    },
+  );
   useLayout(() => {
     const el = modal.current!;
     // Focus the conversation on entry. Back is the first Tab stop.
@@ -26,12 +44,9 @@ export function SeniChat({ topic, phase, hidden, close, forward }: Props) {
     return () => el.close();
   }, []);
   useLayout(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [turns]);
-  const { suggestions, answer } = useMemo(
-    () => briefing(topic, phase),
-    [topic, phase, revision],
-  );
+    if (log.current && (!example || turns.length > 1))
+      log.current.scrollTop = log.current.scrollHeight;
+  }, [turns, example]);
   function send(question: string) {
     if (!question.trim() || hidden) return;
     update([
@@ -65,7 +80,10 @@ export function SeniChat({ topic, phase, hidden, close, forward }: Props) {
             <div className="seni-intro">
               <Portrait large />
               <h1>Seni</h1>
-              <small>{topic}</small>
+              <small>
+                {example ? "Sample conversation · " : ""}
+                {topic}
+              </small>
             </div>
             {!turns.length && <p>What would you like to know?</p>}
             <div role="log">

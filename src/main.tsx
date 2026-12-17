@@ -20,7 +20,8 @@ import { Office, meeting, general } from "./Office";
 import { Welcome, Wordmark } from "./Brand";
 import "./style.css";
 import "./eclipse.css";
-import { Showcase } from "./Showcase";
+import { Showcase, type Example } from "./Showcase";
+import { lombardSubject } from "./Lombard";
 
 import { Drawer } from "./Drawer";
 import { themes, notifications, type Link } from "./quick";
@@ -73,7 +74,23 @@ function App() {
     if (item.view === "International") setInternationalFrom("overview");
   }
   const [theme, setTheme] = useStored<number>("theme", 1);
-  const [seni, openSeni] = useState("");
+  const [seni, setSeni] = useState("");
+  const [sample, setSample] = useState(false);
+  function openSeni(subject: string) {
+    setSample(false);
+    setSeni(subject);
+  }
+  function explore(example: Example) {
+    if (welcome && stored("privateStart", false)) setHidden(true);
+    setWelcome(false);
+    go("Wealth");
+    if (example === "Family Atlas") setLens(example);
+    else if (example === "Seni") {
+      setView("Lombard lending");
+      setSample(true);
+      setSeni(lombardSubject);
+    } else setView(example);
+  }
   const [handoff, setHandoff] = useState("");
   const [topic, setTopic] = useState("");
   const [paused, pause] = useStored(
@@ -470,7 +487,20 @@ function App() {
           ))}
         </nav>
       </main>
-      <Showcase still={paused} theme={theme} />
+      <Showcase
+        still={paused}
+        theme={theme}
+        explore={guided ? undefined : explore}
+        active={
+          welcome || tab !== "Wealth"
+            ? ""
+            : sample
+              ? "Seni"
+              : view === "overview"
+                ? lens
+                : view
+        }
+      />
       {drawer && (
         <Drawer
           {...{
@@ -494,6 +524,7 @@ function App() {
       {seni && (
         <SeniChat
           topic={seni}
+          example={sample}
           phase={phase}
           hidden={hidden}
           close={() => openSeni("")}

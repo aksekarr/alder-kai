@@ -9,7 +9,29 @@ const profiles = [
   ["GitHub", "https://github.com/aksekarr"],
 ];
 
-export function Showcase({ still, theme }: { still: boolean; theme: number }) {
+const examples = [
+  ["changes", "What actually changed?", "Cash flows and investment returns"],
+  [
+    "Lombard lending",
+    "How much can I borrow?",
+    "Collateral and available credit",
+  ],
+  ["Family Atlas", "Who can see what?", "Family access and privacy"],
+  ["Seni", "Where should AI stop?", "When to involve a human"],
+] as const;
+export type Example = (typeof examples)[number][0];
+
+export function Showcase({
+  still,
+  theme,
+  active,
+  explore,
+}: {
+  still: boolean;
+  theme: number;
+  active: string;
+  explore?: (example: Example) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [feedback, setFeedback] = useState("");
   const twin = useRef<HTMLCanvasElement>(null);
@@ -36,6 +58,7 @@ export function Showcase({ still, theme }: { still: boolean; theme: number }) {
         <Flourish {...{ still, theme, twin }} />
         <small>Created by</small>
         <div className="creator-name">Avi Ravisekara</div>
+        <div className="creator-role">Product Owner · Wealth Management</div>
         <button
           type="button"
           className="copy-address"
@@ -70,6 +93,30 @@ export function Showcase({ still, theme }: { still: boolean; theme: number }) {
           ))}
         </div>
         <div role="status">{feedback}</div>
+        {explore && (
+          <div
+            className="examples"
+            role="group"
+            aria-label="Explore the thinking"
+          >
+            <small>Explore the thinking</small>
+            {examples.map(([id, question, detail], index) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={active === id ? "location" : undefined}
+                onClick={() => explore(id)}
+              >
+                <span aria-hidden="true">0{index + 1}</span>
+                <span>
+                  {question}
+                  <span className="example-detail">{detail}</span>
+                </span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
+        )}
       </aside>
       <aside className="project-notes" aria-label="Explore Alder Kai">
         <span className="flourish" aria-hidden="true">
