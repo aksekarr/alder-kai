@@ -237,3 +237,25 @@
     min-height: 530px;
   }
 }
+
+/* Leave space for the ripple inside the scrolling offer. */
+#office.offer .consent.tour-target,
+#office.offer .consent.tour-target + button {
+  width: calc(100% - 28px);
+  margin-inline: 14px;
+}
+
+/* Keep the date comparison and its action together on shorter displays. */
+@media (max-height: 800px) {
+  .live .timing:has(+ .tour-target) {
+    padding-block: 2px;
+    margin-bottom: 8px;
+    line-height: 1.25;
+  }
+  .live .timing:has(+ .tour-target) :is(h3, p, .cashcheck) {
+    margin-block: 6px;
+  }
+  .live .timing:has(+ .tour-target) .cashcheck {
+    padding-block: 6px;
+  }
+}
