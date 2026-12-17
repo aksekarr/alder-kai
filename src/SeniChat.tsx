@@ -22,7 +22,7 @@ export function SeniChat({
   example,
 }: Props) {
   const revision = useDemoStore();
-  const modal = useRef<HTMLDialogElement>(null),
+  const screen = useRef<HTMLElement>(null),
     log = useRef<HTMLDivElement>(null);
   const [input, type] = useState("");
   const { suggestions, answer } = useMemo(
@@ -37,12 +37,15 @@ export function SeniChat({
     },
   );
   useLayout(() => {
-    const el = modal.current!;
-    // Focus the conversation on entry. Back is the first Tab stop.
-    el.autofocus = true;
-    el.showModal();
-    return () => el.close();
-  }, []);
+    screen.current?.focus({ preventScroll: true });
+  }, [topic, example]);
+  useLayout(() => {
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") close();
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [close]);
   useLayout(() => {
     if (log.current && (!example || turns.length > 1))
       log.current.scrollTop = log.current.scrollHeight;
@@ -62,11 +65,11 @@ export function SeniChat({
     forward([...history, input.trim()].filter(Boolean).join("\n\n"));
   }
   return (
-    <dialog
+    <section
       className="seni"
       aria-label="Speak to Seni"
-      ref={modal}
-      onCancel={close}
+      ref={screen}
+      tabIndex={-1}
     >
       <div className="line">
         <button onClick={close}>‹ Back</button>
@@ -130,6 +133,6 @@ export function SeniChat({
           </small>
         </>
       )}
-    </dialog>
+    </section>
   );
 }

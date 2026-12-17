@@ -18,6 +18,7 @@ async function click(name) {
   const btn = [...document.querySelectorAll("button")].find(
     (b) =>
       b.getClientRects().length &&
+      getComputedStyle(b).visibility !== "hidden" &&
       (b.getAttribute("aria-label") || b.textContent.trim()).startsWith(name),
   );
   if (!btn || btn.disabled) throw Error("Missing action " + name);
@@ -189,6 +190,13 @@ try {
   );
   await click("Home");
   await click("Speak to Seni");
+  check(
+    get("main > section.seni") && !get("dialog.seni"),
+    "Seni opens in the phone",
+  );
+  await click("‹ Back");
+  check(!get(".seni") && location.hash === "#/home", "Seni returns to Home");
+  await click("Speak to Seni");
   await enter('[aria-label="Ask Seni"]', "Check the transfer please");
   await click("Continue with Eleanor");
   check(
@@ -206,10 +214,20 @@ try {
   const currentStep = () => get(".relay [aria-current]")?.textContent;
   check(currentStep() === "Received", "Relay starts on approval");
   const art = get(".relay canvas").getBoundingClientRect();
-  check([...document.querySelectorAll(".relay li")].every((li, i) => {
-    const box = li.getBoundingClientRect();
-    return Math.abs(box.left + box.width / 2 - art.left - art.width * (50 + 120 * i) / 340) < 1;
-  }), "Relay milestones centred under the spheres");
+  check(
+    [...document.querySelectorAll(".relay li")].every((li, i) => {
+      const box = li.getBoundingClientRect();
+      return (
+        Math.abs(
+          box.left +
+            box.width / 2 -
+            art.left -
+            (art.width * (50 + 120 * i)) / 340,
+        ) < 1
+      );
+    }),
+    "Relay milestones centred under the spheres",
+  );
   await click("Next update");
   check(currentStep() === "In review", "Eleanor is reviewing");
   await click("Hide balances");
@@ -217,7 +235,10 @@ try {
   await click("Show balances");
   check(currentStep() === "In review", "Relay stage restored");
   await click("Next update");
-  check(currentStep() === "Ready" && get(".relay").textContent.includes("4 Feb"), "Comparison delivered in thread");
+  check(
+    currentStep() === "Ready" && get(".relay").textContent.includes("4 Feb"),
+    "Comparison delivered in thread",
+  );
   results.textContent += "\nComplete";
 } catch (error) {
   results.textContent += "\nFAIL " + error.stack;

@@ -2179,30 +2179,20 @@ nav button:last-child {
 .prompts button:hover {
   background: var(--t);
 }
-.seni[open] {
+/* Keep the originating screen mounted at its scroll position. */
+main[data-chat="seni"] > :not(.seni) {
+  visibility: hidden;
+}
+main[data-chat="seni"] > .seni {
+  position: absolute;
+  inset: 0 6px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: min(100%, 496px);
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  border: none;
-  background: radial-gradient(
-    ellipse at center top,
-    color-mix(in srgb, var(--t) 60%, #040611),
-    #040611 65%
-  );
-  color: inherit;
-  padding: max(12px, env(safe-area-inset-top)) 24px
+  margin: 0 5%;
+  padding: max(12px, env(safe-area-inset-top)) 0
     max(20px, env(safe-area-inset-bottom));
-  overflow: auto;
-}
-.seni::backdrop {
-  background: #040611ee;
-}
-body:has(.seni[open]) {
-  overflow: hidden;
+  outline: none;
 }
 .seni .line button {
   color: var(--a);

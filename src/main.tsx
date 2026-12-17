@@ -81,6 +81,7 @@ function App() {
     setSeni(subject);
   }
   function explore(example: Example) {
+    openSeni("");
     if (welcome && stored("privateStart", false)) setHidden(true);
     setWelcome(false);
     go("Wealth");
@@ -104,6 +105,8 @@ function App() {
       string,
       {
         topic: string;
+        seni: string;
+        sample: boolean;
         shortcut?: Link;
         view: string;
         lens: Lens;
@@ -130,7 +133,8 @@ function App() {
       setShortcut(saved?.shortcut);
       setInternationalFrom(saved?.internationalFrom ?? "Currency accounts");
       setDrawerOpen(false);
-      openSeni("");
+      setSeni(saved?.seni ?? "");
+      setSample(saved?.sample ?? false);
       setHandoff("");
     }
     window.addEventListener("popstate", restore);
@@ -139,7 +143,15 @@ function App() {
   }, []);
   useLayout(() => {
     const hash = welcome ? "" : encodeRoute(tab, view, lens);
-    const routeKey = JSON.stringify([hash, topic, shortcut, view, lens]);
+    const routeKey = JSON.stringify([
+      hash,
+      topic,
+      shortcut,
+      view,
+      lens,
+      seni,
+      sample,
+    ]);
     if (restoring.current) {
       previousRoute.current = routeKey;
       restoring.current = false;
@@ -148,13 +160,21 @@ function App() {
     if (previousRoute.current === routeKey) return;
     previousRoute.current = routeKey;
     const id = session + "-" + ++position.current;
-    trail.current.set(id, { topic, shortcut, view, lens, internationalFrom });
+    trail.current.set(id, {
+      topic,
+      shortcut,
+      view,
+      lens,
+      internationalFrom,
+      seni,
+      sample,
+    });
     if (trail.current.size > 128)
       trail.current.delete(trail.current.keys().next().value!);
     const url = location.href.split("#")[0] + hash;
     if (position.current === 1) history.replaceState({ ak: id }, "", url);
     else history.pushState({ ak: id }, "", url);
-  }, [tab, view, lens, topic, welcome, shortcut, restored]);
+  }, [tab, view, lens, topic, welcome, shortcut, restored, seni, sample]);
   const [sky] = useState(() => {
     const canvas = document.createElement("canvas");
     canvas.id = "sky";
@@ -258,6 +278,7 @@ function App() {
         </>
       )}
       <main
+        data-chat={seni ? "seni" : undefined}
         ref={root}
         className={
           (paused ? "still " : "") +
@@ -486,6 +507,21 @@ function App() {
             </button>
           ))}
         </nav>
+        {seni && (
+          <SeniChat
+            key={JSON.stringify([seni, sample])}
+            topic={seni}
+            example={sample}
+            phase={phase}
+            hidden={hidden}
+            close={() => history.back()}
+            forward={(text) => {
+              openSeni("");
+              setHandoff(text);
+              ask(seni);
+            }}
+          />
+        )}
       </main>
       <Showcase
         still={paused}
@@ -519,20 +555,6 @@ function App() {
           }}
           close={() => setDrawerOpen(false)}
           choose={(i) => art.current?.select(i)}
-        />
-      )}
-      {seni && (
-        <SeniChat
-          topic={seni}
-          example={sample}
-          phase={phase}
-          hidden={hidden}
-          close={() => openSeni("")}
-          forward={(text) => {
-            openSeni("");
-            setHandoff(text);
-            ask(seni);
-          }}
         />
       )}
     </SeniContext.Provider>

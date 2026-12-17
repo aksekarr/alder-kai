@@ -520,6 +520,7 @@ test("Direct banker access, AI access and hidden chats", () => {
       hidden: true,
     }),
   );
+  assert.match(chat, /^<section class="seni"/);
   assert.doesNotMatch(chat, /Ask Seni|£|Current account|Continue with Eleanor/);
 });
 test("Six quick slots support replacing, swapping and clearing independently", () => {
