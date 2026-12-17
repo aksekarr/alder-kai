@@ -17,7 +17,17 @@ async function readSamples() {
       frame.data[i] = bytes[offset++];
       frame.data[i + 1] = bytes[offset++];
       frame.data[i + 2] = bytes[offset++];
-      frame.data[i + 3] = 255;
+      // Fade the source boundary before it can rotate or bend into view.
+      // The portrait is a separate, unmasked field.
+      let opacity = 1;
+      if (w === 512) {
+        const x = (i / 4) % w,
+          y = Math.floor(i / 4 / w);
+        const edge = Math.min(x, w - 1 - x, y, h - 1 - y);
+        const u = Math.min(1, Math.max(0, (edge - 2) / 14));
+        opacity = u * u * (3 - 2 * u);
+      }
+      frame.data[i + 3] = 255 * opacity;
     }
     return frame;
   }
@@ -175,9 +185,9 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
       let z = (random() - 0.5) * 0.085;
       if (theme === 0) {
         // Blend the bell into the tentacles so perspective can't open a seam.
-        const bell = 0.6 * Math.sqrt(
-          Math.max(0, 0.054 - (x + 0.16) ** 2 - (y + 0.23) ** 2),
-        );
+        const bell =
+          0.6 *
+          Math.sqrt(Math.max(0, 0.054 - (x + 0.16) ** 2 - (y + 0.23) ** 2));
         const strands = 0.08 * Math.sin(y * 8 + x * 6);
         const u = Math.max(0, Math.min(1, (y + 0.2) / 0.12));
         z += bell + (strands - bell) * u * u * (3 - 2 * u);
@@ -186,7 +196,11 @@ export function mountArt(sky, portrait, theme, paused, page, onTheme) {
         z += 0.17 * Math.sin(Math.atan2(y, x) * 2 + 8 * Math.hypot(x, y));
       if (theme === 2) z += 0.12 * Math.sin(x * 16 + y * 5);
       let power = 1.45 / Math.min(1, 0.15 + 1.8 * m);
-      data.push(x, y, z, ...c.map((v) => v * power), random());
+      // Consume the same random sequence so every interior particle keeps its motion.
+      const phase = random();
+      const opacity = pix[i + 3] / 255;
+      if (opacity)
+        data.push(x, y, z, ...c.map((v) => v * power * opacity), phase);
     }
     count = data.length / 7;
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);

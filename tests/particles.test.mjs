@@ -19,11 +19,13 @@ test("Artwork releases its frame loop, resumes once and disposes GPU resources",
     programs = 0;
   const pending = new Map();
   const doc = new EventTarget();
+  const fields = [];
   const gl = new Proxy(
     {
       getShaderParameter: () => true,
       getProgramParameter: () => true,
       createBuffer: () => ({}),
+      bufferData: (_, data) => fields.push(data),
       createProgram: () => ({}),
       getUniformLocation: () => ++lookups,
       deleteShader: () => shaders++,
@@ -89,6 +91,17 @@ test("Artwork releases its frame loop, resumes once and disposes GPU resources",
   doc.hidden = false;
   doc.dispatchEvent(new Event("visibilitychange"));
   assert.equal(pending.size, 1);
+  art.update(true, 0);
+  for (const theme of [0, 1, 2]) art.select(theme);
+  assert.ok(fields.length >= 3);
+  for (const data of fields) {
+    assert.ok(data.length > 10000 * 7);
+    for (let i = 0; i < data.length; i += 7) {
+      const x = data[i] * 512 + 256,
+        y = data[i + 1] * 512 + 250;
+      assert.ok(x >= 3 && x < 509 && y >= 3 && y < 497);
+    }
+  }
   art.dispose();
   doc.dispatchEvent(new Event("visibilitychange"));
   assert.equal(pending.size, 0);
