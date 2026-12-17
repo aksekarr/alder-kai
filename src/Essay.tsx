@@ -14,6 +14,9 @@ function text(count: number) {
     return <Tag key={i}>{visible}</Tag>;
   });
 }
+export function FullEssay() {
+  return <>{text(total)}</>;
+}
 export function Essay({ still }: { still: boolean }) {
   const [count, reveal] = useState(still ? total : 3);
   const region = useRef<HTMLDivElement>(null);

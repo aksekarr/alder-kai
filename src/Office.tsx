@@ -1,3 +1,4 @@
+import { financeKey } from "./banker/guide";
 import { Offer, offerTopic } from "./banker/Offer";
 import { seed } from "./banker/case";
 import { ClientCase } from "./banker/Finance";
@@ -170,7 +171,7 @@ export function Office({
         <small>Use the eye above to view them.</small>
       </section>
     );
-  if (topic === offerTopic && stored("finance.v1", seed).stage >= 6)
+  if (topic === offerTopic && stored(financeKey, seed).stage >= 6)
     return <Offer open={setTopic} />;
   const activity = activityContext(topic, phase);
   const isBrief = topic === meeting;

@@ -1,14 +1,15 @@
+import { financeKey } from "./guide";
 import { useState } from "react";
 import { useStored, save, stored } from "../storage";
 import { seed, advance, type Case } from "./case";
 export function useCase() {
-  const [c] = useStored<Case>("finance.v1", seed);
+  const [c] = useStored<Case>(financeKey, seed);
   const [error, warn] = useState("");
   function commit(next: Case) {
-    const latest = stored("finance.v1", seed);
+    const latest = stored(financeKey, seed);
     const ok =
       JSON.stringify(latest) === JSON.stringify(c) &&
-      save("finance.v1", next, latest);
+      save(financeKey, next, latest);
     warn(
       ok
         ? ""

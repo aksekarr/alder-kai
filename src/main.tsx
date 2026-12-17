@@ -1,5 +1,9 @@
+import { Recap } from "./banker/Recap";
+import { guided, financeKey, clientLink, clientCue } from "./banker/guide";
+import { Guide } from "./banker/Walkthrough";
+import guideCss from "./banker/guide.css?inline";
 import { offerTopic } from "./banker/Offer";
-import { seed } from "./banker/case";
+import { seed, type Case } from "./banker/case";
 import { useLayout } from "./useLayout";
 import { SeniContext, Portrait } from "./Contacts";
 import { SeniChat } from "./SeniChat";
@@ -55,7 +59,8 @@ function App() {
   const [read, setRead] = useStored<string[]>("read", []);
   const [muted, setMuted] = useStored<string[]>("muted", []);
   const notices = tab === "Home" && !welcome ? notifications(phase, muted) : [];
-  const financeStage = stored("finance.v1", seed).stage;
+  const enquiry = stored<Case>(financeKey, seed);
+  const financeStage = enquiry.stage;
   const ready = !hidden && financeStage >= 6;
   const unread = !hidden && notices.some((n) => !read.includes(n.id));
   function visit(item: Link) {
@@ -212,6 +217,29 @@ function App() {
   }, [paused, page, view, topic, hidden, seni, drawer]);
   return (
     <SeniContext.Provider value={{ start: openSeni, paused, theme }}>
+      {guided && (
+        <>
+          <style>{guideCss}</style>
+          <Guide
+            phone
+            paused={paused}
+            cue={clientCue(enquiry, topic === offerTopic)}
+            recovery={
+              hidden ? "Use the eye to reveal the demo balances." : undefined
+            }
+            resume={
+              hidden ||
+              financeStage === 7 ||
+              (!welcome &&
+                (financeStage >= 6
+                  ? page === 0 || (office && topic === offerTopic)
+                  : office && !topic && !documents))
+                ? undefined
+                : () => (location.href = clientLink(financeStage >= 6))
+            }
+          />
+        </>
+      )}
       <main
         ref={root}
         className={
@@ -359,6 +387,7 @@ function App() {
           </div>
           <button
             id="quote"
+            data-cue="offer"
             hidden={page !== 0}
             onClick={() => {
               go("Private Office");
@@ -481,13 +510,15 @@ function App() {
 import { Desk } from "./banker/desk";
 import deskCss from "./banker/desk.css?inline";
 const mount = document.getElementById("root")!;
-if (new URLSearchParams(location.search).has("banker")) {
+if (new URLSearchParams(location.search).has("recap")) {
+  createRoot(mount).render(<Recap />);
+} else if (new URLSearchParams(location.search).has("banker")) {
   document.body.classList.add("banker");
   document.title = "Alder Kai · Eleanor’s desk";
   const shadow = mount.attachShadow({ mode: "open" });
   createRoot(shadow).render(
     <>
-      <style>{deskCss}</style>
+      <style>{deskCss + guideCss}</style>
       <Desk />
     </>,
   );

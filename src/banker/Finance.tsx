@@ -1,3 +1,4 @@
+import { clientLink } from "./guide";
 import { Timing } from "./Timing";
 import { Terms, offerTopic } from "./Offer";
 import { progress, stepFor, formatDay } from "./case";
@@ -55,7 +56,7 @@ export function ClientCase({ open }: { open: (topic: string) => void }) {
           When do you expect the funds for repayment to clear? An estimate is
           fine.
         </p>
-        <label>
+        <label data-guide-context="date">
           Expected date of proceeds
           <input
             type="date"
@@ -67,6 +68,7 @@ export function ClientCase({ open }: { open: (topic: string) => void }) {
         </label>
         <button
           className="primary"
+          data-cue="date"
           disabled={
             !settlement ||
             settlement < "2027-01-01" ||
@@ -140,7 +142,7 @@ export function ClientCase({ open }: { open: (topic: string) => void }) {
           )}
           {s === 2 && (
             <>
-              <label>
+              <label data-guide-context="reply">
                 Expected completion · Sample purchase
                 <input
                   type="date"
@@ -158,6 +160,7 @@ export function ClientCase({ open }: { open: (topic: string) => void }) {
               <small>Attachment · Property particulars (sample)</small>
               <button
                 className="primary"
+                data-cue="reply"
                 disabled={
                   !reply.trim() ||
                   !date ||
@@ -205,7 +208,9 @@ export function ClientCase({ open }: { open: (topic: string) => void }) {
 export function Assessment({
   back,
   profile,
+  reviewReferral,
 }: {
+  reviewReferral?: () => void;
   back: () => void;
   profile: () => void;
 }) {
@@ -259,6 +264,11 @@ export function Assessment({
             would leave {gbp(lendingValue - proposed)} in collateral headroom.
           </p>
           <Timing c={c} />
+          {reviewReferral && (
+            <button className="new" data-cue="timing" onClick={reviewReferral}>
+              Review referral →
+            </button>
+          )}
           <table>
             <thead>
               <tr>
@@ -322,6 +332,7 @@ export function Assessment({
               </label>
               <button
                 className="new"
+                data-cue="ask"
                 disabled={!q.trim()}
                 onClick={() => next({ question: q })}
               >
@@ -347,7 +358,7 @@ export function Assessment({
             </div>
           )}
           {s >= 3 && (
-            <div className="fact repayment">
+            <div className="fact repayment" data-guide-context="refer">
               <small>Seni · Repayment timing</small>
               {settlementNote(c)}
               {s === 3 && !c.settlement && !c.awaitingDate && (
@@ -372,6 +383,7 @@ export function Assessment({
               </label>
               <button
                 className="new"
+                data-cue="refer"
                 disabled={!ref.trim() || !ack.trim()}
                 onClick={() => next({ referral: ref, ack })}
               >
@@ -391,7 +403,7 @@ export function Assessment({
           )}
           {s === 4 && (
             <>
-              <button className="new" onClick={() => next()}>
+              <button data-cue="credit" className="new" onClick={() => next()}>
                 Simulate Credit response
               </button>
               {!c.update && (
@@ -412,20 +424,23 @@ export function Assessment({
           )}
           {s >= 5 && (
             <div className="fact">
-              <small>Credit · Simulated response</small>
+              <small data-guide-context="release">
+                Credit · Simulated response
+              </small>
               {decision}
               <Terms c={c} />
             </div>
           )}
           {s === 5 && (
-            <button className="new" onClick={() => next()}>
+            <button data-cue="release" className="new" onClick={() => next()}>
               Release offer to Alexander
             </button>
           )}
           {([0, 2, 6].includes(s) || c.awaitingDate) && (
             <a
               className="new"
-              href={s === 6 ? "?client#/home" : "?client#/private-office"}
+              data-cue={s === 6 ? "phone" : c.awaitingDate ? "sale" : "switch"}
+              href={clientLink(s === 6)}
             >
               Continue as Alexander →
             </a>

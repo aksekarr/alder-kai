@@ -1,3 +1,5 @@
+import { guided, clientLink, type Cue } from "./guide";
+import { Guide, GuideStart } from "./Walkthrough";
 import { useState, useRef, useEffect } from "react";
 import { useCase } from "./useCase";
 import { Assessment } from "./Finance";
@@ -72,7 +74,9 @@ const actions = [
 ];
 export function Desk({ studio = false }: { studio?: boolean }) {
   const { c, commit, error } = useCase();
-  const [review, show] = useState(false);
+  const tour = guided && !studio;
+  const [review, show] = useState(tour && c.stage > 1);
+  const [checked, setChecked] = useState(false);
   const [reset, confirm] = useState(false);
   const [work, choose] = useState(-1);
   const cashbook = ledger(stored<Phase>("phase", 0));
@@ -370,7 +374,14 @@ export function Desk({ studio = false }: { studio?: boolean }) {
       <button
         key={r.id}
         className={"record " + (schedule ? "appointment" : "")}
-        onClick={() => open(r)}
+        data-cue={
+          r.id === 0 ? (client === 0 ? "profile" : "request") : undefined
+        }
+        onClick={() =>
+          tour && r.id === 0 && c.stage === 1 && page === 0
+            ? profile(0)
+            : open(r)
+        }
       >
         {schedule ? <time>{r.date}</time> : <Avatar p={r.p} />}
         <span className="subject">
@@ -460,6 +471,35 @@ export function Desk({ studio = false }: { studio?: boolean }) {
             10: "Net new money",
           } as Record<number, string>
         )[i] || pages[i];
+  const cue: Cue = c.awaitingDate
+    ? "sale"
+    : c.stage === 1
+      ? review
+        ? "ask"
+        : client === 0
+          ? "profile"
+          : "request"
+      : c.stage === 2
+        ? "switch"
+        : c.stage === 3
+          ? c.settlement
+            ? "reviewedDate"
+            : checked || !timing(c)
+              ? "refer"
+              : "timing"
+          : c.stage === 4
+            ? "credit"
+            : c.stage === 5
+              ? "release"
+              : c.stage === 6
+                ? "phone"
+                : "done";
+  const onPath =
+    !query &&
+    (review ||
+      (c.stage === 1 &&
+        ((page === 0 && [-1, 5].includes(filter)) ||
+          (client === 0 && tab === 0))));
   const heading = client >= 0 ? name(client) : titleFor(page);
   const diaryDay = (x: Entry) =>
     x.date.includes("Dec") ? parseInt(x.date) - 15 : 0;
@@ -494,8 +534,8 @@ export function Desk({ studio = false }: { studio?: boolean }) {
           <span>Banker studio</span>
         ) : (
           <>
-            <span>Portfolio demo</span>
-            <a href="?client#/private-office">Client experience</a>
+            {!tour && <GuideStart />}
+            <a href={clientLink(c.stage >= 6 && tour)}>Client experience</a>
             <b>Relationship Manager View</b>
           </>
         )}
@@ -509,6 +549,21 @@ export function Desk({ studio = false }: { studio?: boolean }) {
           {pause ? "Play" : "Pause"} motion
         </button>
       </div>
+      {tour && (
+        <Guide
+          cue={cue}
+          paused={pause}
+          recovery={hide ? "Reveal the desk to continue." : undefined}
+          resume={
+            hide || onPath
+              ? undefined
+              : () => {
+                  go(0);
+                  if (c.stage > 1) show(true);
+                }
+          }
+        />
+      )}
       <div className="shell">
         <aside>
           <div className="logo">
@@ -551,7 +606,7 @@ export function Desk({ studio = false }: { studio?: boolean }) {
               </button>
             ))}
           </div>
-          {!studio && !hide && (
+          {!studio && !tour && !hide && (
             <div className="restart">
               {reset ? (
                 <>
@@ -622,7 +677,13 @@ export function Desk({ studio = false }: { studio?: boolean }) {
                 )}
               </>
             ) : review ? (
-              <Assessment back={() => show(false)} profile={() => profile(0)} />
+              <Assessment
+                reviewReferral={
+                  tour && cue === "timing" ? () => setChecked(true) : undefined
+                }
+                back={() => show(false)}
+                profile={() => profile(0)}
+              />
             ) : page === 9 ? (
               <>
                 <div className="heading">

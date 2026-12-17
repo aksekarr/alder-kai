@@ -1,3 +1,4 @@
+import { guided } from "./guide";
 import { useState } from "react";
 import { gbp, defaultSchedule, movements, type Phase } from "../model";
 import { stored } from "../storage";
@@ -43,7 +44,7 @@ export function Timing({ c }: { c: Case }) {
   const n = Math.abs(info.days);
   const gapLabel = n === 1 ? "one day" : n === 6 ? "six days" : n + " days";
   return (
-    <section className="timing">
+    <section className="timing" data-guide-context="timing">
       <label>Seni · Liquidity check</label>
       <h3>
         {info.days === 0
@@ -53,12 +54,23 @@ export function Timing({ c }: { c: Case }) {
             (info.days > 0 ? " after" : " before") +
             " completion"}
       </h3>
-      <p>
-        {early
-          ? "The call could move to 21 Jan, seven days before the gilt pays out."
-          : "The expected call on 4 Feb falls seven days after the gilt pays out."}{" "}
-        Confirm when funds will clear.
-      </p>
+      {guided && c.stage === 3 ? (
+        <p aria-live="polite">
+          A fund can ask Alexander to pay in £185,000 he’s already committed. If
+          this capital call falls on {cash.date}, his current account would{" "}
+          {cash.gap
+            ? "be " + gbp(cash.gap) + " short"
+            : "have " + gbp(cash.after) + " left"}
+          . His gilt, a UK government bond, pays out £140,000 on 28 Jan.
+        </p>
+      ) : (
+        <p>
+          {early
+            ? "The call could move to 21 Jan, seven days before the gilt pays out."
+            : "The expected call on 4 Feb falls seven days after the gilt pays out."}{" "}
+          Confirm when funds will clear.
+        </p>
+      )}
       <div className="filters" role="group" aria-label="Capital call timing">
         {[true, false].map((e) => (
           <button

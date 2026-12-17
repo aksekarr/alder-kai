@@ -871,7 +871,7 @@ textarea {
   background: #202c42;
   color: #fff6e8;
 }
-.live a:hover {
+.live a:not(.new):hover {
   color: var(--warm);
 }
 .live .hero {

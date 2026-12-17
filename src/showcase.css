@@ -450,3 +450,128 @@ body.banker:before {
 .offerProgress li[aria-current]:before {
   box-shadow: 0 0 12px var(--a);
 }
+
+.mobile-tour {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .mobile-tour {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    color: var(--a);
+    font-size: 14px;
+    text-decoration: none;
+    padding: 0 20px;
+    min-height: 44px;
+    margin-top: 16px;
+    border-radius: 30px;
+    border: 1px solid color-mix(in srgb, var(--a) 35%, transparent);
+  }
+  .welcome {
+    padding-bottom: max(15px, env(safe-area-inset-bottom));
+  }
+}
+.project-notes .desk-switch {
+  min-height: 62px;
+  border-radius: 22px;
+  gap: 4px;
+}
+.project-notes .desk-switch small {
+  display: block;
+  font-size: 12px;
+  color: #bdc8db;
+  margin-top: 4px;
+}
+.project-notes .notes-text {
+  height: max(150px, 100dvh - var(--baseline) - var(--height) - 180px);
+}
+.recap {
+  position: relative;
+  margin: auto;
+  width: min(100%, 560px);
+  padding: clamp(24px, 7dvh, 80px) 24px;
+  text-align: center;
+}
+.recap .signature {
+  width: 140px;
+  height: auto;
+  margin: auto;
+}
+.recap .flourish {
+  display: block;
+  position: relative;
+  width: min(100%, 310px);
+  height: clamp(82px, 14dvh, 144px);
+  margin: auto;
+  overflow: hidden;
+}
+.recap canvas {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  transform: translateY(-50%);
+}
+.recap h1 {
+  font:
+    clamp(38px, 6vw, 54px)/1.02 News,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 0 0 24px;
+}
+.recap p {
+  color: #c4cde0;
+  line-height: 1.6;
+  font-size: 16px;
+  margin: 0 auto 16px;
+}
+.recap details {
+  scroll-margin-top: 24px;
+  margin: 30px auto 12px;
+}
+.recap summary {
+  list-style: none;
+  cursor: pointer;
+  background: var(--a);
+  color: #070d19;
+  border-radius: 30px;
+  padding: 15px 16px;
+  width: min(100%, 340px);
+  margin: auto;
+}
+.recap summary::-webkit-details-marker {
+  display: none;
+}
+.recap summary:after {
+  content: " ＋";
+}
+.recap details[open] summary:after {
+  content: " −";
+}
+.recap-essay {
+  text-align: left;
+  margin: 32px auto;
+  border-bottom: 1px solid #ffffff21;
+}
+.recap-essay h2 {
+  font:
+    30px/1.15 News,
+    serif;
+}
+.recap a,
+.recap button {
+  display: block;
+  margin: auto;
+  color: var(--a);
+  text-decoration: none;
+  padding: 14px 0;
+}
+.recap a:hover {
+  text-decoration: underline;
+}
+.recap button {
+  color: #aab6d2;
+  font-size: 12px;
+}

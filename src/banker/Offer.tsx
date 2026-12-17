@@ -187,7 +187,7 @@ export function Offer({ open }: { open: (s: string) => void }) {
       </button>
       {!accepted && (
         <>
-          <label className="consent">
+          <label className="consent" data-cue="terms">
             <input
               type="checkbox"
               checked={read}

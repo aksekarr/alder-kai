@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. The client experience is designed for a phone. On desktop, choose Relationship Manager View to open Eleanor’s desk.
+Open the local address printed by Vite. The client experience is designed for a phone. Choose Relationship Manager View on desktop or Guided demo on the mobile welcome screen.
 
 - `npm test` runs the model and component tests.
 - With the dev server running, open `/tests/browser.html` for the interaction checks. They use an isolated in-memory store and leave your saved demo untouched.
@@ -23,6 +23,8 @@ Open the local address printed by Vite. The client experience is designed for a 
 - `npm run preview` serves the production build. The GitHub workflow checks changes and packages the offline file. GitHub Pages serves the standalone build from `docs/index.html`. Refresh it with `npm run pages` before publishing changes.
 
 ## Follow a lending enquiry
+
+[Follow a client request](https://aksekarr.github.io/alder-kai/?banker&intro) for a two-minute guided tour. The tour uses a separate enquiry so replaying it preserves your independent case. Choose Start guided demo on Eleanor’s desk to replay it.
 
 [Open Eleanor’s desk](https://aksekarr.github.io/alder-kai/?banker) on desktop and choose Property finance. Ask for details, then continue as Alexander. Send the sample reply and return to the banker view in the same browser. Compare the two dates for the capital call and check the repayment timing. Eleanor can ask when funds are expected to clear, refer the case and release a simulated Credit decision. Alexander can review and accept the offer from Home. Acceptance leaves documentation, collateral checks and activation outstanding. No funds move.
 

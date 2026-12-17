@@ -34,6 +34,9 @@ export function Welcome({
         <img src={monogram} alt="" width={41} height={28} />
         <span>Enter</span>
       </button>
+      <a className="mobile-tour" href="?banker&intro">
+        Guided demo · 2 min <span aria-hidden="true">↗</span>
+      </a>
       <small className="concept">Concept · Fictional data</small>
     </div>
   );

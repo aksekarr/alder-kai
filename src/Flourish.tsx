@@ -8,7 +8,7 @@ export function Flourish({
 }: {
   still: boolean;
   theme: number;
-  twin: RefObject<HTMLCanvasElement>;
+  twin?: RefObject<HTMLCanvasElement>;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null),
     clock = useRef(0);
@@ -18,7 +18,7 @@ export function Flourish({
     let stop: (() => void) | undefined;
     function start() {
       stop?.();
-      if (!desktop.matches || !el.getContext("2d")) return;
+      if ((twin && !desktop.matches) || !el.getContext("2d")) return;
       const accent = getComputedStyle(document.body)
         .getPropertyValue("--a")
         .trim();
@@ -26,10 +26,12 @@ export function Flourish({
         el,
         accent,
       );
-      const right = twin.current!;
-      right.width = el.width;
-      right.height = el.height;
-      const copy = right.getContext("2d");
+      const right = twin?.current;
+      if (right) {
+        right.width = el.width;
+        right.height = el.height;
+      }
+      const copy = right?.getContext("2d");
       if (copy) copy.globalCompositeOperation = "copy";
       stop = animate(
         (t) => {

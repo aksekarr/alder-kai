@@ -76,7 +76,10 @@ export function Showcase({ still, theme }: { still: boolean; theme: number }) {
           <canvas ref={twin} />
         </span>
         <a className="desk-switch" href="?banker">
-          Relationship Manager View
+          <span>
+            Relationship Manager View
+            <small>Includes a 2-minute guided demo</small>
+          </span>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3 13 13 3M4 3h9v9" />
           </svg>
